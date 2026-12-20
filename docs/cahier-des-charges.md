@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.6** | 13/12/2026 | Décision D-13 : dédoublonnage natif ; décisions de cadrage de J3 – POC en cours (J0, J1, J1.5 et J2 livrés) |
+| **v0.6+** | 21/12/2026 | Journal des décisions à jour jusqu'à D-53 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -279,6 +279,8 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-35 | 15/12/2026 | Textes longs : la taille se réduit jusqu'à un minimum lisible, puis la saisie s'arrête ; compteur de caractères | Règle A-J3.5-RM-04 ; § 5.5 |
 | D-36 | 15/12/2026 | Le Galaxy S20 FE devient l'appareil dédié du banc : réinitialisé, tests destructifs autorisés sans sauvegarde ; il porte un corpus de vraies photos prises avec lui, qu'on conserve | Remplace « téléphone de Richard » au harnais § 3 et § 3 quinquies ; la recette utilisatrice reste sur de vrais téléphones (testeuse, S25 FE de Richard) |
 | D-37 | 15/12/2026 | Boîte dédiée `ambrea.recette@gmail.com` pour toute la recette : la fiche cliquable y envoie les retours ; les mails à la testeuse en partent, envoyés par Claude après accord explicite de Richard pour chaque mail ; le connecteur Gmail de Claude est relié à cette boîte ; c'est aussi le compte Google de test du banc ; historique Ambrea transféré puis mis à la corbeille de la boîte perso | Libérer la boîte personnelle de Richard ; remplace `richard.burguin+ambrea@` (EV-49) ; harnais § 3 ter |
+| D-38 | 16/12/2026 | Retours de recette dans Supabase, sans connexion, prénom facultatif, lien « Donner mon avis » (EV-53) | Reporté du projet claude.ai le 19/12 ; développé en 2.0.0-beta.1 (dans « Mon compte ») |
+| D-39 | 16/12/2026 | Connexion Google, premier jalon du MVP (EV-54) | Reporté du projet claude.ai le 19/12 ; développé en 2.0.0-beta.1 |
 | D-40 | 17/12/2026 | Relecture avant export en 0.9 : EV-37 et EV-39 étendues (photo ou visage sur le pli, page vide, même photo deux fois) ; orthographe des légendes et relecture par un proche en V1 | Analyse concurrentielle du 17/12 : service de relecture humaine de Rosemood ; irritants récurrents chez Rosemood et Flexilivre (têtes coupées, photo sur la reliure) ; EV-55, EV-60, EV-63 |
 | D-41 | 17/12/2026 | Pérennité au MVP : « Ambrea ne supprime jamais un album sans votre accord », archive réimprimable, export complet, format de projet versionné avec migration garantie | Contre-exemples : CGV Photobox (suppression sans commande), avis Rosemood, brouillons Google Photos supprimés à 90 jours, migration Photobox de 2024 ; incarne « Every moment, forever » ; EV-57, EV-58 |
 | D-42 | 17/12/2026 | IDEA-01 (création automatique à partir des temps forts) avancée de V2 en V1, avec le Livre de l'année : démarrage par intention (pour qui, quelle occasion), analyse locale | Création automatique devenue la norme en 2026 (CEWE, Popsa, Mixbook Story Mode) ; EV-64 |
@@ -291,8 +293,6 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-49 | 19/12/2026 | *Provisoire (expérimentation)* – HEIC : orientation lue dans le fichier (`irot`, appliquée par le décodeur), l'orientation EXIF n'est pas appliquée une seconde fois ; date et appareil lus dans le bloc EXIF (TIFF) du fichier | Évite les photos iPhone couchées ou tournées deux fois ; UT-HEIC-02, 03 ; à vérifier sur de vrais HEIC d'iPhone (D-27) |
 | D-50 | 19/12/2026 | *Provisoire (expérimentation)* – Placement automatique d'une photo : centrée en largeur, au tiers haut quand elle est plus haute que sa case (au lieu du centre) | EV-39 (têtes coupées, recette RM-05) ; « Recentrer » garde le centre ; à confirmer par Richard |
 | D-51 | 19/12/2026 | *Provisoire (expérimentation)* – Export par intention : « Faire imprimer un livre », « Envoyer à la famille », puis « Images JPG page par page » ; l'imprimeur est replié (ouvert d'office s'il ne fait pas le format) ; la mention du PDF à partager est imposée et sans case (D-32) | EV-21, EV-52 ; à confirmer par Richard |
-| D-38 | 16/12/2026 | Retours de recette dans Supabase, sans connexion, prénom facultatif, lien « Donner mon avis » (EV-53) | Reporté du projet claude.ai le 19/12 ; développé en 2.0.0-beta.1 (dans « Mon compte ») |
-| D-39 | 16/12/2026 | Connexion Google, premier jalon du MVP (EV-54) | Reporté du projet claude.ai le 19/12 ; développé en 2.0.0-beta.1 |
 | D-52 | 19/12/2026 | *Provisoire (expérimentation)* – Service en ligne du MVP : Ambrea reste utilisable sans compte et n'envoie rien tant qu'on ne se connecte pas ou qu'on ne donne pas son avis ; connecté, chaque album (mise en page, légendes, références des photos par empreinte) est gardé en ligne et synchronisé, la modification la plus récente gagnant album par album ; les photos ne quittent jamais l'appareil ; un album supprimé est seulement marqué en ligne, jamais effacé ; CSP élargie au seul domaine Supabase du projet. Limites connues (relecture de la PR #39) : un album supprimé connecté disparaît de tous les appareils et n'est gardé qu'en ligne, sans bouton de restauration (EV-72) ; un album modifié ailleurs depuis la dernière synchronisation revient au lieu d'être supprimé ; une date distante plus de 10 min dans le futur est ramenée à maintenant + 10 min ; album limité à 10 Mo en ligne ; deux onglets ouverts synchronisent chacun de leur côté (sans perte : la modification la plus récente gagne) ; au-delà de 1 000 albums par compte, la lecture n'est pas paginée (EV-73). Schéma versionné dans `supabase/migrations/` | D-05, D-39, D-41, D-43 ; règle 3 adaptée au MVP ; à confirmer par Richard |
 | D-53 | 20/12/2026 | Accès à Ambrea : la première page est une page d'accueil de présentation (raison d'être d'Ambrea, envie d'essayer), seule page sans compte, sans aucune requête réseau pour un visiteur sans compte ; tout le reste (bibliothèque, albums, avis) demande « Continuer avec Google » ; une fois connecté, Ambrea marche aussi hors ligne ; à la première connexion, les albums déjà sur l'appareil sont rattachés au compte sans question ; les albums gardés en ligne par un autre compte du même appareil ne sont jamais envoyés au compte connecté ; hors ligne, la session gardée sur l'appareil ouvre Ambrea (une session révoquée ailleurs n'est refusée qu'au retour du réseau) ; « Se déconnecter » retire la session de l'appareil même hors ligne ; textes de l'accueil écrits par Claude depuis la plateforme de marque, provisoires | Demande de Richard le 20/12 (4 choix validés) ; remplace « Ambrea reste utilisable sans compte » de D-52 ; règle 3 et en-tête du CLAUDE.md adaptés ; campagne TF-ACC |
 
@@ -338,7 +338,7 @@ Typographie : **Fraunces** (nom, titres, titres d'albums) et **Inter** (interfac
 ### 13.6 Design system
 Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `tokens.css`, `tokens.ts`, `Logo.tsx`, `favicon.svg`, guide `design-system.md` et tests `design-tokens.test.ts` (UT-DS-01 à 03). Une page de référence « Ambrea Design System » est consultable en ligne.
 
-## 14. Avancement du POC (au 15/12/2026)
+## 14. Avancement (au 21/12/2026)
 
 | Jalon | Version | Contenu | État |
 |---|---|---|---|
@@ -349,8 +349,10 @@ Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `toke
 | J3 | 0.5 – 0.5.1 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) ; correctifs clavier (A-J3-02 à 05) | **Clos le 15/12** avec réserves : TF-J3 24 OK, 1 bloqué ; fiche RM-02 interrompue (reprise avec J3.5) |
 | J4 | 0.6 – 0.6.1 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, mention « Made with Ambrea », formats d'album (EV-05) – D-16 ; correctif 0.6.1 issu de RM-J2 / RM-02 (retour arrière, repères, gestes D-18) | **Clos le 15/12** : TF-J4 20/20 avec la 0.7.7 ; RM-05 OK ; RM-04 sur pièces ; Blurb reporté au MVP (D-25, 0.7.8) |
 | J3.5 | 0.7 | **Smartphone first** (D-17) : éditeur pensé pour le téléphone, masquer photos et captures, « Choisir des photos », estimation du temps, coups de cœur (D-19) | Livré (0.7 à 0.7.8), recetté sur le banc (TF-J3.5 : 19 OK) ; fiches de la testeuse le 15/12 au soir, puis clôture |
-| J4.5 | 0.8 | **iPhone** : photos HEIC (D-20) | Planifié |
-| J5 | 1.0 | Recette et rapport | À venir |
+| J4.5 | 0.8 | **iPhone** : photos HEIC (D-20, D-48) | Livré le 19/12 (expérimentation D-47) ; non recetté sur iPhone |
+| J4.8 | 0.9 | Simplicité : export par intention, relecture avant export (D-50, D-51) | Livré le 19/12 ; export à retravailler (fiche EXP-1) |
+| J5 | 1.0 | Recette et rapport | Non fait : le MVP a été avancé (D-47) |
+| MVP | 2.0.0-beta.1 – beta.2 | Compte Google, albums en ligne (D-52), accueil et connexion obligatoire (D-53), avis | En ligne depuis le 20/12 ; fiche EXP-1 de Richard : 2 KO de synchronisation, retours EV-74 à 85 |
 
 Application en ligne : https://richardburguin-sketch.github.io/ambrea/ · Rapports de recette : `docs/tests/rapports/`.
 
