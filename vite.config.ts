@@ -17,7 +17,8 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self'",
   "img-src 'self' blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // MVP (D-52 provisional): the online service, only once signed in or to send feedback
+  "connect-src 'self' https://jeshsumywzasvfqavuxd.supabase.co",
   "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

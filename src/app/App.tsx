@@ -16,10 +16,12 @@ import { LanguageSwitch } from './LanguageSwitch';
 import { startHistory, useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
 import { useToast } from '../ui/toast';
+import { APP_VERSION } from './version';
+import { AccountMenu } from '../cloud/AccountMenu';
+import { useAccount } from '../cloud/account';
 
 /** « Démarrer en 3 étapes »: the path of the app as it is today (J3.5) */
 const STEPS = ['choose', 'keep', 'book'] as const;
-const APP_VERSION = '0.9.0';
 
 export function App() {
   const { t } = useTranslation();
@@ -45,6 +47,8 @@ export function App() {
   useEffect(() => {
     void load();
     void loadAlbums();
+    // Signed in before, or back from Google: the online save starts (MVP, EV-54)
+    void useAccount.getState().start();
   }, [load, loadAlbums]);
 
   useEffect(() => {
@@ -87,7 +91,10 @@ export function App() {
         <div className="appbar__brand">
           <AmbreaWordmark size={24} title={t('app.name')} />
         </div>
-        <LanguageSwitch />
+        <div className="appbar__end">
+          <LanguageSwitch />
+          <AccountMenu />
+        </div>
       </header>
 
       <div className="layout">

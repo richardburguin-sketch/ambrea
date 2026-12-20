@@ -1,7 +1,7 @@
 {
   "name": "ambrea",
   "private": true,
-  "version": "0.9.0",
+  "version": "2.0.0-beta.1",
   "description": "Ambrea – application web d'albums photo familiaux (POC)",
   "type": "module",
   "scripts": {
@@ -24,6 +24,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/inter": "^5.3.2",
+    "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-virtual": "^3.14.34",
     "exifr": "^7.1.3",
     "i18next": "^27.2.12",

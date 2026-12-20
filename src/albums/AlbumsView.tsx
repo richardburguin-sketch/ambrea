@@ -9,6 +9,7 @@ import { AlbumCover } from './AlbumCover';
 import { AlbumNameDialog, favoritesOfPeriod, type Period } from './AlbumDialogs';
 import { BackupControls } from './BackupControls';
 import { useAlbums } from './store';
+import { useAccount } from '../cloud/account';
 
 /** "Mes albums": album cards, newest first, and the backup controls. */
 export function AlbumsView() {
@@ -19,6 +20,8 @@ export function AlbumsView() {
   const go = useNav((s) => s.go);
   const show = useToast((s) => s.show);
   const [creating, setCreating] = useState(false);
+  const signedIn = useAccount((s) => s.status === 'signedIn');
+  const [shelf, setShelf] = useState<'mine' | 'shared'>('mine');
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
 
   const onCreate = async (title: string, format: AlbumFormat, period?: Period) => {
@@ -51,7 +54,30 @@ export function AlbumsView() {
         )}
       </div>
 
-      {albums.length === 0 ? (
+      {signedIn && (
+        // MVP: « Mes albums » / « Partagés avec moi » (empty until sharing comes, in V1)
+        <div className="segmented albums__shelves" role="group" aria-label={t('albums.tabs.label')}>
+          {(['mine', 'shared'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              aria-pressed={shelf === tab}
+              className={shelf === tab ? 'segmented__option is-active' : 'segmented__option'}
+              onClick={() => setShelf(tab)}
+            >
+              {t(`albums.tabs.${tab}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {signedIn && shelf === 'shared' ? (
+        <div className="library__empty" data-testid="shared-empty">
+          <AmbreaSymbol size={72} />
+          <h2>{t('albums.shared.title')}</h2>
+          <p>{t('albums.shared.text')}</p>
+        </div>
+      ) : albums.length === 0 ? (
         <div className="library__empty" data-testid="albums-empty">
           <AmbreaSymbol size={96} />
           <h2>{t('albums.empty.title')}</h2>

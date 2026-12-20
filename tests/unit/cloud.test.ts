@@ -1,0 +1,167 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
+import type { Album } from '../../src/albums/types';
+import { resetAccountForTests, useAccount } from '../../src/cloud/account';
+import { SESSION_STORAGE_KEY, setCloudForTests } from '../../src/cloud/client';
+import { feedbackRow } from '../../src/cloud/FeedbackDialog';
+import { planSync, readRemoteAlbum, type RemoteAlbum } from '../../src/cloud/sync';
+
+// MVP – compte Google et sauvegarde en ligne (EV-54, D-39, D-52), avis (EV-53, D-38)
+
+const album = (id: string, updatedAt: number, title = id): Album =>
+  ({
+    id: `album:${id}`,
+    schemaVersion: 2,
+    title,
+    format: 'square-30',
+    createdAt: 1,
+    updatedAt,
+    items: [],
+  }) as Album;
+const row = (a: Album, deleted = false): RemoteAlbum => ({
+  id: a.id,
+  data: a,
+  schema_version: 2,
+  updated_at: a.updatedAt,
+  deleted,
+});
+
+describe('Sauvegarde en ligne : ce qu’on échange (MVP)', () => {
+  it('UT-CLOUD-01 the most recent change wins, album by album', () => {
+    const plan = planSync(
+      [album('a', 10), album('b', 30), album('c', 5)],
+      [row(album('a', 20, 'A en ligne')), row(album('b', 25)), row(album('d', 7))],
+      new Set(),
+    );
+    expect(plan.pull.map((a) => a.id).sort()).toEqual(['album:a', 'album:d']);
+    expect(plan.pull.find((a) => a.id === 'album:a')!.title).toBe('A en ligne');
+    expect(plan.push.map((a) => a.id).sort()).toEqual(['album:b', 'album:c']);
+    expect(plan.removeHere).toEqual([]);
+    expect(plan.markDeleted).toEqual([]);
+  });
+
+  it('UT-CLOUD-02 deletions travel, and an album is never erased online (D-41)', () => {
+    // Deleted here since the last sync: marked online; deleted elsewhere: removed here
+    const plan = planSync(
+      [album('kept', 10), album('gone-elsewhere', 10)],
+      [row(album('kept', 10)), row(album('gone-here', 10)), row(album('gone-elsewhere', 20), true)],
+      new Set(['album:kept', 'album:gone-here', 'album:gone-elsewhere']),
+      15,
+    );
+    expect(plan.markDeleted).toEqual(['album:gone-here']);
+    expect(plan.removeHere).toEqual(['album:gone-elsewhere']);
+    // Changed here after the deletion elsewhere: it comes back online
+    const back = planSync([album('x', 50)], [row(album('x', 20), true)], new Set(['album:x']));
+    expect(back.push.map((a) => a.id)).toEqual(['album:x']);
+    expect(back.removeHere).toEqual([]);
+  });
+
+  it('UT-CLOUD-03 a damaged or forged row never reaches the screen', () => {
+    expect(readRemoteAlbum({ ...row(album('ok', 1)) })?.title).toBe('ok');
+    expect(readRemoteAlbum({ ...row(album('ok', 1)), data: { id: 'album:ok' } })).toBeNull();
+    expect(readRemoteAlbum({ ...row(album('ok', 1)), id: 'album:other' })).toBeNull();
+    expect(readRemoteAlbum({ ...row(album('ok', 1)), data: '<script>' })).toBeNull();
+  });
+});
+
+describe('Avis (EV-53, D-38)', () => {
+  it('UT-CLOUD-04 the feedback row: optional first name, mark only for a mission, bounded', () => {
+    const free = feedbackRow(
+      { mode: 'free', firstName: '  ', rating: 4, message: ' Super ', screen: '#/albums' },
+      null,
+    );
+    expect(free).toMatchObject({ mode: 'free', first_name: null, rating: null, message: 'Super' });
+    const mission = feedbackRow(
+      { mode: 'mission', firstName: 'Stéphanie', rating: 3, message: 'x'.repeat(5000), screen: '' },
+      'user-1',
+    );
+    expect(mission.rating).toBe(3);
+    expect(mission.first_name).toBe('Stéphanie');
+    expect(mission.message.length).toBe(4000);
+    expect(mission.user_id).toBe('user-1');
+  });
+});
+
+describe('Compte et synchronisation (EV-54)', () => {
+  afterEach(() => {
+    setCloudForTests(null);
+    resetAccountForTests();
+    resetAlbumsForTests();
+    localStorage.clear();
+  });
+
+  it('UT-CLOUD-05 without a session nothing is loaded; with one, albums go online and come back', async () => {
+    await useAccount.getState().start();
+    expect(useAccount.getState().status).toBe('off');
+
+    const upserts: unknown[][] = [];
+    const remote: RemoteAlbum[] = [row(album('from-phone', 99, 'Du téléphone'))];
+    const user = {
+      id: 'u1',
+      email: 'richard@example.com',
+      user_metadata: { full_name: 'Richard' },
+    };
+    const fake = {
+      auth: {
+        onAuthStateChange: (cb: (e: string, s: unknown) => void) => cb('SIGNED_IN', { user }),
+        getSession: async () => ({ data: { session: { user } } }),
+      },
+      from: () => ({
+        select: async () => ({ data: remote, error: null }),
+        upsert: async (rows: unknown[]) => {
+          upserts.push(rows);
+          return { error: null };
+        },
+      }),
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    localStorage.setItem(SESSION_STORAGE_KEY, '{}');
+    await useAlbums.getState().load();
+    await useAlbums.getState().create('Sur ce PC');
+
+    await useAccount.getState().start();
+    expect(useAccount.getState()).toMatchObject({
+      status: 'signedIn',
+      name: 'Richard',
+      sync: 'saved',
+    });
+    // The album of the phone is here, the album of this PC went online, with its owner
+    expect(useAlbums.getState().albums.map((a) => a.title)).toContain('Du téléphone');
+    const sent = upserts.flat() as { user_id: string; data: Album }[];
+    expect(sent.map((r) => r.data.title)).toEqual(['Sur ce PC']);
+    expect(sent[0]!.user_id).toBe('u1');
+  });
+});
+
+describe('Sauvegarde en ligne : cas difficiles (relecture de la PR #39)', () => {
+  it('UT-CLOUD-06 deleted here but changed elsewhere since the last sync: it comes back', async () => {
+    const { planSync } = await import('../../src/cloud/sync');
+    const plan = planSync([], [row(album('both', 500))], new Set(['album:both']), 100);
+    expect(plan.markDeleted).toEqual([]);
+    expect(plan.pull.map((a) => a.id)).toEqual(['album:both']);
+    // Unchanged elsewhere since the last sync: the deletion made here travels
+    const gone = planSync([], [row(album('both', 50))], new Set(['album:both']), 100);
+    expect(gone.markDeleted).toEqual(['album:both']);
+  });
+
+  it('UT-CLOUD-07 a date far in the future (wrong clock, forged row) does not win for ever', async () => {
+    const { planSync } = await import('../../src/cloud/sync');
+    const now = 1_000_000_000;
+    const plan = planSync(
+      [album('x', now + 20 * 60_000)],
+      [row(album('x', now + 99 * 86_400_000))],
+      new Set(),
+      0,
+      now,
+    );
+    expect(plan.push.map((a) => a.id)).toEqual(['album:x']);
+    expect(plan.pull).toEqual([]);
+  });
+
+  it('UT-CLOUD-08 the known albums come from what is online after the sync, not from the screen', async () => {
+    const { knownAfter, planSync } = await import('../../src/cloud/sync');
+    const remote = [row(album('a', 10)), row(album('b', 10)), row(album('old', 5), true)];
+    const plan = planSync([album('a', 10), album('c', 30)], remote, new Set(['album:b']), 20);
+    expect([...knownAfter(remote, plan)].sort()).toEqual(['album:a', 'album:c']);
+  });
+});

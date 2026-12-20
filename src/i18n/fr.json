@@ -309,6 +309,15 @@
     },
     "missing": {
       "title": "Cet album n'existe plus"
+    },
+    "tabs": {
+      "label": "Quels albums afficher",
+      "mine": "Mes albums",
+      "shared": "Partagés avec moi"
+    },
+    "shared": {
+      "title": "Aucun album partagé pour l'instant",
+      "text": "Quand un proche partagera un album avec vous, il apparaîtra ici."
     }
   },
   "backup": {
@@ -476,5 +485,54 @@
     "unsupportedSkipped_other": "{{count}} photos dans un format qu'Ambrea ne sait pas encore afficher (RAW, TIFF…) ont été laissées de côté.",
     "queued_one": "{{count}} photo sera ajoutée dès la fin de l'analyse en cours.",
     "queued_other": "{{count}} photos seront ajoutées dès la fin de l'analyse en cours."
+  },
+  "account": {
+    "short": "Se connecter",
+    "open": "Mon compte : se connecter avec Google",
+    "openSignedIn": "Mon compte ({{name}})",
+    "title": "Vos albums, sur tous vos appareils",
+    "titleSignedIn": "Mon compte",
+    "why": "Avec votre compte Google, vos albums sont aussi gardés en ligne : vous les retrouvez sur votre téléphone et sur votre ordinateur.",
+    "photosStay": "Vos photos restent sur vos appareils : seuls les albums (mise en page, légendes) sont gardés en ligne.",
+    "signIn": "Continuer avec Google",
+    "signInFailed": "La connexion n'a pas pu démarrer. Vérifiez votre connexion à Internet et réessayez.",
+    "syncNow": "Mettre à jour maintenant",
+    "signOut": "Se déconnecter",
+    "close": "Fermer",
+    "sync": {
+      "idle": "Sauvegarde en ligne prête.",
+      "saving": "Sauvegarde en ligne en cours…",
+      "saved": "Albums sauvegardés en ligne à {{time}}.",
+      "offline": "Hors ligne : vos albums seront sauvegardés dès le retour de la connexion.",
+      "error": "La sauvegarde en ligne n'a pas abouti. Vos albums sont bien gardés sur cet appareil."
+    },
+    "promise": "Ambrea ne supprime jamais un album sans votre accord. Connecté, un album que vous supprimez disparaît de vos appareils mais reste gardé en ligne."
+  },
+  "feedback": {
+    "open": "Donner mon avis",
+    "title": "Votre avis compte",
+    "modeLabel": "De quoi voulez-vous nous parler ?",
+    "modes": {
+      "free": {
+        "title": "Un avis libre",
+        "help": "Une idée, une gêne, un compliment."
+      },
+      "mission": {
+        "title": "Une mission de test",
+        "help": "Vous avez suivi une mission : dites-nous comment elle s'est passée."
+      }
+    },
+    "ratingLabel": "Votre note",
+    "rating_one": "{{count}} étoile",
+    "rating_other": "{{count}} étoiles",
+    "messageLabel": "Votre message",
+    "firstNameLabel": "Votre prénom (facultatif)",
+    "privacy": "Votre message est envoyé à l'équipe d'Ambrea, sans photo ni adresse e-mail.",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "thanks": "Merci ! Votre avis est bien arrivé.",
+    "error": "L'envoi n'a pas abouti. Vérifiez votre connexion à Internet et réessayez."
   }
 }

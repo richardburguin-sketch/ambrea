@@ -309,6 +309,15 @@
     },
     "missing": {
       "title": "This album no longer exists"
+    },
+    "tabs": {
+      "label": "Which albums to show",
+      "mine": "My albums",
+      "shared": "Shared with me"
+    },
+    "shared": {
+      "title": "No shared album yet",
+      "text": "When someone close shares an album with you, it will show here."
     }
   },
   "backup": {
@@ -476,5 +485,54 @@
     "unsupportedSkipped_other": "{{count}} photos in a format Ambrea cannot show yet (RAW, TIFF…) were left aside.",
     "queued_one": "{{count}} photo will be added as soon as the current analysis ends.",
     "queued_other": "{{count}} photos will be added as soon as the current analysis ends."
+  },
+  "account": {
+    "short": "Sign in",
+    "open": "My account: sign in with Google",
+    "openSignedIn": "My account ({{name}})",
+    "title": "Your albums, on all your devices",
+    "titleSignedIn": "My account",
+    "why": "With your Google account, your albums are also kept online: you find them again on your phone and on your computer.",
+    "photosStay": "Your photos stay on your devices: only the albums (layout, captions) are kept online.",
+    "signIn": "Continue with Google",
+    "signInFailed": "Signing in could not start. Check your Internet connection and try again.",
+    "syncNow": "Update now",
+    "signOut": "Sign out",
+    "close": "Close",
+    "sync": {
+      "idle": "Online save ready.",
+      "saving": "Saving online…",
+      "saved": "Albums saved online at {{time}}.",
+      "offline": "Offline: your albums will be saved as soon as the connection is back.",
+      "error": "The online save did not go through. Your albums are safe on this device."
+    },
+    "promise": "Ambrea never deletes an album without your consent. Signed in, an album you delete goes from your devices but stays kept online."
+  },
+  "feedback": {
+    "open": "Give my opinion",
+    "title": "Your opinion matters",
+    "modeLabel": "What would you like to tell us about?",
+    "modes": {
+      "free": {
+        "title": "A free opinion",
+        "help": "An idea, something in the way, a compliment."
+      },
+      "mission": {
+        "title": "A test mission",
+        "help": "You followed a mission: tell us how it went."
+      }
+    },
+    "ratingLabel": "Your mark",
+    "rating_one": "{{count}} star",
+    "rating_other": "{{count}} stars",
+    "messageLabel": "Your message",
+    "firstNameLabel": "Your first name (optional)",
+    "privacy": "Your message goes to the Ambrea team, with no photo and no e-mail address.",
+    "send": "Send",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "thanks": "Thank you! Your opinion has arrived.",
+    "error": "Sending did not go through. Check your Internet connection and try again."
   }
 }

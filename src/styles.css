@@ -34,6 +34,54 @@ body {
   background: var(--amb-bg);
   border-bottom: 1px solid var(--amb-border);
 }
+.appbar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+}
+/* « Mon compte » (MVP): a quiet pill, or the initial of the person once signed in */
+.account__button {
+  min-height: 36px;
+  padding: 0 var(--amb-space-3);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-bg);
+  color: var(--amb-text);
+  font: inherit;
+  font-size: var(--amb-text-sm);
+  cursor: pointer;
+}
+.account__button--in {
+  width: 36px;
+  padding: 0;
+  background: var(--amb-surface);
+  font-weight: var(--amb-weight-bold);
+}
+.albums__shelves {
+  margin-top: var(--amb-space-4);
+}
+.account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--amb-space-2);
+}
+.account__rule {
+  margin: var(--amb-space-4) 0 var(--amb-space-2);
+  border: 0;
+  border-top: 1px solid var(--amb-border);
+}
+.feedback__rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--amb-space-2) var(--amb-space-4);
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--amb-space-3);
+}
+.feedback__message {
+  min-height: 6em;
+  resize: vertical;
+}
 .appbar__brand {
   display: flex;
   align-items: center;
