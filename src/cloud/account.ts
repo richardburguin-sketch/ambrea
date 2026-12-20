@@ -168,7 +168,7 @@ async function attach(syncNow: () => Promise<void>): Promise<void> {
   });
   clearInterval(refreshTimer);
   refreshTimer = setInterval(() => {
-    if (document.visibilityState === 'visible') void syncNow();
+    if (document.visibilityState === 'visible' && navigator.onLine !== false) void syncNow();
   }, REFRESH_MS);
   await syncNow();
 }
@@ -306,8 +306,13 @@ if (typeof window !== 'undefined') {
     else void useAccount.getState().syncNow();
   });
   // Back to Ambrea after using another device: read what changed there (A-v200b2-01, 02)
+  // Focus and « tab shown » usually come together: one reading for both
+  let backTimer: ReturnType<typeof setTimeout> | undefined;
   const comeBack = () => {
-    if (session && document.visibilityState === 'visible') void useAccount.getState().syncNow();
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => {
+      if (session && document.visibilityState === 'visible') void useAccount.getState().syncNow();
+    }, 300);
   };
   window.addEventListener('focus', comeBack);
   document.addEventListener('visibilitychange', comeBack);

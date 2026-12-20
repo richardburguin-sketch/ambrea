@@ -398,6 +398,28 @@ describe('editor history and saving', () => {
     expect(useEditor.getState().layout).toBe(typing);
     useEditor.getState().end();
   });
+
+  // UT-CLOUD-15 (relecture du correctif) : the albums read again from the database (sign-in,
+  // network back) are not a newer version: the open pages and the history stay
+  it('keeps the open pages and their history when the albums are read again from the database', async () => {
+    const album = (await useAlbums.getState().create('Test'))!;
+    useEditor.getState().open(album.id, null);
+    const filled = autoFill(photos(4));
+    useEditor.getState().apply(filled);
+    const edited = setText(changeTemplate(filled, 1, 'single-caption'), 1, 0, 'Ici');
+    useEditor.getState().apply(edited);
+    await new Promise((r) => setTimeout(r, 20));
+    await useAlbums.getState().load();
+    expect(useEditor.getState().layout).toBe(edited);
+    expect(useEditor.getState().past).toHaveLength(1);
+
+    // An older copy (read while a save was still being written) never replaces the pages
+    await useAlbums.getState().importAlbums([]);
+    useAlbums.setState({
+      albums: [{ ...useAlbums.getState().albums[0]!, layout: filled, updatedAt: 1 }],
+    });
+    expect(useEditor.getState().layout).toBe(edited);
+  });
 });
 
 describe('backup with pages', () => {

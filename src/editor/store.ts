@@ -70,7 +70,10 @@ export const useEditor = create<EditorState>()((set, get) => ({
   future: [],
   gestureStart: null,
 
-  open: (albumId, layout) => set({ albumId, layout, past: [], future: [], gestureStart: null }),
+  open: (albumId, layout) => {
+    heldAt = useAlbums.getState().albums.find((a) => a.id === albumId)?.updatedAt ?? 0;
+    set({ albumId, layout, past: [], future: [], gestureStart: null });
+  },
 
   close: () => {
     get().end();
@@ -143,20 +146,29 @@ export const useEditor = create<EditorState>()((set, get) => ({
 /**
  * A newer version of the open album arrived from another device (A-v200b2-01, 02): the editor
  * shows it, so that the next change made here builds on it instead of writing the old pages
- * over it. The editor's own saves keep the same layout object, so they are not mistaken for it.
+ * over it. Only a version saved after the one the editor holds counts: the albums read again
+ * from the database (sign-in, network back) are the same or older and never replace the pages.
  * A gesture under way (typing, dragging) is never interrupted: its save is newer and wins.
  */
-useAlbums.subscribe((state, before) => {
-  if (state.albums === before.albums) return;
+let heldAt = 0;
+useAlbums.subscribe((state) => {
   const { albumId, layout, gestureStart } = useEditor.getState();
-  if (!albumId || gestureStart || pending) return;
+  if (!albumId) return;
   const album = state.albums.find((a) => a.id === albumId);
-  if (album?.layout && album.layout !== layout)
-    useEditor.setState({ layout: album.layout, past: [], future: [] });
+  if (!album?.layout) return;
+  // The editor's own saves keep its layout object: remember how recent they are
+  if (album.layout === layout) {
+    heldAt = Math.max(heldAt, album.updatedAt);
+    return;
+  }
+  if (gestureStart || pending || album.updatedAt <= heldAt) return;
+  heldAt = album.updatedAt;
+  useEditor.setState({ layout: album.layout, past: [], future: [] });
 });
 
 /** Tests only */
 export function resetEditorForTests(): void {
   cancelPending();
+  heldAt = 0;
   useEditor.setState({ albumId: null, layout: null, past: [], future: [], gestureStart: null });
 }
