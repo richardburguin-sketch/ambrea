@@ -1,4 +1,8 @@
-import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import {
+  isAuthRetryableFetchError,
+  type Session,
+  type SupabaseClient,
+} from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { useAlbums } from '../albums/store';
 import { cloud, cloudWanted, SESSION_STORAGE_KEY } from './client';
@@ -20,6 +24,7 @@ interface AccountState {
   /** Time of the last successful exchange with the server */
   lastSync: number | null;
   start(): Promise<void>;
+  resume(): Promise<void>;
   signIn(): Promise<void>;
   signOut(): Promise<void>;
   syncNow(): Promise<void>;
@@ -141,6 +146,23 @@ function storedUser(): { email: string | null; name: string | null } | null {
 /** Offline with an account kept here: open, and retry the service when the network comes back */
 let waitingForNetwork = false;
 
+/** Only a network failure keeps the account open from this device (review of PR #41) */
+const offline = (error: unknown): boolean =>
+  navigator.onLine === false || isAuthRetryableFetchError(error) || error instanceof TypeError;
+
+/** Once the session is known: watch the albums and save them online */
+async function attach(syncNow: () => Promise<void>): Promise<void> {
+  await useAlbums.getState().load();
+  unsubscribeAlbums?.();
+  unsubscribeAlbums = useAlbums.subscribe((state, before) => {
+    if (state.albums !== before.albums && session) {
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => void syncNow(), PUSH_DELAY_MS);
+    }
+  });
+  await syncNow();
+}
+
 export const useAccount = create<AccountState>()((set, get) => ({
   status: 'off',
   email: null,
@@ -171,29 +193,43 @@ export const useAccount = create<AccountState>()((set, get) => ({
       if (new URLSearchParams(location.search).has('code'))
         history.replaceState(history.state, '', redirectUrl() + location.hash);
       if (!session) {
-        const kept = sessionError || navigator.onLine === false ? storedUser() : null;
+        const kept =
+          (sessionError && offline(sessionError)) || navigator.onLine === false
+            ? storedUser()
+            : null;
         if (kept) {
           set({ status: 'signedIn', ...kept, sync: 'offline' });
           waitingForNetwork = true;
         } else set({ status: 'off' });
         return;
       }
-      await useAlbums.getState().load();
-      unsubscribeAlbums?.();
-      unsubscribeAlbums = useAlbums.subscribe((state, before) => {
-        if (state.albums !== before.albums && session) {
-          clearTimeout(pushTimer);
-          pushTimer = setTimeout(() => void get().syncNow(), PUSH_DELAY_MS);
-        }
-      });
-      await get().syncNow();
+      await attach(() => get().syncNow());
     } catch (error) {
       console.error('Ambrea: online account', error);
-      const kept = storedUser();
+      const kept = offline(error) ? storedUser() : null;
       if (kept) {
         set({ status: 'signedIn', ...kept, sync: 'offline' });
         waitingForNetwork = true;
       } else set({ status: 'off', sync: 'offline' });
+    }
+  },
+
+  /** Opened offline, the network is back: the session and the save resume, the screen stays */
+  async resume() {
+    if (!waitingForNetwork) return;
+    waitingForNetwork = false;
+    try {
+      const client = await cloud();
+      const { data, error } = await client.auth.getSession();
+      if (data.session) {
+        session = data.session;
+        await attach(() => get().syncNow());
+      } else if (error && offline(error)) waitingForNetwork = true;
+      // Session refused by the service (revoked, signed out elsewhere): back to the welcome page
+      else set({ status: 'off', email: null, name: null, sync: 'idle' });
+    } catch (error) {
+      console.error('Ambrea: online account', error);
+      waitingForNetwork = true;
     }
   },
 
@@ -213,8 +249,15 @@ export const useAccount = create<AccountState>()((set, get) => ({
     generation++;
     await running?.catch(() => undefined);
     const client = await cloud();
-    // The albums stay in this browser: signing out never deletes anything (D-43)
-    await client.auth.signOut();
+    // The albums stay in this browser: signing out never deletes anything (D-43).
+    // « local »: the session leaves this device even offline (shared device, review of PR #41)
+    await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    try {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // Storage refused: nothing kept to remove
+    }
+    waitingForNetwork = false;
     session = null;
     set({ status: 'off', email: null, name: null, sync: 'idle', lastSync: null });
   },
@@ -248,16 +291,13 @@ export const useAccount = create<AccountState>()((set, get) => ({
 // Back online: send what changed meanwhile
 if (typeof window !== 'undefined')
   window.addEventListener('online', () => {
-    if (waitingForNetwork) {
-      // Opened offline: start again now that the service can be reached
-      waitingForNetwork = false;
-      useAccount.setState({ status: 'off' });
-      void useAccount.getState().start();
-    } else void useAccount.getState().syncNow();
+    if (waitingForNetwork) void useAccount.getState().resume();
+    else void useAccount.getState().syncNow();
   });
 
 /** Tests only */
 export function resetAccountForTests(): void {
+  waitingForNetwork = false;
   unsubscribeAlbums?.();
   unsubscribeAlbums = null;
   session = null;

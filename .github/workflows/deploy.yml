@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # D-53: the test opening « as if signed in » never reaches the published build
+      - run: "! grep -rq 'ambrea.e2e.signedOut' dist"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

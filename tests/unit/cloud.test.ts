@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
 import type { Album } from '../../src/albums/types';
 import { resetAccountForTests, useAccount } from '../../src/cloud/account';
+import { AuthRetryableFetchError } from '@supabase/supabase-js';
 import { SESSION_STORAGE_KEY, setCloudForTests } from '../../src/cloud/client';
 import { feedbackRow } from '../../src/cloud/FeedbackDialog';
 import { planSync, readRemoteAlbum, type RemoteAlbum } from '../../src/cloud/sync';
@@ -136,7 +137,10 @@ describe('Compte et synchronisation (EV-54)', () => {
     const fake = {
       auth: {
         onAuthStateChange: () => undefined,
-        getSession: async () => ({ data: { session: null }, error: new Error('Failed to fetch') }),
+        getSession: async () => ({
+          data: { session: null },
+          error: new AuthRetryableFetchError('Failed to fetch', 0),
+        }),
       },
     } as unknown as SupabaseClient;
     setCloudForTests(fake);
@@ -156,6 +160,73 @@ describe('Compte et synchronisation (EV-54)', () => {
     resetAccountForTests();
     localStorage.removeItem(SESSION_STORAGE_KEY);
     localStorage.setItem(SESSION_STORAGE_KEY + '-code-verifier', 'x');
+    await useAccount.getState().start();
+    expect(useAccount.getState().status).toBe('off');
+  });
+
+  it('UT-CLOUD-11 (D-53) opened offline: the network comes back, the screen stays, the save resumes; signing out offline leaves nothing', async () => {
+    const user = {
+      id: 'u1',
+      email: 'richard@example.com',
+      user_metadata: { full_name: 'Richard' },
+    };
+    let online = false;
+    const signOuts: unknown[] = [];
+    const upserts: unknown[][] = [];
+    const fake = {
+      auth: {
+        onAuthStateChange: () => undefined,
+        getSession: async () =>
+          online
+            ? { data: { session: { user } }, error: null }
+            : { data: { session: null }, error: new AuthRetryableFetchError('Failed to fetch', 0) },
+        signOut: async (options: unknown) => {
+          signOuts.push(options);
+          return { error: new AuthRetryableFetchError('Failed to fetch', 0) };
+        },
+      },
+      from: () => ({
+        select: async () => ({ data: [], error: null }),
+        upsert: async (rows: unknown[]) => {
+          upserts.push(rows);
+          return { error: null };
+        },
+      }),
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ user }));
+    await useAlbums.getState().load();
+    await useAlbums.getState().create('Fait hors ligne');
+    await useAccount.getState().start();
+    const states: string[] = [];
+    const stop = useAccount.subscribe((state) => states.push(state.status));
+    online = true;
+    await useAccount.getState().resume();
+    stop();
+    expect(states.every((status) => status === 'signedIn')).toBe(true);
+    expect(useAccount.getState().sync).toBe('saved');
+    expect((upserts.flat() as { data: Album }[]).map((r) => r.data.title)).toEqual([
+      'Fait hors ligne',
+    ]);
+
+    await useAccount.getState().signOut();
+    expect(signOuts).toEqual([{ scope: 'local' }]);
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(useAccount.getState().status).toBe('off');
+  });
+
+  it('UT-CLOUD-12 (D-53) a session refused for another reason than the network does not open Ambrea', async () => {
+    const fake = {
+      auth: {
+        onAuthStateChange: () => undefined,
+        getSession: async () => ({
+          data: { session: null },
+          error: new Error('Invalid Refresh Token'),
+        }),
+      },
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ user: { id: 'u1' } }));
     await useAccount.getState().start();
     expect(useAccount.getState().status).toBe('off');
   });

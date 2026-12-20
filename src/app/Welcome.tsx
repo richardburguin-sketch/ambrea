@@ -18,6 +18,7 @@ export function Welcome() {
   const [starting, setStarting] = useState(false);
 
   const signIn = async () => {
+    if (starting) return;
     setFailed(false);
     setStarting(true);
     try {
