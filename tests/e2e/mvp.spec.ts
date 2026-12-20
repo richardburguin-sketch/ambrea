@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // MVP (2.0): compte Google, sauvegarde en ligne, avis (campagne TF-MVP, docs/tests/campagne-TF-MVP.md).
@@ -83,5 +84,91 @@ test.describe('MVP – compte et avis', () => {
     const button = page.getByTestId('account-button');
     await expect(button).toBeVisible();
     await expect(button).toHaveAccessibleName(/connecter/i);
+  });
+
+  test.describe('Accueil et accès (D-53, campagne TF-ACC)', () => {
+    test.beforeEach(async ({ page }) => {
+      // Signed out: the E2E build opens as if signed in, unless this is set (src/app/access.ts)
+      await page.addInitScript(() => localStorage.setItem('ambrea.e2e.signedOut', '1'));
+    });
+
+    test('E2E-ACC-01 signed out, only the welcome page shows, and nothing is sent online (TF-ACC-01, 02)', async ({
+      page,
+    }) => {
+      const requests: string[] = [];
+      page.on('request', (request) => requests.push(request.url()));
+      await page.goto('./');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        "Vos milliers de photos méritent mieux qu'un téléphone plein.",
+      );
+      await expect(page.getByText('Every moment, forever.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Continuer avec Google' })).toHaveCount(2);
+      // No way to the library, the albums or the feedback without an account
+      await expect(page.getByRole('navigation')).toHaveCount(0);
+      await expect(page.getByTestId('account-button')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Choisir des photos' })).toHaveCount(0);
+      // An old address of an album leads to the welcome page too
+      await page.goto('./#/albums');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Vos milliers de photos');
+      expect(requests.filter((url) => !url.startsWith('http://localhost'))).toEqual([]);
+    });
+
+    test('E2E-ACC-02 the welcome page is accessible, in French and in English (TF-ACC-03)', async ({
+      page,
+    }) => {
+      await page.goto('./');
+      for (const lang of ['fr', 'en']) {
+        const results = await new AxeBuilder({ page }).analyze();
+        const blocking = results.violations.filter((v) =>
+          ['serious', 'critical'].includes(v.impact ?? ''),
+        );
+        expect(
+          blocking.map((v) => `${v.id}: ${v.help}`),
+          lang,
+        ).toEqual([]);
+        if (lang === 'fr') await page.getByRole('radio', { name: 'Anglais' }).click();
+      }
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Your thousands of photos deserve better than a full phone.',
+      );
+      await expect(
+        page.getByRole('button', { name: 'Continue with Google' }).first(),
+      ).toBeVisible();
+    });
+
+    test('E2E-ACC-03 on a 360 px phone with large text, the welcome page fits the screen (TF-ACC-04)', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.goto('./');
+      // The button is on the first screen of the phone
+      await expect(page.getByTestId('welcome-signin-top')).toBeInViewport();
+      for (const scale of ['100%', '150%']) {
+        await page.evaluate((s) => (document.documentElement.style.fontSize = s), scale);
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(extra, scale).toBeLessThanOrEqual(0);
+      }
+    });
+
+    test('E2E-ACC-04 « Continuer avec Google » leads to the Google sign-in, then back to Ambrea (TF-ACC-05)', async ({
+      page,
+    }) => {
+      let authorize = '';
+      await page.route(
+        'https://jeshsumywzasvfqavuxd.supabase.co/auth/v1/authorize**',
+        async (route) => {
+          authorize = route.request().url();
+          await route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Google</p>' });
+        },
+      );
+      await page.goto('./');
+      await page.getByTestId('welcome-signin-bottom').click();
+      await expect(page.getByText('Google', { exact: true })).toBeVisible();
+      const url = new URL(authorize);
+      expect(url.searchParams.get('provider')).toBe('google');
+      expect(url.searchParams.get('redirect_to')).toBe('http://localhost:4173/ambrea/');
+    });
   });
 });

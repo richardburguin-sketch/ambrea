@@ -63,7 +63,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run preview',
+    // VITE_E2E_GUEST: the tests open Ambrea as if signed in (src/app/access.ts, D-53)
+    command: 'VITE_E2E_GUEST=1 npm run build && npm run preview',
     url: 'http://localhost:4173/ambrea/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

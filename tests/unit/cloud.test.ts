@@ -131,6 +131,64 @@ describe('Compte et synchronisation (EV-54)', () => {
     expect(sent.map((r) => r.data.title)).toEqual(['Sur ce PC']);
     expect(sent[0]!.user_id).toBe('u1');
   });
+
+  it('UT-CLOUD-10 (D-53) signed in before, opened without network: Ambrea opens, the save waits', async () => {
+    const fake = {
+      auth: {
+        onAuthStateChange: () => undefined,
+        getSession: async () => ({ data: { session: null }, error: new Error('Failed to fetch') }),
+      },
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        user: { id: 'u1', email: 'richard@example.com', user_metadata: { full_name: 'Richard' } },
+      }),
+    );
+    await useAccount.getState().start();
+    expect(useAccount.getState()).toMatchObject({
+      status: 'signedIn',
+      name: 'Richard',
+      sync: 'offline',
+    });
+    // Never signed in here: the welcome page
+    resetAccountForTests();
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    localStorage.setItem(SESSION_STORAGE_KEY + '-code-verifier', 'x');
+    await useAccount.getState().start();
+    expect(useAccount.getState().status).toBe('off');
+  });
+
+  it('UT-CLOUD-09 (D-53) a second account on the same device never receives the albums of the first', async () => {
+    const upserts: unknown[][] = [];
+    const user = { id: 'u2', email: 'stephanie@example.com', user_metadata: {} };
+    const fake = {
+      auth: {
+        onAuthStateChange: (cb: (e: string, s: unknown) => void) => cb('SIGNED_IN', { user }),
+        getSession: async () => ({ data: { session: { user } } }),
+      },
+      from: () => ({
+        select: async () => ({ data: [], error: null }),
+        upsert: async (rows: unknown[]) => {
+          upserts.push(rows);
+          return { error: null };
+        },
+      }),
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    localStorage.setItem(SESSION_STORAGE_KEY, '{}');
+    await useAlbums.getState().load();
+    const first = await useAlbums.getState().create('Album de Richard');
+    await useAlbums.getState().create('Album de Stéphanie');
+    // The first album was saved online by Richard's account on this device
+    const firstId = first!.id;
+    localStorage.setItem('ambrea.cloud.known', JSON.stringify({ u1: { ids: [firstId], at: 1 } }));
+
+    await useAccount.getState().start();
+    const sent = upserts.flat() as { data: Album }[];
+    expect(sent.map((r) => r.data.title)).toEqual(['Album de Stéphanie']);
+  });
 });
 
 describe('Sauvegarde en ligne : cas difficiles (relecture de la PR #39)', () => {

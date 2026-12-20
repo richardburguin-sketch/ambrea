@@ -534,5 +534,48 @@
     "close": "Close",
     "thanks": "Thank you! Your opinion has arrived.",
     "error": "Sending did not go through. Check your Internet connection and try again."
+  },
+  "welcome": {
+    "restoring": "Opening your albums…",
+    "title": "Your thousands of photos deserve better than a full phone.",
+    "lead": "Ambrea turns your scattered photos into real family albums: to leaf through, to print and to pass on to the ones you love.",
+    "signIn": "Continue with Google",
+    "note": "Your Google account keeps your albums, so you find them on your phone as well as on your computer.",
+    "why": {
+      "title": "Memories that no longer get lost",
+      "gather": {
+        "title": "Gather",
+        "text": "All your photos in one place, from your phone and your computer, without duplicate copies or screenshots."
+      },
+      "tell": {
+        "title": "Tell",
+        "text": "Keep your favourites: Ambrea lays out the book for you. All that is left is to add your words."
+      },
+      "pass": {
+        "title": "Pass on",
+        "text": "Have a real book printed, or send the album to the family in one go."
+      }
+    },
+    "trust": {
+      "title": "Your photos stay with you",
+      "photos": "Your photos never leave your devices, and Ambrea never changes them.",
+      "albums": "Only your albums (layout, captions) are kept online, and only you can see them.",
+      "never": "Ambrea never deletes an album without your consent."
+    },
+    "family": {
+      "title": "Made for the whole family",
+      "phone": {
+        "title": "Phone first",
+        "text": "Then tablet and computer, with the same albums."
+      },
+      "simple": {
+        "title": "Simple, really",
+        "text": "Large text, clear words, nothing technical: grandparents find their way."
+      },
+      "together": {
+        "title": "A book that lasts",
+        "text": "An album to leaf through in ten years, not one more photo lost in a phone."
+      }
+    }
   }
 }

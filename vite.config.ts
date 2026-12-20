@@ -50,5 +50,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/unit/**/*.test.ts', 'tests/components/**/*.test.tsx'],
+    // As in the E2E build: the app opens as if signed in (src/app/access.ts, D-53)
+    env: { VITE_E2E_GUEST: '1' },
   },
 });
