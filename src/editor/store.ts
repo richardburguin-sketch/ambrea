@@ -140,6 +140,21 @@ export const useEditor = create<EditorState>()((set, get) => ({
   },
 }));
 
+/**
+ * A newer version of the open album arrived from another device (A-v200b2-01, 02): the editor
+ * shows it, so that the next change made here builds on it instead of writing the old pages
+ * over it. The editor's own saves keep the same layout object, so they are not mistaken for it.
+ * A gesture under way (typing, dragging) is never interrupted: its save is newer and wins.
+ */
+useAlbums.subscribe((state, before) => {
+  if (state.albums === before.albums) return;
+  const { albumId, layout, gestureStart } = useEditor.getState();
+  if (!albumId || gestureStart || pending) return;
+  const album = state.albums.find((a) => a.id === albumId);
+  if (album?.layout && album.layout !== layout)
+    useEditor.setState({ layout: album.layout, past: [], future: [] });
+});
+
 /** Tests only */
 export function resetEditorForTests(): void {
   cancelPending();

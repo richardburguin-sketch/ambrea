@@ -42,6 +42,7 @@
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 | 2.0.0-beta.1 | MVP, premier lot (expérimentation D-47) | Connexion Google (Supabase), sauvegarde en ligne des albums et synchronisation entre appareils, « Mes albums » / « Partagés avec moi », « Donner mon avis » (EV-53), promesse de non-suppression (EV-57 en partie) ; D-52 provisoire | Livrée le 20/12 (PR #39, correctif #40), recette de Richard à venir |
 | 2.0.0-beta.2 | Accueil et accès (D-53) | Page d'accueil de présentation (raison d'être, envie) ; connexion Google obligatoire pour la bibliothèque, les albums et l'avis ; albums déjà sur l'appareil rattachés au compte ; un second compte sur le même appareil ne reçoit jamais les albums du premier | Livrée le 20/12 (PR #41) ; recettée par Richard (fiche EXP-1, 20/12) |
+| 2.0.0-beta.3 | Correctif A-v200b2-01, 02 | Ambrea relit les albums en ligne quand on y revient (fenêtre ou onglet) et toutes les minutes tant qu'il est affiché ; l'éditeur ouvert prend la version plus récente arrivée d'un autre appareil au lieu de l'écraser | Correctif du 21/12 |
 
 ## Registre des évolutions
 

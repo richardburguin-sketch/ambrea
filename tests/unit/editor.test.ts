@@ -364,6 +364,40 @@ describe('editor history and saving', () => {
     expect(saved.items).toHaveLength(0);
     expect(placedFingerprints(saved.layout!).size).toBe(0);
   });
+
+  // UT-CLOUD-14 (A-v200b2-01/02): a newer version that arrives while the album is open (caption
+  // changed on the phone) replaces the open pages, and the next change here builds on it
+  it('shows a newer version of the open album and never writes the old pages over it', async () => {
+    const album = (await useAlbums.getState().create('Test'))!;
+    const filled = autoFill(photos(4));
+    useEditor.getState().open(album.id, null);
+    useEditor.getState().apply(filled);
+    const fromPhone = setText(changeTemplate(filled, 1, 'single-caption'), 1, 0, 'Plage');
+    await useAlbums
+      .getState()
+      .importAlbums([
+        { ...useAlbums.getState().albums[0]!, layout: fromPhone, updatedAt: Date.now() + 1000 },
+      ]);
+    expect(useEditor.getState().layout).toBe(fromPhone);
+
+    // The next change made here keeps the caption written on the phone
+    useEditor
+      .getState()
+      .apply(setCrop(useEditor.getState().layout!, 2, 0, { x: 10, y: 0, zoom: 1 }));
+    expect(useAlbums.getState().albums[0]!.layout!.pages[1]!.texts).toEqual(['Plage']);
+
+    // A gesture under way (typing a caption here) is not interrupted
+    useEditor.getState().begin();
+    useEditor.getState().preview(setText(useEditor.getState().layout!, 1, 0, 'Plage 2'));
+    const typing = useEditor.getState().layout;
+    await useAlbums
+      .getState()
+      .importAlbums([
+        { ...useAlbums.getState().albums[0]!, layout: filled, updatedAt: Date.now() + 5000 },
+      ]);
+    expect(useEditor.getState().layout).toBe(typing);
+    useEditor.getState().end();
+  });
 });
 
 describe('backup with pages', () => {

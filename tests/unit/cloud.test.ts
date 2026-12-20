@@ -262,6 +262,44 @@ describe('Compte et synchronisation (EV-54)', () => {
   });
 });
 
+describe('Synchronisation pendant qu’Ambrea est ouvert (A-v200b2-01, 02)', () => {
+  afterEach(() => {
+    setCloudForTests(null);
+    resetAccountForTests();
+    resetAlbumsForTests();
+    localStorage.clear();
+  });
+
+  it('UT-CLOUD-13 coming back to Ambrea (window focused, tab shown) reads what changed on the other device', async () => {
+    const user = { id: 'u1', email: 'richard@example.com', user_metadata: {} };
+    const remote: RemoteAlbum[] = [row(album('shared', 10, 'Avant'))];
+    const fake = {
+      auth: {
+        onAuthStateChange: (cb: (e: string, s: unknown) => void) => cb('SIGNED_IN', { user }),
+        getSession: async () => ({ data: { session: { user } } }),
+      },
+      from: () => ({
+        select: async () => ({ data: remote.map((r) => ({ ...r })), error: null }),
+        upsert: async () => ({ error: null }),
+      }),
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    localStorage.setItem(SESSION_STORAGE_KEY, '{}');
+    await useAccount.getState().start();
+    const title = () => useAlbums.getState().albums.find((a) => a.id === 'album:shared')?.title;
+    expect(title()).toBe('Avant');
+
+    // Changed on the phone meanwhile; nothing changed here
+    remote[0] = row(album('shared', 20, 'Légende du téléphone'));
+    window.dispatchEvent(new Event('focus'));
+    await vi.waitFor(() => expect(title()).toBe('Légende du téléphone'));
+
+    remote[0] = row(album('shared', 30, 'Encore'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.waitFor(() => expect(title()).toBe('Encore'));
+  });
+});
+
 describe('Sauvegarde en ligne : cas difficiles (relecture de la PR #39)', () => {
   it('UT-CLOUD-06 deleted here but changed elsewhere since the last sync: it comes back', async () => {
     const { planSync } = await import('../../src/cloud/sync');
