@@ -534,5 +534,48 @@
     "close": "Fermer",
     "thanks": "Merci ! Votre avis est bien arrivé.",
     "error": "L'envoi n'a pas abouti. Vérifiez votre connexion à Internet et réessayez."
+  },
+  "welcome": {
+    "restoring": "Ouverture de vos albums…",
+    "title": "Vos milliers de photos méritent mieux qu'un téléphone plein.",
+    "lead": "Ambrea transforme vos photos éparpillées en vrais albums de famille : à feuilleter, à imprimer et à transmettre à ceux qui vous sont chers.",
+    "signIn": "Continuer avec Google",
+    "note": "Votre compte Google sert à garder vos albums et à les retrouver sur votre téléphone comme sur votre ordinateur.",
+    "why": {
+      "title": "Des souvenirs qui ne se perdent plus",
+      "gather": {
+        "title": "Retrouver",
+        "text": "Toutes vos photos réunies au même endroit, celles du téléphone comme celles de l'ordinateur, sans les copies en double ni les captures d'écran."
+      },
+      "tell": {
+        "title": "Raconter",
+        "text": "Gardez vos coups de cœur : Ambrea met le livre en page pour vous. Il ne vous reste qu'à ajouter vos mots."
+      },
+      "pass": {
+        "title": "Transmettre",
+        "text": "Faites imprimer un vrai livre, ou envoyez son PDF à la famille."
+      }
+    },
+    "trust": {
+      "title": "Vos photos restent chez vous",
+      "photos": "Vos photos ne quittent jamais vos appareils, et Ambrea ne les modifie jamais.",
+      "albums": "Seuls vos albums (mise en page, légendes) sont gardés en ligne, et vous seul y avez accès.",
+      "never": "Ambrea ne supprime jamais un album sans votre accord."
+    },
+    "family": {
+      "title": "Pensé pour toute la famille",
+      "phone": {
+        "title": "Sur le téléphone d'abord",
+        "text": "Puis sur la tablette et l'ordinateur, avec les mêmes albums."
+      },
+      "simple": {
+        "title": "Simple, vraiment",
+        "text": "De grands caractères, des mots clairs, rien de technique : les grands-parents s'y retrouvent."
+      },
+      "together": {
+        "title": "Un livre qui dure",
+        "text": "Un album qui se feuillette dans dix ans, pas une photo de plus perdue dans un téléphone."
+      }
+    }
   }
 }

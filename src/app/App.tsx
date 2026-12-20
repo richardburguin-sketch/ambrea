@@ -19,6 +19,8 @@ import { useToast } from '../ui/toast';
 import { APP_VERSION } from './version';
 import { AccountMenu } from '../cloud/AccountMenu';
 import { useAccount } from '../cloud/account';
+import { useAccess } from './access';
+import { Welcome } from './Welcome';
 
 /** « Démarrer en 3 étapes »: the path of the app as it is today (J3.5) */
 const STEPS = ['choose', 'keep', 'book'] as const;
@@ -29,6 +31,7 @@ export function App() {
   const hasLibrary = useLibrary((s) => s.photos.length > 0 || s.sources.length > 0);
   const load = useLibrary((s) => s.load);
   const loadAlbums = useAlbums((s) => s.load);
+  const allowed = useAccess();
   const chosenView = useNav((s) => s.view);
   const go = useNav((s) => s.go);
   // Opens on the library as soon as there is one; the welcome screen otherwise
@@ -68,6 +71,25 @@ export function App() {
   const chromeHidden = useAutoHideChrome(
     view.name === 'album' || view.name === 'editor' ? `${view.name}:${view.id}` : view.name,
   );
+
+  // D-53: without a Google account, the welcome page only
+  if (!allowed) {
+    return (
+      <div className="shell shell--welcome">
+        <header className="appbar">
+          <div className="appbar__brand">
+            <AmbreaWordmark size={24} title={t('app.name')} />
+          </div>
+          <div className="appbar__end">
+            <LanguageSwitch />
+          </div>
+        </header>
+        <Welcome />
+        <footer className="footer">{t('footer.version', { version: APP_VERSION })}</footer>
+        <Toast />
+      </div>
+    );
+  }
 
   const choose = async () => {
     if (await pickFolder()) go({ name: 'library' });

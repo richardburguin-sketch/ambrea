@@ -2238,3 +2238,161 @@ textarea.page__text--caption:focus {
 .period-choice__months .field {
   flex: 1 1 140px;
 }
+
+/* Welcome page (D-53): the first page, there to say why Ambrea exists; brand « Warm » */
+.shell--welcome {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.welcome {
+  flex: 1;
+  width: min(880px, 100% - 40px);
+  margin: 0 auto;
+  padding: var(--amb-space-7) 0 var(--amb-space-8);
+}
+.welcome--restoring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--amb-space-4);
+  color: var(--amb-text-muted);
+}
+.welcome__hero,
+.welcome__end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.welcome__tagline {
+  margin: var(--amb-space-4) 0 0;
+  color: var(--amb-text-accent);
+  font-weight: var(--amb-weight-medium);
+  font-size: var(--amb-text-sm);
+  letter-spacing: 0.04em;
+}
+.welcome h1 {
+  max-width: 18ch;
+  margin: var(--amb-space-3) 0;
+  font-family: var(--amb-font-display);
+  font-size: clamp(var(--amb-text-xl), 6vw, 3.25rem);
+  font-weight: var(--amb-weight-bold);
+  line-height: var(--amb-leading-tight);
+  text-wrap: balance;
+}
+.welcome__lead {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-lg);
+  line-height: var(--amb-leading);
+}
+.welcome__cta {
+  margin-top: var(--amb-space-6);
+}
+.welcome__google {
+  min-width: 260px;
+}
+.welcome__note {
+  max-width: 44ch;
+  margin: var(--amb-space-3) 0 0;
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
+}
+.welcome__error {
+  margin: var(--amb-space-3) 0 0;
+  color: var(--amb-danger);
+}
+.welcome__section {
+  margin-top: var(--amb-space-8);
+}
+.welcome h2 {
+  margin: 0 0 var(--amb-space-5);
+  font-family: var(--amb-font-display);
+  font-size: var(--amb-text-xl);
+  font-weight: var(--amb-weight-bold);
+  line-height: var(--amb-leading-tight);
+  text-align: center;
+}
+.welcome__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--amb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome__card {
+  padding: var(--amb-space-5);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-lg);
+  background: var(--amb-surface);
+}
+.welcome__number {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--amb-primary);
+  color: var(--amb-on-primary);
+  font-weight: var(--amb-weight-bold);
+}
+.welcome__card h3 {
+  margin: var(--amb-space-3) 0 var(--amb-space-2);
+  font-family: var(--amb-font-display);
+  font-size: var(--amb-text-lg);
+}
+.welcome__card p {
+  margin: 0;
+  color: var(--amb-text-muted);
+}
+.welcome__trust ul {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--amb-space-5) var(--amb-space-5) var(--amb-space-5) var(--amb-space-7);
+  border-radius: var(--amb-radius-lg);
+  background: var(--amb-amber-soft);
+}
+.welcome__trust li {
+  margin: var(--amb-space-2) 0;
+}
+.welcome__family {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--amb-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome__family li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--amb-space-1);
+  text-align: center;
+}
+.welcome__family span {
+  color: var(--amb-text-muted);
+}
+.welcome__end {
+  margin-top: var(--amb-space-8);
+  padding: var(--amb-space-7) var(--amb-space-5);
+  border-top: 1px solid var(--amb-border);
+}
+.welcome__end h2 {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .welcome {
+    padding-top: var(--amb-space-6);
+  }
+  .welcome__google {
+    min-width: 0;
+    width: 100%;
+  }
+  .welcome__cta {
+    align-self: stretch;
+  }
+}
