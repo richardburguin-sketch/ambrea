@@ -1,6 +1,6 @@
 # Trajectoire Ambrea
 
-*v2.3 – 21/12/2026 (MVP 2.0.0-beta.1 et beta.2 livrées, retours de la fiche EXP-1 : EV-72 à EV-85). v2.2 – 19/12/2026 (expérimentation « autonomie », D-47 ; 0.7.10). v2.1 – 17/12/2026 (analyse concurrentielle : D-40 à D-44, EV-55 à EV-71 ; IDEA-01 avancée en V1). v1.9 – 15/12/2026 (clôtures J2, J3 et J4 ; EV-20 livrée ; harnais v1.7). v1.8 : recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v2.3 – 21/12/2026 (MVP 2.0.0-beta.1 et beta.2 livrées, retours de la fiche EXP-1 : EV-72 à EV-85 ; décisions D-54 à D-56 : EV-86 à EV-89). v2.2 – 19/12/2026 (expérimentation « autonomie », D-47 ; 0.7.10). v2.1 – 17/12/2026 (analyse concurrentielle : D-40 à D-44, EV-55 à EV-71 ; IDEA-01 avancée en V1). v1.9 – 15/12/2026 (clôtures J2, J3 et J4 ; EV-20 livrée ; harnais v1.7). v1.8 : recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
@@ -151,8 +151,8 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-71 | Calendrier, premier produit dérivé (même moteur de pages) | Analyse concurrentielle 17/12 | Après V1 | Planifiée |
 | EV-72 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
 | EV-73 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
-| EV-74 | Écran de consentement Google sans « supabase.co » : domaine Ambrea, connexion Google faite par Ambrea (`signInWithIdToken`), marque validée par Google | Fiche EXP-1 (21/12) | MVP 2.0 | Proposée |
-| EV-75 | Un seul bouton « Se connecter » et plusieurs moyens : Google, lien par e-mail, puis Apple | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-74 | Domaine Ambrea : écran de consentement Google sans « supabase.co » (connexion Google faite par Ambrea avec `signInWithIdToken`, marque validée par Google) et service d'envoi d'e-mails | Fiche EXP-1 (21/12) ; D-56 | Avant ouverture publique | Reportée |
+| EV-75 | Un seul bouton « Se connecter » : Google et lien magique par e-mail | Fiche EXP-1 ; D-55 | MVP 2.0 | Décidée |
 | EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Proposée |
 | EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Proposée |
 | EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Proposée |
@@ -162,14 +162,18 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-82 | Ouvrir l'album exporté tout de suite après le téléchargement | Fiche EXP-1 ; brainstorming export à organiser | MVP 2.0 | Proposée |
 | EV-83 | Avis : sans prénom si connecté, une seule forme (étoiles + commentaire), « mission de test » supprimée | Fiche EXP-1 ; EV-53 | MVP 2.0 | Proposée |
 | EV-84 | Avis : capture d'écran jointe (image vérifiée, 5 Mo, métadonnées retirées, stockage privé, limite par compte) | Fiche EXP-1 | MVP 2.0 | Proposée |
-| EV-85 | Stockage des photos des albums (scénarios A, B, C ; recommandation B + C) et sources cloud (Google Drive, OneDrive, Dropbox) | Fiche EXP-1 ; décision D-54 à prendre | MVP 2.0 | À décider |
+| EV-85 | Stockage des photos des albums chez Ambrea (D-54) : copie des seules photos d'album et de leurs miniatures, règles d'accès par ligne sur le stockage, copie supprimée quand la photo ne figure plus dans aucun album ; règles 3 et 5 du CLAUDE.md adaptées | Fiche EXP-1 ; D-54 | MVP 2.0 | Décidée |
+| EV-86 | Google Drive comme source de photos (clé API déjà posée) | D-54 | MVP 2.0 | Planifiée |
+| EV-87 | OneDrive et Dropbox comme sources de photos | D-54 | V1 3.0 | Planifiée |
+| EV-88 | Politique de confidentialité et textes de l'accueil mis à jour pour D-54 (photos d'album hébergées en Europe, droit de suppression ; remplace « Vos photos restent chez vous ») | D-54 ; D-53 | MVP 2.0 | Planifiée |
+| EV-89 | Connexion Apple (compte développeur Apple, test sur iPhone) | D-55 | V1 3.0 | Planifiée |
 
-*EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`).*
+*EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
 
 1. **Synchronisation** : A-v200b2-01 et 02 (albums marqués supprimés par la synchronisation, légende qui n'arrive pas sur l'autre appareil), avec un test qui reproduit le cas ; restauration des albums si Richard le souhaite.
-2. **Décisions** : stockage des photos (D-54, EV-85), moyens de connexion (EV-75), domaine Ambrea (EV-74) ; décisions en hésitation D-48, D-51, D-52, D-53.
-3. **Lot « simplicité du compte »** : EV-76 à 79, 81, 83, textes de l'accueil.
+2. **Lot « stockage et compte »** : EV-85 et EV-88 (D-54), EV-75 (D-55), avec le lot « simplicité du compte » ; décisions encore en hésitation : D-48, D-51, D-53 (D-52 remplacée en partie par D-54).
+3. **Lot « simplicité du compte »** : EV-76 à 79, 81, 83, textes de l'accueil (avec EV-88).
 4. **Brainstorming export** avec Richard, puis EV-82 et la refonte de l'export.
-5. Ensuite : EV-72, EV-73, EV-84, Google Drive, 0.9.1 (EV-19, 28, 50, 51), puis EV-80 en V1.
+5. Ensuite : EV-72, EV-73, EV-84, EV-86 (Google Drive), 0.9.1 (EV-19, 28, 50, 51), puis EV-80, EV-87 et EV-89 en V1 ; EV-74 avant toute ouverture publique.
