@@ -67,4 +67,21 @@ test.describe('MVP – compte et avis', () => {
     await dialog.getByRole('button', { name: 'Envoyer' }).click();
     await expect(dialog.getByRole('alert')).toContainText("L'envoi n'a pas abouti");
   });
+
+  test('E2E-MVP-04 (A-v200b1-01): at 360 px with large text, the account button does not push the page wider', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('./');
+    for (const scale of ['130%', '150%']) {
+      await page.evaluate((s) => (document.documentElement.style.fontSize = s), scale);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, scale).toBeLessThanOrEqual(0);
+    }
+    const button = page.getByTestId('account-button');
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAccessibleName(/connecter/i);
+  });
 });

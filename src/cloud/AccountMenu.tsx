@@ -47,7 +47,24 @@ export function AccountMenu() {
         data-testid="account-button"
         onClick={() => setOpen(true)}
       >
-        {signedIn ? <span aria-hidden="true">{initial}</span> : t('account.short')}
+        {signedIn ? (
+          <span aria-hidden="true">{initial}</span>
+        ) : (
+          <>
+            {/* On a phone with large text, only the person shape stays (S20 check, A-v200b1-01) */}
+            <svg className="account__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path
+                d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="account__label">{t('account.short')}</span>
+          </>
+        )}
       </button>
       {open && (
         <Dialog
