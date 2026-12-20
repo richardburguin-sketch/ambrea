@@ -41,7 +41,7 @@
 | 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 | En cours (branche `feat/j4.8-simplicite`, campagne TF-J4.8 ; D-50, D-51 provisoires). Livré : EV-21, 34, 35, 36, 37, 39, 52, 55. Reporté en 0.9.1 : EV-19, EV-28, EV-50, EV-51, A-v0710-01, A-v080-01 |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 | 2.0.0-beta.1 | MVP, premier lot (expérimentation D-47) | Connexion Google (Supabase), sauvegarde en ligne des albums et synchronisation entre appareils, « Mes albums » / « Partagés avec moi », « Donner mon avis » (EV-53), promesse de non-suppression (EV-57 en partie) ; D-52 provisoire | Livrée le 20/12 (PR #39, correctif #40), recette de Richard à venir |
-| 2.0.0-beta.2 | Accueil et accès (D-53) | Page d'accueil de présentation (raison d'être, envie) ; connexion Google obligatoire pour la bibliothèque, les albums et l'avis ; albums déjà sur l'appareil rattachés au compte ; un second compte sur le même appareil ne reçoit jamais les albums du premier | En cours (branche `feat/accueil-connexion`, campagne TF-ACC) |
+| 2.0.0-beta.2 | Accueil et accès (D-53) | Page d'accueil de présentation (raison d'être, envie) ; connexion Google obligatoire pour la bibliothèque, les albums et l'avis ; albums déjà sur l'appareil rattachés au compte ; un second compte sur le même appareil ne reçoit jamais les albums du premier | Livrée le 20/12 (PR #41) ; recettée par Richard (fiche EXP-1, 20/12) |
 
 ## Registre des évolutions
 
@@ -135,8 +135,6 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-56 | Pagination expliquée selon l'imprimeur (pages paires, par 4) au moment d'ajouter une page | Analyse concurrentielle 17/12 (irritant CEWE) | MVP 2.0 | Planifiée |
 | EV-57 | Promesse de non-suppression écrite dans l'app ; archive réimprimable (PDF, projet, copies) ; export complet | D-41 | MVP 2.0 | Planifiée |
 | EV-58 | Format de projet versionné (`schemaVersion`), migration garantie et testée | D-41 | MVP 2.0 | Planifiée |
-| EV-59 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
-| EV-60 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
 | EV-59 | Épreuve économique : profil d'export petit format souple pour vérifier avant le beau livre (avec EV-47) | Analyse concurrentielle 17/12 | MVP 2.0 | Planifiée |
 | EV-60 | Relecture par un proche avant impression : un co-auteur annote, l'auteur valide | D-40 | V1 3.0 | Planifiée |
 | EV-61 | Exemplaires « grands-parents » : N exemplaires, ou une variante de couverture et de dédicace par branche familiale | Analyse concurrentielle 17/12 (FamilyAlbum, CEWE) | V1 3.0 | Planifiée |
@@ -150,13 +148,27 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-69 | Équilibre par enfant dans l'album (visages en local, IDEA-14) | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
 | EV-70 | Profils imprimeurs français : vérifier l'import PDF chez Flexilivre (prix) et Rosemood (beau livre), puis prendre contact avec Rosemood | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
 | EV-71 | Calendrier, premier produit dérivé (même moteur de pages) | Analyse concurrentielle 17/12 | Après V1 | Planifiée |
+| EV-72 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
+| EV-73 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
+| EV-74 | Écran de consentement Google sans « supabase.co » : domaine Ambrea, connexion Google faite par Ambrea (`signInWithIdToken`), marque validée par Google | Fiche EXP-1 (21/12) | MVP 2.0 | Proposée |
+| EV-75 | Un seul bouton « Se connecter » et plusieurs moyens : Google, lien par e-mail, puis Apple | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-79 | Sauvegardes manuelles (importer, exporter) retirées de l'écran principal, gardées dans « Mon compte » comme copie de pérennité (EV-57) | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-80 | Photos rangées automatiquement par année, puis par lieu (GPS, nom de lieu hors ligne) | Fiche EXP-1 ; lien IDEA-01 | V1 3.0 | Proposée |
+| EV-81 | Bouton ✓ pour valider une légende | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-82 | Ouvrir l'album exporté tout de suite après le téléchargement | Fiche EXP-1 ; brainstorming export à organiser | MVP 2.0 | Proposée |
+| EV-83 | Avis : sans prénom si connecté, une seule forme (étoiles + commentaire), « mission de test » supprimée | Fiche EXP-1 ; EV-53 | MVP 2.0 | Proposée |
+| EV-84 | Avis : capture d'écran jointe (image vérifiée, 5 Mo, métadonnées retirées, stockage privé, limite par compte) | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-85 | Stockage des photos des albums (scénarios A, B, C ; recommandation B + C) et sources cloud (Google Drive, OneDrive, Dropbox) | Fiche EXP-1 ; décision D-54 à prendre | MVP 2.0 | À décider |
 
-*EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`).*
+*EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`).*
 
 ## Prochaines étapes
 
-1. **0.7.9** (correctif J3.5 : RM-01 à 04 et 08, D-33 à D-35) : fusion, mise en ligne, re-recette sur le S20 du banc.
-2. Mini-fiche M2 par la testeuse (D-26), puis clôture J3.5 ; deck Trajectoire, copies Drive et projet Claude à rafraîchir.
-3. 0.7.10 (RM-05 à 07) ; remise à plat de la recette : harnais v2 (EV-46, EV-45), jeux de recette (EV-44), E2E conditions réelles (EV-43), tableau de bord (EV-49).
-4. Cadrage des EV-50 à 52 (D-30 à D-32), puis J4.5 (v0.8, iPhone : HEIC, EV-04, EV-29 ; 360 px dans les E2E, EV-32 ; testeur iPhone facultatif, EV-48).
-5. 0.9 Simplicité (D-28), puis J5 (v1.0). Personnalisation (EV-40 à 42) après la décision MVP.
+1. **Synchronisation** : A-v200b2-01 et 02 (albums marqués supprimés par la synchronisation, légende qui n'arrive pas sur l'autre appareil), avec un test qui reproduit le cas ; restauration des albums si Richard le souhaite.
+2. **Décisions** : stockage des photos (D-54, EV-85), moyens de connexion (EV-75), domaine Ambrea (EV-74) ; décisions en hésitation D-48, D-51, D-52, D-53.
+3. **Lot « simplicité du compte »** : EV-76 à 79, 81, 83, textes de l'accueil.
+4. **Brainstorming export** avec Richard, puis EV-82 et la refonte de l'export.
+5. Ensuite : EV-72, EV-73, EV-84, Google Drive, 0.9.1 (EV-19, 28, 50, 51), puis EV-80 en V1.

@@ -44,5 +44,5 @@
 - **Recette de Richard** : fiche « Fiche de recette Ambrea – expérimentation » (artefact claude.ai), 6 missions, ~1 h 20, réponses à ambrea.recette@gmail.com.
 - Décisions provisoires D-45, D-46, D-48 à D-52 et textes de l'accueil (D-53) à valider dans la mission 6.
 - Facultatif : désactiver l'ancien secret OAuth inutilisé dans Google Cloud.
-- MVP : Google Drive comme source (clé API posée), EV-59 (restauration d'un album supprimé), EV-60 (synchronisation), 0.9.1 (EV-19, 28, 50, 51).
+- MVP : Google Drive comme source (clé API posée), EV-72 (restauration d'un album supprimé), EV-73 (synchronisation), 0.9.1 (EV-19, 28, 50, 51).
 - Banc : connecter une fois le compte de test sur le Chrome du S20.

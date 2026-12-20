@@ -4,11 +4,11 @@
 
 | Champ | Valeur |
 |---|---|
-| Mise à jour | 20/12/2026, 23 h : fin de l'expérimentation « autonomie » (D-47) ; rapport `docs/tests/rapports/rapport-2026-12-20-experimentation-autonomie.md` |
+| Mise à jour | 21/12/2026, 0 h 15 : fiche EXP-1 de Richard reçue et triée (projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md` ; EV-74 à 85 au registre) ; fiche de recette : envoi par Gmail. Avant : 20/12, 23 h, fin de l'expérimentation « autonomie » (D-47) |
 | Version en ligne | **2.0.0-beta.2** – https://richardburguin-sketch.github.io/ambrea/ : page d'accueil de présentation, connexion Google obligatoire (D-53), albums gardés en ligne (D-52), HEIC (0.8), simplicité (0.9) |
 | Correctif en cours | Aucun |
-| Jalon en cours | **Recette groupée de Richard** (fiche « Fiche de recette Ambrea – expérimentation », 6 missions, couvre 0.7.10 à 2.0.0-beta.2) ; jalons J3.5 à MVP-1 clos techniquement, à clore après la fiche |
-| En attente aussi | Décisions provisoires D-45, D-46, D-48 à D-52 et textes de l'accueil (D-53) : validation par Richard (mission 6) ; ancien secret OAuth à désactiver (facultatif) ; session de test à ouvrir une fois sur le Chrome du S20 (contrôle S20 limité à l'accueil depuis D-53) |
+| Jalon en cours | **Retours de la fiche EXP-1** (20/12 : M1 4/5, M2 utilité 5/5, M3 4/5, export 3/5, confiance 4/5 ; 2 KO de synchronisation) : arbitrages à faire avec Richard, puis correctifs |
+| En attente aussi | D-45, D-46, D-47, D-50 validées par Richard ; **D-48, D-51, D-52, D-53 en hésitation** ; D-54 (stockage des photos) à prendre ; HEIC non recetté (pas d'iPhone) ; ancien secret OAuth à désactiver (facultatif) ; session de test à ouvrir une fois sur le Chrome du S20 |
 | Clôtures | J2, J3, J4 clos le 15/12 ; expérimentation : rapport du 20/12 (étapes 7 et 8 groupées) |
 | Décisions récentes | D-45 à D-53 (19-20/12) : nom d'album 60 car., « Enregistré. », D-47 expérimentation, HEIC libheif, placement au tiers haut, export par intention, service en ligne (Supabase), **D-53 accueil et connexion obligatoire** ; avant : D-17 à D-44 (voir cahier des charges) |
 | Bibliothèques de référence | Smartphone de la testeuse (D-17) ; `/media/richard/Lab/Photos` (disque externe « Lab », l'ancien `D:\Photos`), 6 994 photos ; S25 FE de Richard pour la RM |
@@ -20,10 +20,10 @@
 
 ## Prochaine action
 
-1. **Traiter la fiche de Richard** dès réception (« fiche envoyée ») : anomalies avec identifiant, test et correctif ; validation ou refus des décisions provisoires.
-2. **Clore** les jalons de l'expérimentation (`/cloture`) et rafraîchir les copies (projet Claude, deck Trajectoire).
-3. **MVP, suite** : Google Drive comme source de photos (clé API dans la variable GitHub `VITE_GOOGLE_API_KEY`, à brancher dans `deploy.yml`) ; EV-59 (restauration) ; EV-60 (synchronisation) ; 0.9.1 (EV-19, 28, 50, 51).
-4. Banc : compte de test connecté sur le S20, puis contrôle S20 à adapter (17 points derrière la connexion).
+1. **Enquête synchronisation** (`/correctif A-v200b2-01`) : 4 albums marqués supprimés le 20/12 vers 23 h 44 (« Pour papy », « Automne 2026 », deux « Test »), gardés en ligne ; reproduire par un test, corriger, proposer la restauration à Richard. Même lot : A-v200b2-02 (légende du téléphone absente sur le PC).
+2. **Arbitrages avec Richard** (skill `ambrea-cadrage`) : D-54 stockage (scénarios A, B, C, recommandation B + C), moyens de connexion, domaine Ambrea, décisions en hésitation.
+3. **Lot « simplicité du compte »** puis **brainstorming export** (TRAJECTOIRE, Prochaines étapes).
+4. Banc : compte de test connecté sur le S20, contrôle S20 à adapter (17 points derrière la connexion).
 
 ## Où trouver quoi
 
