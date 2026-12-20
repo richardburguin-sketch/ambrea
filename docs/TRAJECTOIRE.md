@@ -134,6 +134,8 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-56 | Pagination expliquée selon l'imprimeur (pages paires, par 4) au moment d'ajouter une page | Analyse concurrentielle 17/12 (irritant CEWE) | MVP 2.0 | Planifiée |
 | EV-57 | Promesse de non-suppression écrite dans l'app ; archive réimprimable (PDF, projet, copies) ; export complet | D-41 | MVP 2.0 | Planifiée |
 | EV-58 | Format de projet versionné (`schemaVersion`), migration garantie et testée | D-41 | MVP 2.0 | Planifiée |
+| EV-59 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
+| EV-60 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
 | EV-59 | Épreuve économique : profil d'export petit format souple pour vérifier avant le beau livre (avec EV-47) | Analyse concurrentielle 17/12 | MVP 2.0 | Planifiée |
 | EV-60 | Relecture par un proche avant impression : un co-auteur annote, l'auteur valide | D-40 | V1 3.0 | Planifiée |
 | EV-61 | Exemplaires « grands-parents » : N exemplaires, ou une variante de couverture et de dédicace par branche familiale | Analyse concurrentielle 17/12 (FamilyAlbum, CEWE) | V1 3.0 | Planifiée |

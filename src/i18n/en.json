@@ -506,7 +506,7 @@
       "offline": "Offline: your albums will be saved as soon as the connection is back.",
       "error": "The online save did not go through. Your albums are safe on this device."
     },
-    "promise": "Ambrea never deletes an album without your consent. An album you delete stays kept online, so it can be found again."
+    "promise": "Ambrea never deletes an album without your consent. Signed in, an album you delete goes from your devices but stays kept online."
   },
   "feedback": {
     "open": "Give my opinion",

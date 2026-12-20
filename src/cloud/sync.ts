@@ -48,11 +48,21 @@ export function readRemoteAlbum(row: RemoteAlbum): Album | null {
  * album, as for a backup. `known` holds the ids that were online at the previous sync: an album
  * known there but missing here was deleted here.
  */
-export function planSync(local: Album[], remote: RemoteAlbum[], known: Set<string>): SyncPlan {
+/** A date from the server more than 10 minutes ahead (wrong clock, forged row) counts as now + 10 min */
+const FUTURE_MS = 10 * 60 * 1000;
+
+export function planSync(
+  local: Album[],
+  remote: RemoteAlbum[],
+  known: Set<string>,
+  lastSync = 0,
+  now = Date.now(),
+): SyncPlan {
   const plan: SyncPlan = { pull: [], push: [], removeHere: [], markDeleted: [] };
   const here = new Map(local.map((a) => [a.id, a]));
   const online = new Map(remote.map((r) => [r.id, r]));
-  for (const row of remote) {
+  for (const original of remote) {
+    const row = { ...original, updated_at: Math.min(original.updated_at, now + FUTURE_MS) };
     const mine = here.get(row.id);
     if (row.deleted) {
       if (mine && mine.updatedAt <= row.updated_at) plan.removeHere.push(row.id);
@@ -60,7 +70,9 @@ export function planSync(local: Album[], remote: RemoteAlbum[], known: Set<strin
       continue;
     }
     if (!mine) {
-      if (known.has(row.id)) plan.markDeleted.push(row.id);
+      // Deleted here, unless another device changed it since the last sync: then it comes back
+      // (review of PR #39: a change made elsewhere is never lost to a deletion made here)
+      if (known.has(row.id) && row.updated_at <= lastSync) plan.markDeleted.push(row.id);
       else {
         const album = readRemoteAlbum(row);
         if (album) plan.pull.push(album);
@@ -75,6 +87,19 @@ export function planSync(local: Album[], remote: RemoteAlbum[], known: Set<strin
   for (const album of local) if (!online.has(album.id)) plan.push.push(album);
   return plan;
 }
+
+/** Ids online and not deleted once the plan is carried out: the « known » ids of the next sync */
+export function knownAfter(remote: RemoteAlbum[], plan: SyncPlan): Set<string> {
+  const ids = new Set(remote.filter((r) => !r.deleted).map((r) => r.id));
+  for (const album of plan.push) ids.add(album.id);
+  for (const id of [...plan.markDeleted, ...plan.removeHere]) ids.delete(id);
+  return ids;
+}
+
+/** Same limit as a backup (backup.ts): a bigger album would be sent but never read back */
+export const MAX_ALBUM_BYTES = 10 * 1024 * 1024;
+export const fitsOnline = (album: Album): boolean =>
+  new Blob([JSON.stringify(album)]).size <= MAX_ALBUM_BYTES;
 
 /** The row sent for an album */
 export function toRow(album: Album): Omit<RemoteAlbum, 'deleted'> & { deleted: false } {

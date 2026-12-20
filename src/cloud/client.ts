@@ -41,10 +41,16 @@ export function cloud(): Promise<SupabaseClient> {
 export function cloudWanted(): boolean {
   try {
     if (localStorage.getItem(SESSION_STORAGE_KEY)) return true;
+    // Back from Google: only if this browser started the sign-in (PKCE verifier kept), so a
+    // stray « ?code= » in a link never loads the service (rule 3, review of PR #39)
+    return (
+      new URLSearchParams(location.search).has('code') &&
+      localStorage.getItem(`${SESSION_STORAGE_KEY}-code-verifier`) !== null
+    );
   } catch {
     // Storage refused (private mode): no session to restore
+    return false;
   }
-  return new URLSearchParams(location.search).has('code');
 }
 
 /** Tests only */

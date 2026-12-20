@@ -40,6 +40,7 @@ export function AccountMenu() {
       <button
         type="button"
         className={signedIn ? 'account__button account__button--in' : 'account__button'}
+        aria-haspopup="dialog"
         aria-label={
           signedIn ? t('account.openSignedIn', { name: name ?? email }) : t('account.open')
         }

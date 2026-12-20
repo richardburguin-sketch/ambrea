@@ -56,17 +56,12 @@ export function AlbumsView() {
 
       {signedIn && (
         // MVP: « Mes albums » / « Partagés avec moi » (empty until sharing comes, in V1)
-        <div
-          className="segmented albums__shelves"
-          role="radiogroup"
-          aria-label={t('albums.tabs.label')}
-        >
+        <div className="segmented albums__shelves" role="group" aria-label={t('albums.tabs.label')}>
           {(['mine', 'shared'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
-              role="radio"
-              aria-checked={shelf === tab}
+              aria-pressed={shelf === tab}
               className={shelf === tab ? 'segmented__option is-active' : 'segmented__option'}
               onClick={() => setShelf(tab)}
             >

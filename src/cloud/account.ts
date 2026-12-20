@@ -1,9 +1,8 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { useAlbums } from '../albums/store';
-import type { Album } from '../albums/types';
 import { cloud, cloudWanted } from './client';
-import { planSync, toRow, type RemoteAlbum } from './sync';
+import { fitsOnline, knownAfter, planSync, toRow, type RemoteAlbum } from './sync';
 
 /**
  * Google account and online save (MVP, EV-54, D-39, D-52 provisional). Ambrea works without an
@@ -28,19 +27,26 @@ interface AccountState {
 const KNOWN_KEY = 'ambrea.cloud.known';
 const PUSH_DELAY_MS = 1500;
 
-function readKnown(userId: string): Set<string> {
+interface Known {
+  ids: string[];
+  /** Server time of the last sync (the newest date seen online) */
+  at: number;
+}
+
+function readKnown(userId: string): Known {
   try {
-    const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, string[]>;
-    return new Set(all[userId] ?? []);
+    const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, Known>;
+    const known = all[userId];
+    return known && Array.isArray(known.ids) ? known : { ids: [], at: 0 };
   } catch {
-    return new Set();
+    return { ids: [], at: 0 };
   }
 }
 
-function writeKnown(userId: string, ids: Iterable<string>): void {
+function writeKnown(userId: string, known: Known): void {
   try {
-    const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, string[]>;
-    all[userId] = [...ids];
+    const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, Known>;
+    all[userId] = known;
     localStorage.setItem(KNOWN_KEY, JSON.stringify(all));
   } catch {
     // Storage refused: the next sync only sends, it never deletes
@@ -52,25 +58,32 @@ let unsubscribeAlbums: (() => void) | null = null;
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
 let running: Promise<void> | null = null;
 let again = false;
+/** Changes at each sign-in and sign-out: a sync started before never writes after it */
+let generation = 0;
 
 /** The page address Google sends the person back to: the app itself, without the hash */
 export const redirectUrl = (): string => `${location.origin}${location.pathname}`;
 
-async function exchange(client: SupabaseClient, userId: string): Promise<void> {
+async function exchange(client: SupabaseClient, userId: string, run: number): Promise<void> {
   const { data, error } = await client
     .from('albums')
     .select('id, data, schema_version, updated_at, deleted');
   if (error) throw error;
+  if (run !== generation) return;
   const remote = (data ?? []) as RemoteAlbum[];
+  const known = readKnown(userId);
   const albums = useAlbums.getState();
-  const plan = planSync(albums.albums, remote, readKnown(userId));
+  const plan = planSync(albums.albums, remote, new Set(known.ids), known.at);
+  const tooBig = plan.push.filter((album) => !fitsOnline(album));
+  plan.push = plan.push.filter(fitsOnline);
   if (plan.pull.length > 0) await albums.importAlbums(plan.pull);
   for (const id of plan.removeHere) await useAlbums.getState().remove(id);
+  const now = Date.now();
   const rows = [
     ...plan.push.map(toRow),
-    ...plan.markDeleted.map((id) => {
-      const row = remote.find((r) => r.id === id)!;
-      return { ...row, deleted: true, updated_at: Date.now() };
+    ...plan.markDeleted.flatMap((id) => {
+      const row = remote.find((r) => r.id === id);
+      return row ? [{ ...row, deleted: true, updated_at: now }] : [];
     }),
   ];
   if (rows.length > 0) {
@@ -79,10 +92,14 @@ async function exchange(client: SupabaseClient, userId: string): Promise<void> {
       .upsert(rows.map((row) => ({ ...row, user_id: userId })));
     if (upsertError) throw upsertError;
   }
-  writeKnown(
-    userId,
-    useAlbums.getState().albums.map((a: Album) => a.id),
+  if (run !== generation) return;
+  const newest = Math.max(
+    known.at,
+    ...remote.map((r) => r.updated_at),
+    ...rows.map((r) => r.updated_at),
   );
+  writeKnown(userId, { ids: [...knownAfter(remote, plan)], at: Math.min(newest, now) });
+  if (tooBig.length > 0) throw new Error(`${tooBig.length} album(s) too big to save online`);
 }
 
 export const useAccount = create<AccountState>()((set, get) => ({
@@ -98,6 +115,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
     try {
       const client = await cloud();
       client.auth.onAuthStateChange((_event, next) => {
+        if (next?.user.id !== session?.user.id) generation++;
         session = next;
         if (next) {
           const meta = next.user.user_metadata as { full_name?: string; name?: string };
@@ -110,13 +128,13 @@ export const useAccount = create<AccountState>()((set, get) => ({
       });
       const { data } = await client.auth.getSession();
       session = data.session;
+      // Remove « ?code=… » left by the sign-in from the address bar, signed in or not
+      if (new URLSearchParams(location.search).has('code'))
+        history.replaceState(history.state, '', redirectUrl() + location.hash);
       if (!session) {
         set({ status: 'off' });
         return;
       }
-      // Remove « ?code=… » left by the sign-in from the address bar
-      if (new URLSearchParams(location.search).has('code'))
-        history.replaceState(history.state, '', redirectUrl() + location.hash);
       await useAlbums.getState().load();
       unsubscribeAlbums?.();
       unsubscribeAlbums = useAlbums.subscribe((state, before) => {
@@ -144,6 +162,9 @@ export const useAccount = create<AccountState>()((set, get) => ({
     unsubscribeAlbums?.();
     unsubscribeAlbums = null;
     clearTimeout(pushTimer);
+    // A sync under way ends before signing out, and writes nothing after (review of PR #39)
+    generation++;
+    await running?.catch(() => undefined);
     const client = await cloud();
     // The albums stay in this browser: signing out never deletes anything (D-43)
     await client.auth.signOut();
@@ -158,16 +179,17 @@ export const useAccount = create<AccountState>()((set, get) => ({
       return running;
     }
     set({ sync: 'saving' });
+    const run = generation;
     running = (async () => {
       try {
         do {
           again = false;
-          await exchange(await cloud(), session!.user.id);
-        } while (again);
-        set({ sync: 'saved', lastSync: Date.now() });
+          await exchange(await cloud(), session!.user.id, run);
+        } while (again && run === generation);
+        if (run === generation) set({ sync: 'saved', lastSync: Date.now() });
       } catch (error) {
         console.error('Ambrea: online save', error);
-        set({ sync: navigator.onLine === false ? 'offline' : 'error' });
+        if (run === generation) set({ sync: navigator.onLine === false ? 'offline' : 'error' });
       } finally {
         running = null;
       }

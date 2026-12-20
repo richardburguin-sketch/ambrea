@@ -506,7 +506,7 @@
       "offline": "Hors ligne : vos albums seront sauvegardés dès le retour de la connexion.",
       "error": "La sauvegarde en ligne n'a pas abouti. Vos albums sont bien gardés sur cet appareil."
     },
-    "promise": "Ambrea ne supprime jamais un album sans votre accord. Un album que vous supprimez reste gardé en ligne, pour pouvoir le retrouver."
+    "promise": "Ambrea ne supprime jamais un album sans votre accord. Connecté, un album que vous supprimez disparaît de vos appareils mais reste gardé en ligne."
   },
   "feedback": {
     "open": "Donner mon avis",
