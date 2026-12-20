@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.6+** | 21/12/2026 | Journal des décisions à jour jusqu'à D-56 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
+| **v0.6+** | 21/12/2026 | Journal des décisions à jour jusqu'à D-57 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -298,6 +298,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-54 | 21/12/2026 | Stockage des photos : scénarios B + C. Les photos **utilisées dans un album** (et leurs miniatures) sont copiées dans le stockage d'Ambrea (Supabase, Europe, accès réservé au compte par des règles par ligne), pour que l'album soit complet sur tous les appareils et imprimable depuis n'importe quel écran ; le reste de la bibliothèque reste sur l'appareil (A) ; les espaces cloud deviennent des sources de photos : Google Drive d'abord, puis OneDrive et Dropbox | Fiche EXP-1 (M2 jugée dégradée : « Photo introuvable » sur l'autre appareil) ; smartphone first ; décision de Richard le 21/12. **Modifie la règle 5** (« référencée, jamais copiée ») : la copie est limitée aux photos des albums ; règle 5, règle 3 et en-tête du CLAUDE.md à adapter avec EV-85 ; textes de l'accueil et politique de confidentialité avec EV-88 |
 | D-55 | 21/12/2026 | Connexion : un seul bouton « Se connecter », qui propose Google et le lien magique par e-mail ; Apple plus tard | Fiche EXP-1 (deux « Continuer avec Google ») ; l'e-mail sert à ceux qui n'ont pas de compte Google ; Apple demande le compte développeur payant et un iPhone pour tester (EV-89). L'envoi d'e-mails intégré à Supabase est limité à quelques messages par heure : suffisant pour la recette, pas pour une ouverture (EV-74) |
 | D-56 | 21/12/2026 | Nom de domaine : pas maintenant ; l'écran de consentement Google continue d'afficher le domaine supabase.co | Décision de Richard le 21/12 ; à rouvrir avant toute ouverture au-delà de la famille (consentement Google, service d'envoi d'e-mails), EV-74 |
+| D-57 | 21/12/2026 | Suite du MVP : (1) les photos des albums sont gardées chez Ambrea **en fichier d'origine** (précise D-54) ; (2) ordre des lots : 2.0.0-beta.4 « compte » (EV-75, 76, 77, 78, 79, 81, 83), puis 2.0.0-beta.5 « stockage » (EV-85, 88) ; (3) une fiche de recette pour plusieurs lots ; (4) les 4 albums supprimés le 20/12 à l'étape M2-E4 restent supprimés (gardés en ligne, D-41) | Choix de Richard le 21/12. Fichier d'origine : impression parfaite à tout format, environ 3 Mo par photo. Recette groupée : retours plus tardifs, risque déjà noté dans le rapport du 20/12 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

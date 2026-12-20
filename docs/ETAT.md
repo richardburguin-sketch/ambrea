@@ -4,8 +4,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Mise à jour | 21/12/2026, 0 h 35 : décisions D-54 (stockage B + C), D-55 (Google + lien par e-mail), D-56 (pas de domaine pour l'instant) prises avec Richard ; EV-86 à 89 au registre. 0 h 15 : fiche EXP-1 de Richard reçue et triée (projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md` ; EV-74 à 85 au registre) ; fiche de recette : envoi par Gmail. Avant : 20/12, 23 h, fin de l'expérimentation « autonomie » (D-47) |
-| Version en ligne | **2.0.0-beta.2** – https://richardburguin-sketch.github.io/ambrea/ : page d'accueil de présentation, connexion Google obligatoire (D-53), albums gardés en ligne (D-52), HEIC (0.8), simplicité (0.9) |
+| Mise à jour | 21/12/2026, 0 h 55 : 2.0.0-beta.3 en ligne (correctif A-v200b2-01, 02, PR #46) ; D-57 (ordre des lots, fichier d'origine, recette groupée). 0 h 35 : décisions D-54 (stockage B + C), D-55 (Google + lien par e-mail), D-56 (pas de domaine pour l'instant) prises avec Richard ; EV-86 à 89 au registre. 0 h 15 : fiche EXP-1 de Richard reçue et triée (projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md` ; EV-74 à 85 au registre) ; fiche de recette : envoi par Gmail. Avant : 20/12, 23 h, fin de l'expérimentation « autonomie » (D-47) |
+| Version en ligne | **2.0.0-beta.3** – https://richardburguin-sketch.github.io/ambrea/ : page d'accueil de présentation, connexion Google obligatoire (D-53), albums gardés en ligne (D-52), HEIC (0.8), simplicité (0.9) |
 | Correctif en cours | **A-v200b2-01, 02** (2.0.0-beta.3) : les 4 albums « supprimés » l'ont été à la main sur le téléphone (M2-E4, journaux Supabase), rien n'est perdu par la synchronisation ; vraie cause des KO : le PC ne relisait pas les albums en ligne tant qu'il restait ouvert, et l'éditeur ouvert écrasait la version plus récente. Correctif : relecture au retour sur Ambrea et toutes les minutes, éditeur qui prend la version plus récente |
 | Jalon en cours | **Retours de la fiche EXP-1** (20/12 : M1 4/5, M2 utilité 5/5, M3 4/5, export 3/5, confiance 4/5 ; 2 KO de synchronisation) : D-54 à D-56 prises le 21/12 ; correctifs de synchronisation d'abord |
 | En attente aussi | D-45, D-46, D-47, D-50 validées par Richard ; **D-48, D-51, D-53 en hésitation** (D-52 remplacée en partie par D-54) ; HEIC non recetté (pas d'iPhone) ; ancien secret OAuth à désactiver (facultatif) ; session de test à ouvrir une fois sur le Chrome du S20 |
@@ -20,9 +20,9 @@
 
 ## Prochaine action
 
-1. **Enquête synchronisation** (`/correctif A-v200b2-01`) : 4 albums marqués supprimés le 20/12 vers 23 h 44 (« Pour papy », « Automne 2026 », deux « Test »), gardés en ligne ; reproduire par un test, corriger, proposer la restauration à Richard. Même lot : A-v200b2-02 (légende du téléphone absente sur le PC).
-2. **Cadrer le lot « stockage et compte »** (`/jalon`) : EV-85 et EV-88 (D-54), EV-75 (D-55), avec le lot « simplicité du compte » (EV-76 à 79, 81, 83).
-3. **Brainstorming export** (TRAJECTOIRE, Prochaines étapes). Toujours en hésitation : D-48, D-51, D-53.
+1. **Lot 2.0.0-beta.4 « compte »** (`/jalon`, D-55, D-57) : un seul bouton « Se connecter » (Google + lien par e-mail, EV-75), accueil masqué une fois connecté (EV-76), « Mettre à jour maintenant » retiré et symbole de sauvegarde (EV-77, 78), sauvegardes manuelles dans « Mon compte » (EV-79), bouton ✓ des légendes (EV-81), avis simplifié (EV-83).
+2. **Lot 2.0.0-beta.5 « stockage »** (D-54, D-57) : photos des albums en fichier d'origine chez Ambrea (EV-85), politique de confidentialité et textes de l'accueil (EV-88). Fiche de recette commune aux deux lots.
+3. **Brainstorming export** (TRAJECTOIRE). Toujours en hésitation : D-48, D-51, D-53.
 4. Banc : compte de test connecté sur le S20, contrôle S20 à adapter (17 points derrière la connexion).
 
 ## Où trouver quoi
