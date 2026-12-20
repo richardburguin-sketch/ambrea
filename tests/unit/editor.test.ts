@@ -364,6 +364,62 @@ describe('editor history and saving', () => {
     expect(saved.items).toHaveLength(0);
     expect(placedFingerprints(saved.layout!).size).toBe(0);
   });
+
+  // UT-CLOUD-14 (A-v200b2-01/02): a newer version that arrives while the album is open (caption
+  // changed on the phone) replaces the open pages, and the next change here builds on it
+  it('shows a newer version of the open album and never writes the old pages over it', async () => {
+    const album = (await useAlbums.getState().create('Test'))!;
+    const filled = autoFill(photos(4));
+    useEditor.getState().open(album.id, null);
+    useEditor.getState().apply(filled);
+    const fromPhone = setText(changeTemplate(filled, 1, 'single-caption'), 1, 0, 'Plage');
+    await useAlbums
+      .getState()
+      .importAlbums([
+        { ...useAlbums.getState().albums[0]!, layout: fromPhone, updatedAt: Date.now() + 1000 },
+      ]);
+    expect(useEditor.getState().layout).toBe(fromPhone);
+
+    // The next change made here keeps the caption written on the phone
+    useEditor
+      .getState()
+      .apply(setCrop(useEditor.getState().layout!, 2, 0, { x: 10, y: 0, zoom: 1 }));
+    expect(useAlbums.getState().albums[0]!.layout!.pages[1]!.texts).toEqual(['Plage']);
+
+    // A gesture under way (typing a caption here) is not interrupted
+    useEditor.getState().begin();
+    useEditor.getState().preview(setText(useEditor.getState().layout!, 1, 0, 'Plage 2'));
+    const typing = useEditor.getState().layout;
+    await useAlbums
+      .getState()
+      .importAlbums([
+        { ...useAlbums.getState().albums[0]!, layout: filled, updatedAt: Date.now() + 5000 },
+      ]);
+    expect(useEditor.getState().layout).toBe(typing);
+    useEditor.getState().end();
+  });
+
+  // UT-CLOUD-15 (relecture du correctif) : the albums read again from the database (sign-in,
+  // network back) are not a newer version: the open pages and the history stay
+  it('keeps the open pages and their history when the albums are read again from the database', async () => {
+    const album = (await useAlbums.getState().create('Test'))!;
+    useEditor.getState().open(album.id, null);
+    const filled = autoFill(photos(4));
+    useEditor.getState().apply(filled);
+    const edited = setText(changeTemplate(filled, 1, 'single-caption'), 1, 0, 'Ici');
+    useEditor.getState().apply(edited);
+    await new Promise((r) => setTimeout(r, 20));
+    await useAlbums.getState().load();
+    expect(useEditor.getState().layout).toBe(edited);
+    expect(useEditor.getState().past).toHaveLength(1);
+
+    // An older copy (read while a save was still being written) never replaces the pages
+    await useAlbums.getState().importAlbums([]);
+    useAlbums.setState({
+      albums: [{ ...useAlbums.getState().albums[0]!, layout: filled, updatedAt: 1 }],
+    });
+    expect(useEditor.getState().layout).toBe(edited);
+  });
 });
 
 describe('backup with pages', () => {

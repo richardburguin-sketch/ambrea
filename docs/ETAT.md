@@ -6,7 +6,7 @@
 |---|---|
 | Mise à jour | 21/12/2026, 0 h 15 : fiche EXP-1 de Richard reçue et triée (projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md` ; EV-74 à 85 au registre) ; fiche de recette : envoi par Gmail. Avant : 20/12, 23 h, fin de l'expérimentation « autonomie » (D-47) |
 | Version en ligne | **2.0.0-beta.2** – https://richardburguin-sketch.github.io/ambrea/ : page d'accueil de présentation, connexion Google obligatoire (D-53), albums gardés en ligne (D-52), HEIC (0.8), simplicité (0.9) |
-| Correctif en cours | Aucun |
+| Correctif en cours | **A-v200b2-01, 02** (2.0.0-beta.3) : les 4 albums « supprimés » l'ont été à la main sur le téléphone (M2-E4, journaux Supabase), rien n'est perdu par la synchronisation ; vraie cause des KO : le PC ne relisait pas les albums en ligne tant qu'il restait ouvert, et l'éditeur ouvert écrasait la version plus récente. Correctif : relecture au retour sur Ambrea et toutes les minutes, éditeur qui prend la version plus récente |
 | Jalon en cours | **Retours de la fiche EXP-1** (20/12 : M1 4/5, M2 utilité 5/5, M3 4/5, export 3/5, confiance 4/5 ; 2 KO de synchronisation) : arbitrages à faire avec Richard, puis correctifs |
 | En attente aussi | D-45, D-46, D-47, D-50 validées par Richard ; **D-48, D-51, D-52, D-53 en hésitation** ; D-54 (stockage des photos) à prendre ; HEIC non recetté (pas d'iPhone) ; ancien secret OAuth à désactiver (facultatif) ; session de test à ouvrir une fois sur le Chrome du S20 |
 | Clôtures | J2, J3, J4 clos le 15/12 ; expérimentation : rapport du 20/12 (étapes 7 et 8 groupées) |

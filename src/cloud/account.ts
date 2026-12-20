@@ -32,6 +32,11 @@ interface AccountState {
 
 const KNOWN_KEY = 'ambrea.cloud.known';
 const PUSH_DELAY_MS = 1500;
+/**
+ * While Ambrea stays open and shown, what changed on another device is read again at this pace,
+ * and at once when one comes back to it (window focused, tab shown): A-v200b2-01, 02.
+ */
+const REFRESH_MS = 60 * 1000;
 
 interface Known {
   ids: string[];
@@ -79,6 +84,7 @@ function writeKnown(userId: string, known: Known): void {
 let session: Session | null = null;
 let unsubscribeAlbums: (() => void) | null = null;
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
+let refreshTimer: ReturnType<typeof setInterval> | undefined;
 let running: Promise<void> | null = null;
 let again = false;
 /** Changes at each sign-in and sign-out: a sync started before never writes after it */
@@ -160,6 +166,10 @@ async function attach(syncNow: () => Promise<void>): Promise<void> {
       pushTimer = setTimeout(() => void syncNow(), PUSH_DELAY_MS);
     }
   });
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && navigator.onLine !== false) void syncNow();
+  }, REFRESH_MS);
   await syncNow();
 }
 
@@ -245,6 +255,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
     unsubscribeAlbums?.();
     unsubscribeAlbums = null;
     clearTimeout(pushTimer);
+    clearInterval(refreshTimer);
     // A sync under way ends before signing out, and writes nothing after (review of PR #39)
     generation++;
     await running?.catch(() => undefined);
@@ -289,17 +300,30 @@ export const useAccount = create<AccountState>()((set, get) => ({
 }));
 
 // Back online: send what changed meanwhile
-if (typeof window !== 'undefined')
+if (typeof window !== 'undefined') {
   window.addEventListener('online', () => {
     if (waitingForNetwork) void useAccount.getState().resume();
     else void useAccount.getState().syncNow();
   });
+  // Back to Ambrea after using another device: read what changed there (A-v200b2-01, 02)
+  // Focus and « tab shown » usually come together: one reading for both
+  let backTimer: ReturnType<typeof setTimeout> | undefined;
+  const comeBack = () => {
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => {
+      if (session && document.visibilityState === 'visible') void useAccount.getState().syncNow();
+    }, 300);
+  };
+  window.addEventListener('focus', comeBack);
+  document.addEventListener('visibilitychange', comeBack);
+}
 
 /** Tests only */
 export function resetAccountForTests(): void {
   waitingForNetwork = false;
   unsubscribeAlbums?.();
   unsubscribeAlbums = null;
+  clearInterval(refreshTimer);
   session = null;
   running = null;
   useAccount.setState({ status: 'off', email: null, name: null, sync: 'idle', lastSync: null });
