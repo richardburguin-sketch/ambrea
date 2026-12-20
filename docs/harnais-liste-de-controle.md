@@ -19,7 +19,7 @@
 ## Intégrer
 - [ ] PR en français : contenu, tests, sécurité
 - [ ] CI verte ; relecture hors contexte sans bloquant ; points « à corriger » au registre
-- [ ] Fusion ; contrôle de mise en ligne sur le S20 :
+- [ ] Fusion ; contrôle de mise en ligne sur le S20 (depuis D-53, avec le compte de test connecté) :
       `node ~/ambrea-lab/tel.mjs scripts/recette/s20-conditions-reelles.mjs <version>` → « tout OK » (EV-43)
 
 ## Recetter
@@ -33,4 +33,4 @@
 ## Rendre compte et clore
 - [ ] Rapport court dans `docs/tests/rapports/`
 - [ ] Rétrospective : une ligne de cette page modifiée, fusionnée ou supprimée (jamais seulement ajoutée)
-- [ ] `docs/TRAJECTOIRE.md` et `docs/ETAT.md` à jour ; copies (projet Claude, Drive) rafraîchies
+- [ ] `docs/ETAT.md` à jour **à chaque fusion** (oublié pendant l'expérimentation D-47), `docs/TRAJECTOIRE.md` à la clôture ; copies (projet Claude : ETAT, TRAJECTOIRE, cahier des charges, harnais) rafraîchies dans la foulée
