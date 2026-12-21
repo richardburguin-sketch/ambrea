@@ -522,7 +522,7 @@
     "rating_other": "{{count}} stars",
     "messageLabel": "Your message",
     "firstNameLabel": "Your first name (optional)",
-    "privacy": "Your message, and the capture if you join one, are sent to the Ambrea team, with your account so we can answer you. Nothing else is sent.",
+    "privacy": "Your message, the capture if you join one, the version of Ambrea and the screen you were on are sent to the Ambrea team, with your account so we can answer you.",
     "send": "Send",
     "sending": "Sending…",
     "cancel": "Cancel",
@@ -645,7 +645,7 @@
     },
     "delete": {
       "title": "Deleting",
-      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account included, write to us from « Give my opinion »."
+      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
     },
     "beta": {
       "title": "Demonstration version",
@@ -654,6 +654,10 @@
     "software": {
       "title": "Free software",
       "text": "Ambrea relies on free software, including libheif (LGPL 3.0 licence) to read iPhone photos, and the Fraunces and Inter fonts (SIL Open Font License 1.1)."
+    },
+    "feedback": {
+      "title": "Your feedback",
+      "text": "When you give your opinion, your message, its mark, the screen capture if you join one (shrunk, without place or device), the version of Ambrea and the screen you were on are kept to improve Ambrea. Only the Ambrea team reads them."
     }
   },
   "deleted": {

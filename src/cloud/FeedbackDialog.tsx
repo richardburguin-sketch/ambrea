@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../ui/Dialog';
 import { APP_VERSION } from '../app/version';
@@ -54,9 +54,12 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
   // EV-84, D-72: an optional screen capture, re-encoded here before anything is sent
   const [capture, setCapture] = useState<{ blob: Blob; name: string } | null>(null);
   const [captureProblem, setCaptureProblem] = useState<CaptureProblem | null>(null);
+  // Same name for every attempt of the same capture: a retry never makes a second copy
+  const capturePathRef = useRef<string | null>(null);
   const chooseCapture = async (file: File | undefined) => {
     setCaptureProblem(null);
     setCapture(null);
+    capturePathRef.current = null;
     if (!file) return;
     try {
       setCapture({ blob: await prepareCapture(file), name: file.name });
@@ -76,13 +79,21 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
       const userId =
         useAccount.getState().status === 'signedIn' ? (data.session?.user.id ?? null) : null;
       let capturePath: string | null = null;
-      if (capture && userId) {
-        capturePath = `${userId}/${crypto.randomUUID()}.jpg`;
+      if (capture) {
+        // A capture belongs to an account: without one (session expired), nothing leaves
+        if (!userId) throw new Error('capture without account');
+        capturePath = capturePathRef.current ?? `${userId}/${crypto.randomUUID()}.jpg`;
+        capturePathRef.current = capturePath;
         const { error: uploadError } = await client.storage
           .from('feedback-captures')
           .upload(capturePath, capture.blob, { contentType: 'image/jpeg', upsert: false });
-        if (uploadError) {
-          const { status, statusCode } = uploadError as { status?: number; statusCode?: string };
+        const { status, statusCode } = (uploadError ?? {}) as {
+          status?: number;
+          statusCode?: string;
+        };
+        // Already sent by a previous attempt: the feedback goes with it
+        const already = status === 409 || statusCode === '409' || statusCode === 'Duplicate';
+        if (uploadError && !already) {
           // Refused by the rule « 10 a day » (row-level security answers 400 or 403)
           if (status === 403 || statusCode === '403' || /security/i.test(uploadError.message)) {
             setState('captureLimit');

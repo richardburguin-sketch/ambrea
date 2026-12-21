@@ -35,5 +35,6 @@ create policy "feedback-captures: owner sends, 10 a day" on storage.objects
   with check (
     bucket_id = 'feedback-captures'
     and (storage.foldername(name))[1] = (select auth.uid())::text
+    and name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$'
     and public.feedback_captures_today() < 10
   );

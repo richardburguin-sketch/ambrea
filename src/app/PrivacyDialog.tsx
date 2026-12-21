@@ -2,7 +2,16 @@ import { useTranslation } from 'react-i18next';
 import { Dialog } from '../ui/Dialog';
 
 // « software »: the free software Ambrea relies on, and their licences (EV-94, D-68)
-const SECTIONS = ['account', 'albums', 'photos', 'where', 'delete', 'software', 'beta'] as const;
+const SECTIONS = [
+  'account',
+  'albums',
+  'photos',
+  'feedback',
+  'where',
+  'delete',
+  'software',
+  'beta',
+] as const;
 
 /**
  * « Confidentialité » (EV-88, D-54): what Ambrea keeps, where, who can see it, and how to delete

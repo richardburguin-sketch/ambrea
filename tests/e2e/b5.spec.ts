@@ -170,7 +170,7 @@ test.describe('Lot « stockage » (2.0.0-beta.5)', () => {
     ).toBeVisible();
     await page.getByTestId('welcome-privacy').click();
     const dialog = page.getByRole('dialog', { name: 'Confidentialité' });
-    await expect(dialog.getByRole('heading', { level: 3 })).toHaveCount(7);
+    await expect(dialog.getByRole('heading', { level: 3 })).toHaveCount(8);
     await expect(dialog).toContainText("en fichier d'origine avec une miniature");
     await page.goBack();
     await page.getByRole('radio', { name: 'Anglais' }).click();

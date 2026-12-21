@@ -94,6 +94,11 @@ describe('Capture dans l’avis (EV-84, D-72)', () => {
     await expect(prepareCapture(new Blob(['<svg>']), notImage)).rejects.toEqual(
       new CaptureError('notImage'),
     );
+    // Huge in pixels though light as a file: refused before drawing (review of PR #52)
+    const huge = { width: 20000, height: 20000, close: () => {} } as unknown as ImageBitmap;
+    await expect(prepareCapture(new Blob(['png']), async () => huge)).rejects.toEqual(
+      new CaptureError('tooBig'),
+    );
     const closed: boolean[] = [];
     const bitmap = {
       width: 4000,

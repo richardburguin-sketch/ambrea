@@ -522,7 +522,7 @@
     "rating_other": "{{count}} étoiles",
     "messageLabel": "Votre message",
     "firstNameLabel": "Votre prénom (facultatif)",
-    "privacy": "Votre message, et la capture si vous en joignez une, sont envoyés à l'équipe d'Ambrea, avec votre compte pour pouvoir vous répondre. Rien d'autre n'est envoyé.",
+    "privacy": "Votre message, la capture si vous en joignez une, la version d'Ambrea et l'écran où vous étiez sont envoyés à l'équipe d'Ambrea, avec votre compte pour pouvoir vous répondre.",
     "send": "Envoyer",
     "sending": "Envoi…",
     "cancel": "Annuler",
@@ -645,7 +645,7 @@
     },
     "delete": {
       "title": "Supprimer",
-      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte compris, écrivez-nous depuis « Donner mon avis »."
+      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
     },
     "beta": {
       "title": "Version de démonstration",
@@ -654,6 +654,10 @@
     "software": {
       "title": "Logiciels libres",
       "text": "Ambrea s'appuie sur des logiciels libres, dont libheif (licence LGPL 3.0) pour lire les photos d'iPhone, et les polices Fraunces et Inter (licence SIL Open Font License 1.1)."
+    },
+    "feedback": {
+      "title": "Vos avis",
+      "text": "Quand vous donnez votre avis, votre message, sa note, la capture d'écran si vous en joignez une (réduite, sans le lieu ni l'appareil), la version d'Ambrea et l'écran où vous étiez sont gardés pour améliorer Ambrea. Seule l'équipe d'Ambrea les lit."
     }
   },
   "deleted": {
