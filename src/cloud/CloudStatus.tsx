@@ -6,9 +6,10 @@ import { useAccount, type SyncState } from './account';
 
 type Shown = 'saved' | 'saving' | 'offline' | 'error';
 
-/** The state the cloud shows: « idle » (just signed in, nothing sent yet) reads as saved */
-export function shownState(sync: SyncState): Shown {
-  return sync === 'idle' ? 'saved' : sync;
+/** The state the cloud shows: « idle » reads as saved only once something was saved */
+export function shownState(sync: SyncState, lastSync: number | null): Shown {
+  if (sync === 'idle') return lastSync ? 'saved' : 'saving';
+  return sync;
 }
 
 /**
@@ -23,7 +24,7 @@ export function CloudStatus() {
   const lastSync = useAccount((s) => s.lastSync);
   const [open, setOpen] = useState(false);
   if (!signedIn) return null;
-  const state = shownState(sync);
+  const state = shownState(sync, lastSync);
   const time = lastSync
     ? new Intl.DateTimeFormat(currentLanguage(), { timeStyle: 'short' }).format(lastSync)
     : '';

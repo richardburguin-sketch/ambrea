@@ -36,6 +36,8 @@ export function SignInDialog({ onClose }: { onClose(): void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure>(null);
+  // Back from the code step: the focus goes to the address, not to the page
+  const [back, setBack] = useState(false);
   const digits = code.replace(/\D/g, '');
 
   const google = async () => {
@@ -127,6 +129,7 @@ export function SignInDialog({ onClose }: { onClose(): void }) {
                 autoCapitalize="none"
                 spellCheck={false}
                 maxLength={254}
+                autoFocus={back}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
               />
@@ -177,6 +180,7 @@ export function SignInDialog({ onClose }: { onClose(): void }) {
               className="link-button"
               onClick={() => {
                 setFailure(null);
+                setBack(true);
                 setStep('choose');
               }}
             >

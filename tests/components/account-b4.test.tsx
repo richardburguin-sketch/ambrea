@@ -23,7 +23,9 @@ beforeEach(async () => {
 describe('Nuage de sauvegarde (EV-78, D-60)', () => {
   it('UT-B4-01 the cloud shows the save as it goes: offline, then saved, with an explanation', async () => {
     const user = userEvent.setup();
-    expect(shownState('idle')).toBe('saved');
+    // Just signed in, nothing sent yet: « saving », never « saved » too early (review of PR #48)
+    expect(shownState('idle', null)).toBe('saving');
+    expect(shownState('idle', 1)).toBe('saved');
     const { container } = render(<CloudStatus />);
     // Signed out: no cloud
     expect(container).toBeEmptyDOMElement();

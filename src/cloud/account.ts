@@ -288,8 +288,14 @@ export const useAccount = create<AccountState>()((set, get) => ({
     listen(client);
     generation++;
     session = data.session;
-    set(signedInAs(data.session));
-    await attach(() => get().syncNow());
+    set({ ...signedInAs(data.session), sync: 'saving' });
+    // Signed in whatever happens next: a failed first save shows in the cloud, not here
+    try {
+      await attach(() => get().syncNow());
+    } catch (error) {
+      console.error('Ambrea: online account', error);
+      set({ sync: 'error' });
+    }
   },
 
   async signOut() {

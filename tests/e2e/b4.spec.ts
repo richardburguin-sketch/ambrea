@@ -243,7 +243,9 @@ test.describe('Lot « compte » (2.0.0-beta.4)', () => {
     await page.getByRole('button', { name: 'Ajouter une légende à la page 2' }).click();
     const caption = page.getByRole('textbox', { name: 'Légende' }).first();
     await caption.fill('Le sable');
-    const done = page.getByRole('button', { name: 'Valider la légende' });
+    // For touch only (hidden from the keyboard and the screen reader, which use « Entrée »)
+    const done = page.getByTestId('caption-done');
+    await expect(done).toHaveAttribute('aria-label', 'Valider la légende');
     await expect(done).toBeVisible();
     await done.click();
     await expect(caption).not.toBeFocused();
@@ -258,6 +260,9 @@ test.describe('Lot « compte » (2.0.0-beta.4)', () => {
     await caption.pressSequentially(' chaud');
     await caption.press('Enter');
     await expect(caption).not.toBeFocused();
+    await expect
+      .poll(async () => (await layoutInDb(page, 'Plage'))?.pages[1]?.texts)
+      .toContain('Le sable chaud');
     await expect(caption).toHaveValue('Le sable chaud');
   });
 
