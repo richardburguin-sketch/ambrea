@@ -4,6 +4,7 @@ import { currentLanguage } from '../i18n';
 import { Dialog } from '../ui/Dialog';
 import { useAccount } from './account';
 import { BackupControls } from '../albums/BackupControls';
+import { DeletedAlbumsDialog } from './DeletedAlbumsDialog';
 import { FeedbackDialog } from './FeedbackDialog';
 import { STORAGE_LIMIT, STORAGE_WARNING } from './photos';
 import { SignInDialog } from './SignInDialog';
@@ -24,6 +25,7 @@ export function AccountMenu() {
   const [feedback, setFeedback] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [privacy, setPrivacy] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const usedBytes = useAccount((s) => s.usedBytes);
   const storage = useAccount((s) => s.storage);
   const share = usedBytes === null ? 0 : usedBytes / STORAGE_LIMIT;
@@ -121,6 +123,18 @@ export function AccountMenu() {
               )}
               <p className="field__help">{t('account.promise')}</p>
               <div className="account__actions">
+                {/* EV-72, D-70: bring back an album deleted but kept online */}
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  data-testid="deleted-open"
+                  onClick={() => {
+                    setOpen(false);
+                    setDeleted(true);
+                  }}
+                >
+                  {t('deleted.open')}
+                </button>
                 <button
                   type="button"
                   className="button button--quiet"
@@ -179,6 +193,7 @@ export function AccountMenu() {
       {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
       {signingIn && <SignInDialog onClose={() => setSigningIn(false)} />}
       {privacy && <PrivacyDialog onClose={() => setPrivacy(false)} />}
+      {deleted && <DeletedAlbumsDialog onClose={() => setDeleted(false)} />}
     </>
   );
 }

@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { useAlbums } from '../albums/store';
 import { cloud, cloudWanted, SESSION_STORAGE_KEY } from './client';
 import { attachCloudSource, detachCloudSource, StorageFullError, syncPhotos } from './photos';
-import { fitsOnline, knownAfter, planSync, toRow, type RemoteAlbum } from './sync';
+import { fitsOnline, knownAfter, planSync, readRemoteAlbum, toRow, type RemoteAlbum } from './sync';
 
 /**
  * Google account and online save (MVP, EV-54, D-39, D-52, D-53). Ambrea needs an account beyond
@@ -15,6 +15,14 @@ import { fitsOnline, knownAfter, planSync, toRow, type RemoteAlbum } from './syn
  * device, and Ambrea keeps opening offline.
  * Photos never leave the device: albums reference them by fingerprint.
  */
+export interface DeletedAlbum {
+  id: string;
+  title: string;
+  /** When it was deleted (the last change of its row online) */
+  deletedAt: number;
+  photos: number;
+}
+
 export type SyncState = 'idle' | 'saving' | 'saved' | 'offline' | 'error';
 
 interface AccountState {
@@ -38,6 +46,10 @@ interface AccountState {
   /** Signs in with the code received by e-mail (D-58); throws the service's error */
   verifyEmailCode(email: string, code: string): Promise<void>;
   signOut(): Promise<void>;
+  /** The albums deleted but kept online (D-41), most recent first (EV-72, D-70) */
+  deletedAlbums(): Promise<DeletedAlbum[]>;
+  /** Brings a deleted album back, here and on every device (EV-72, D-70) */
+  restoreAlbum(id: string): Promise<void>;
   syncNow(): Promise<void>;
 }
 
@@ -358,6 +370,52 @@ export const useAccount = create<AccountState>()((set, get) => ({
     }
   },
 
+  async deletedAlbums() {
+    if (!session) return [];
+    const client = await cloud();
+    const { data, error } = await client
+      .from('albums')
+      .select('id, data, schema_version, updated_at, deleted')
+      .eq('deleted', true);
+    if (error) throw error;
+    return ((data ?? []) as RemoteAlbum[])
+      .filter((row) => row.deleted)
+      .flatMap((row) => {
+        const album = readRemoteAlbum(row);
+        return album
+          ? [
+              {
+                id: row.id,
+                title: album.title,
+                deletedAt: row.updated_at,
+                photos: album.items.length,
+              },
+            ]
+          : [];
+      })
+      .sort((a, b) => b.deletedAt - a.deletedAt);
+  },
+
+  async restoreAlbum(id) {
+    if (!session) return;
+    const client = await cloud();
+    const { data, error } = await client
+      .from('albums')
+      .select('id, data, schema_version, updated_at, deleted')
+      .eq('id', id);
+    if (error) throw error;
+    const row = ((data ?? []) as RemoteAlbum[]).find((r) => r.id === id && r.deleted);
+    const album = row ? readRemoteAlbum(row) : null;
+    if (!album) throw new Error('album not found');
+    // Newer than the deletion: every device takes it back (its photos stayed stored, D-64)
+    const restored = { ...album, updatedAt: Math.max(Date.now(), row!.updated_at + 1) };
+    const { error: upsertError } = await client
+      .from('albums')
+      .upsert({ ...toRow(restored), user_id: session.user.id });
+    if (upsertError) throw upsertError;
+    await useAlbums.getState().importAlbums([restored]);
+  },
+
   async signOut() {
     unsubscribeAlbums?.();
     unsubscribeAlbums = null;
@@ -441,6 +499,11 @@ if (typeof window !== 'undefined') {
 }
 
 /** Tests only */
+/** Tests only: a session for this user id, without the service */
+export function setSessionForTests(userId: string): void {
+  session = { user: { id: userId } } as Session;
+}
+
 export function resetAccountForTests(): void {
   waitingForNetwork = false;
   unsubscribeAlbums?.();

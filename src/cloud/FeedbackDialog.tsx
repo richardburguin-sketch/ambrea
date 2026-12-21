@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Dialog } from '../ui/Dialog';
 import { APP_VERSION } from '../app/version';
 import { useAccount } from './account';
+import { CaptureError, prepareCapture, type CaptureProblem } from './capture';
 import { cloud } from './client';
 
 export type FeedbackMode = 'mission' | 'free';
@@ -18,8 +19,14 @@ export interface FeedbackInput {
 export const FEEDBACK_MAX = 4000;
 
 /** The row sent to the `feedback` table (EV-53, D-38): no account needed, no photo, no address */
-export function feedbackRow(input: FeedbackInput, userId: string | null) {
+export function feedbackRow(
+  input: FeedbackInput,
+  userId: string | null,
+  capturePath: string | null = null,
+) {
   return {
+    // EV-84, D-72: the capture joined, in the account's folder of a private bucket
+    capture_path: userId ? capturePath : null,
     mode: input.mode,
     first_name: input.firstName.trim().slice(0, 60) || null,
     rating: input.rating,
@@ -41,7 +48,22 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
   const [firstName, setFirstName] = useState('');
   const [rating, setRating] = useState<number | null>(null);
   const [message, setMessage] = useState('');
-  const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'error'>('edit');
+  const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'error' | 'captureLimit'>(
+    'edit',
+  );
+  // EV-84, D-72: an optional screen capture, re-encoded here before anything is sent
+  const [capture, setCapture] = useState<{ blob: Blob; name: string } | null>(null);
+  const [captureProblem, setCaptureProblem] = useState<CaptureProblem | null>(null);
+  const chooseCapture = async (file: File | undefined) => {
+    setCaptureProblem(null);
+    setCapture(null);
+    if (!file) return;
+    try {
+      setCapture({ blob: await prepareCapture(file), name: file.name });
+    } catch (error) {
+      setCaptureProblem(error instanceof CaptureError ? error.problem : 'notImage');
+    }
+  };
   const valid = message.trim().length > 0;
 
   const send = async (event?: React.FormEvent) => {
@@ -53,6 +75,22 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
       const { data } = await client.auth.getSession();
       const userId =
         useAccount.getState().status === 'signedIn' ? (data.session?.user.id ?? null) : null;
+      let capturePath: string | null = null;
+      if (capture && userId) {
+        capturePath = `${userId}/${crypto.randomUUID()}.jpg`;
+        const { error: uploadError } = await client.storage
+          .from('feedback-captures')
+          .upload(capturePath, capture.blob, { contentType: 'image/jpeg', upsert: false });
+        if (uploadError) {
+          const { status, statusCode } = uploadError as { status?: number; statusCode?: string };
+          // Refused by the rule « 10 a day » (row-level security answers 400 or 403)
+          if (status === 403 || statusCode === '403' || /security/i.test(uploadError.message)) {
+            setState('captureLimit');
+            return;
+          }
+          throw uploadError;
+        }
+      }
       const { error } = await client.from('feedback').insert(
         feedbackRow(
           {
@@ -63,6 +101,7 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
             screen: location.hash,
           },
           userId,
+          capturePath,
         ),
       );
       if (error) throw error;
@@ -92,7 +131,7 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
               type="submit"
               form={`${id}-form`}
               className="button"
-              disabled={!valid || state === 'sending'}
+              disabled={!valid || state === 'sending' || captureProblem !== null}
             >
               {t(state === 'sending' ? 'feedback.sending' : 'feedback.send')}
             </button>
@@ -140,7 +179,37 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
               />
             </label>
           )}
+          {signedIn && (
+            <div className="field">
+              <label className="field__label" htmlFor={`${id}-capture`}>
+                {t('feedback.captureLabel')}
+              </label>
+              <input
+                id={`${id}-capture`}
+                type="file"
+                accept="image/*"
+                data-testid="feedback-capture"
+                onChange={(event) => void chooseCapture(event.currentTarget.files?.[0])}
+              />
+              <span className="field__help">{t('feedback.captureHelp')}</span>
+              {capture && (
+                <span role="status" data-testid="feedback-capture-ready">
+                  {t('feedback.captureReady', { name: capture.name })}
+                </span>
+              )}
+              {captureProblem && (
+                <span className="export__warn" role="alert">
+                  {t(`feedback.captureProblems.${captureProblem}`)}
+                </span>
+              )}
+            </div>
+          )}
           <p className="field__help">{t('feedback.privacy')}</p>
+          {state === 'captureLimit' && (
+            <p className="export__warn" role="alert">
+              {t('feedback.captureLimit')}
+            </p>
+          )}
           {state === 'error' && (
             <p className="export__warn" role="alert">
               {t('feedback.error')}

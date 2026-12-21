@@ -45,6 +45,7 @@
 | 2.0.0-beta.3 | Correctif A-v200b2-01, 02 | Ambrea relit les albums en ligne quand on y revient (fenêtre ou onglet) et toutes les minutes tant qu'il est affiché ; l'éditeur ouvert prend la version plus récente arrivée d'un autre appareil au lieu de l'écraser | Correctif du 21/12 |
 | 2.0.0-beta.4 | Lot « compte » (D-55, D-57 à D-60) | Un seul « Se connecter » (EV-75 ; code par e-mail développé mais masqué, D-61) ; bibliothèque à l'ouverture, plus d'« Accueil » (EV-76) ; nuage de sauvegarde à la place de « Mettre à jour maintenant » (EV-77, 78) ; copie des albums dans « Mon compte » (EV-79) ; ✓ des légendes (EV-81) ; avis simplifié (EV-83) | En développement (21/12) ; recette groupée avec 2.0.0-beta.5 (D-57) |
 | 2.0.0-beta.5 | Lot « stockage » (D-54, D-57, D-62 à D-65) | Photos des albums gardées chez Ambrea en fichier d'origine avec leur miniature, envoyées dès l'entrée dans un album, récupérées sur les autres appareils (« Photos de vos albums »), retirées quand plus aucun album ne les utilise (EV-85) ; jauge d'espace dans « Mon compte » ; politique de confidentialité et textes de l'accueil (EV-88) | En développement (21/12) ; recette groupée avec 2.0.0-beta.4 (D-57) |
+| 2.0.0-beta.6 | Lot « finitions » (D-66 à D-72) | Textes de l'accueil, version A (EV-92) ; logiciels libres et licences (EV-94) ; « Mon compte › Albums supprimés » et « Restaurer » (EV-72) ; « Ouvrir le PDF » après l'export (EV-82) ; capture d'écran dans l'avis (EV-84) | En développement (21/12) ; recette groupée des versions 2.0.0-beta.3 à 2.0.0-beta.6 (D-69) |
 
 ## Registre des évolutions
 
@@ -151,24 +152,24 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-69 | Équilibre par enfant dans l'album (visages en local, IDEA-14) | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
 | EV-70 | Profils imprimeurs français : vérifier l'import PDF chez Flexilivre (prix) et Rosemood (beau livre), puis prendre contact avec Rosemood | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
 | EV-71 | Calendrier, premier produit dérivé (même moteur de pages) | Analyse concurrentielle 17/12 | Après V1 | Planifiée |
-| EV-72 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
+| EV-72 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Développée en 2.0.0-beta.6 |
 | EV-73 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
 | EV-74 | Domaine Ambrea : écran de consentement Google sans « supabase.co » (connexion Google faite par Ambrea avec `signInWithIdToken`, marque validée par Google) et service d'envoi d'e-mails | Fiche EXP-1 (21/12) ; D-56 | Avant ouverture publique | Reportée |
 | EV-75 | Un seul bouton « Se connecter » : Google et code à 6 chiffres par e-mail | Fiche EXP-1 ; D-55, D-58, D-61 | MVP 2.0 | Développée en 2.0.0-beta.4 (code e-mail masqué, EV-90) |
 | EV-90 | Activer la connexion par code e-mail : envoi d'e-mails à Ambrea (SMTP), modèles « Magic Link » et « Confirm signup » en FR/EN avec le code, réglage `VITE_EMAIL_CODE` au déploiement | D-61 | Avec EV-74 | Planifiée |
 | EV-91 | Quota réel par compte dans le stockage (contrôle relié à la taille des objets du seau), miniatures comptées dans la jauge, lecture paginée au-delà de 1 000 lignes, renvoi d'une miniature manquante | Relecture de la PR #50 | Avant l'ouverture au-delà de la famille | Planifiée |
-| EV-92 | Textes de la page d'accueil, version A (titre positif, « Transmettre » sur l'album imprimé, « Partout avec vous ») | Fiche EXP-1 (M1) ; D-66 | MVP 2.0.0-beta.6 | Planifiée |
+| EV-92 | Textes de la page d'accueil, version A (titre positif, « Transmettre » sur l'album imprimé, « Partout avec vous ») | Fiche EXP-1 (M1) ; D-66 | MVP 2.0.0-beta.6 | Développée en 2.0.0-beta.6 |
 | EV-93 | Refonte de l'export après une séance de travail (3 pistes) : reprend EV-82, A-v200b2-03 (avertissements avant export) et D-51 | Fiche EXP-1 (M3) ; D-67 | MVP 2.0, après la séance | Planifiée |
-| EV-94 | Citer les bibliothèques et leurs licences dans l'application (libheif LGPL, polices) | D-68 | MVP 2.0.0-beta.6 | Planifiée |
+| EV-94 | Citer les bibliothèques et leurs licences dans l'application (libheif LGPL, polices) | D-68 | MVP 2.0.0-beta.6 | Développée en 2.0.0-beta.6 |
 | EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-79 | Sauvegardes manuelles (importer, exporter) retirées de l'écran principal, gardées dans « Mon compte » comme copie de pérennité (EV-57) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-80 | Photos rangées automatiquement par année, puis par lieu (GPS, nom de lieu hors ligne) | Fiche EXP-1 ; lien IDEA-01 | V1 3.0 | Proposée |
 | EV-81 | Bouton ✓ pour valider une légende | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
-| EV-82 | Ouvrir l'album exporté tout de suite après le téléchargement | Fiche EXP-1 ; brainstorming export à organiser | MVP 2.0 | Proposée |
+| EV-82 | Ouvrir l'album exporté tout de suite après le téléchargement | Fiche EXP-1 ; brainstorming export à organiser | MVP 2.0 | Développée en 2.0.0-beta.6 |
 | EV-83 | Avis : sans prénom si connecté, une seule forme (étoiles + commentaire), « mission de test » supprimée | Fiche EXP-1 ; EV-53 | MVP 2.0 | Développée en 2.0.0-beta.4 |
-| EV-84 | Avis : capture d'écran jointe (image vérifiée, 5 Mo, métadonnées retirées, stockage privé, limite par compte) | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-84 | Avis : capture d'écran jointe (image vérifiée, 5 Mo, métadonnées retirées, stockage privé, limite par compte) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.6 |
 | EV-85 | Stockage des photos des albums chez Ambrea (D-54) : copie des seules photos d'album et de leurs miniatures, règles d'accès par ligne sur le stockage, copie supprimée quand la photo ne figure plus dans aucun album ; règles 3 et 5 du CLAUDE.md adaptées | Fiche EXP-1 ; D-54 | MVP 2.0 | Développée en 2.0.0-beta.5 |
 | EV-86 | Google Drive comme source de photos (clé API déjà posée) | D-54 | MVP 2.0 | Planifiée |
 | EV-87 | OneDrive et Dropbox comme sources de photos | D-54 | V1 3.0 | Planifiée |

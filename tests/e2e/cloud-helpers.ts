@@ -113,7 +113,8 @@ export async function answerSupabase(
         contentType: 'application/json',
         body: JSON.stringify(albums),
       });
-    const rows = route.request().postDataJSON() as { id: string }[];
+    const body = route.request().postDataJSON() as { id: string } | { id: string }[];
+    const rows = Array.isArray(body) ? body : [body];
     for (const row of rows) {
       const at = albums.findIndex((a) => (a as { id: string }).id === row.id);
       if (at >= 0) albums[at] = row;
@@ -142,10 +143,9 @@ export async function answerSupabase(
   });
   await page.route(`${SUPABASE}/storage/v1/object/**`, async (route) => {
     const request = route.request();
-    const path = decodeURIComponent(new URL(request.url()).pathname).replace(
-      '/storage/v1/object/album-photos/',
-      '',
-    );
+    const path = decodeURIComponent(new URL(request.url()).pathname)
+      .replace('/storage/v1/object/album-photos/', '')
+      .replace('/storage/v1/object/', '');
     if (request.method() === 'POST') {
       sent.uploads.push(path);
       files.set(
