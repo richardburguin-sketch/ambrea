@@ -4,10 +4,10 @@
 
 | Champ | Valeur |
 |---|---|
-| Mise à jour | 21/12/2026, 10 h : D-61, code par e-mail masqué ; PR #48 prête à fusionner. 9 h 40 : lot 2.0.0-beta.4 développé (étapes 1 à 3), PR à intégrer. 8 h 15 : lancement du lot 2.0.0-beta.4 « compte » (D-55, D-57). 0 h 55 : 2.0.0-beta.3 en ligne (correctif A-v200b2-01, 02, PR #46) ; D-57 (ordre des lots, fichier d'origine, recette groupée). 0 h 35 : décisions D-54 (stockage B + C), D-55 (Google + lien par e-mail), D-56 (pas de domaine pour l'instant) prises avec Richard ; EV-86 à 89 au registre. 0 h 15 : fiche EXP-1 de Richard reçue et triée (projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md` ; EV-74 à 85 au registre) ; fiche de recette : envoi par Gmail. Avant : 20/12, 23 h, fin de l'expérimentation « autonomie » (D-47) |
-| Version en ligne | **2.0.0-beta.3** – https://richardburguin-sketch.github.io/ambrea/ : page d'accueil de présentation, connexion Google obligatoire (D-53), albums gardés en ligne (D-52), HEIC (0.8), simplicité (0.9) |
+| Mise à jour | 21/12/2026, 10 h 20 : 2.0.0-beta.4 en ligne (PR #48), contrôle de mise en ligne OK. 10 h : D-61, code par e-mail masqué ; PR #48 prête à fusionner. 9 h 40 : lot 2.0.0-beta.4 développé (étapes 1 à 3), PR à intégrer. 8 h 15 : lancement du lot 2.0.0-beta.4 « compte » (D-55, D-57). 0 h 55 : 2.0.0-beta.3 en ligne (correctif A-v200b2-01, 02, PR #46) ; D-57 (ordre des lots, fichier d'origine, recette groupée). 0 h 35 : décisions D-54 (stockage B + C), D-55 (Google + lien par e-mail), D-56 (pas de domaine pour l'instant) prises avec Richard ; EV-86 à 89 au registre. 0 h 15 : fiche EXP-1 de Richard reçue et triée (projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md` ; EV-74 à 85 au registre) ; fiche de recette : envoi par Gmail. Avant : 20/12, 23 h, fin de l'expérimentation « autonomie » (D-47) |
+| Version en ligne | **2.0.0-beta.4** – https://richardburguin-sketch.github.io/ambrea/ : page d'accueil de présentation, connexion Google obligatoire (D-53), albums gardés en ligne (D-52), HEIC (0.8), simplicité (0.9) |
 | Correctif en cours | Aucun (A-v200b2-01, 02 livrés en 2.0.0-beta.3, PR #46 : à vérifier dans la fiche de recette commune aux lots beta.4 et beta.5) |
-| Jalon en cours | **Lot 2.0.0-beta.4 « compte »** (D-55, D-57 à D-61) : développé (PR #48, relecture faite) ; code par e-mail masqué (D-61 : modèles d'e-mail de Supabase non modifiables sans envoi à nous, EV-90). Étape 4 : fusion et contrôle de mise en ligne ; recette groupée avec 2.0.0-beta.5 (D-57) |
+| Jalon en cours | **Lot 2.0.0-beta.4 « compte »** (D-55, D-57 à D-61) : en ligne le 21/12 (PR #48), contrôle de mise en ligne OK (pied de page, bibliothèque à l'ouverture, menu sans « Accueil », nuage à gauche du compte, « Mon compte » avec la copie des albums) ; code par e-mail masqué (D-61, EV-90). Recette groupée avec 2.0.0-beta.5 (D-57) |
 | En attente aussi | D-45, D-46, D-47, D-50 validées par Richard ; **D-48, D-51, D-53 en hésitation** (D-52 remplacée en partie par D-54) ; HEIC non recetté (pas d'iPhone) ; ancien secret OAuth à désactiver (facultatif) ; session de test à ouvrir une fois sur le Chrome du S20 |
 | Clôtures | J2, J3, J4 clos le 15/12 ; expérimentation : rapport du 20/12 (étapes 7 et 8 groupées) |
 | Décisions récentes | D-45 à D-53 (19-20/12) : nom d'album 60 car., « Enregistré. », D-47 expérimentation, HEIC libheif, placement au tiers haut, export par intention, service en ligne (Supabase), **D-53 accueil et connexion obligatoire** ; 21/12 : **D-54 stockage B + C** (photos d'album copiées chez Ambrea, sources cloud), D-55 connexion Google + e-mail, D-56 pas de domaine ; avant : D-17 à D-44 (voir cahier des charges) |
@@ -20,7 +20,7 @@
 
 ## Prochaine action
 
-1. **Contrôle de mise en ligne de 2.0.0-beta.4** (pied de page, « Se connecter » avec Google, nuage, « Mon compte »). Étiquette `cdc-v0.7` à poser par Richard (la session ne peut pas envoyer d'étiquettes).
+1. Étiquette `cdc-v0.7` à poser par Richard (la session ne peut pas envoyer d'étiquettes) : `git tag cdc-v0.7 eb97e66 && git push origin cdc-v0.7`.
 2. **Lot 2.0.0-beta.5 « stockage »** (`/jalon`, D-54, D-57) : photos des albums en fichier d'origine chez Ambrea (EV-85), politique de confidentialité et textes de l'accueil (EV-88). Puis fiche de recette commune aux deux lots (TF-B4 et TF-B5).
 3. **Brainstorming export** (TRAJECTOIRE). Toujours en hésitation : D-48, D-51, D-53.
 4. Banc : compte de test connecté sur le S20, contrôle S20 à adapter (17 points derrière la connexion).
