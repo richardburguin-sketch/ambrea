@@ -46,11 +46,16 @@ test('E2E-B7-01 a deleted album is erased for good after a confirmation; its pho
 
   await dialog.getByRole('button', { name: "Supprimer définitivement l'album Test" }).click();
   await confirm.getByRole('button', { name: 'Supprimer définitivement' }).click();
-  await expect(dialog.getByTestId('deleted-erased')).toHaveText(
+  await expect(dialog.getByTestId('deleted-erased')).toContainText(
     '« Test » est supprimé définitivement.',
   );
   await expect(dialog.getByText('Aucun album supprimé.')).toBeVisible();
-  expect(online.albums).toHaveLength(1);
+  // Online, only an empty trace stays, so the other devices remove it too (review of PR #54)
+  const trace = online.albums.find((a) => (a as { erased?: boolean }).erased) as {
+    data: unknown;
+    deleted: boolean;
+  };
+  expect(trace).toMatchObject({ deleted: true, data: {} });
   // The photo of « Test » only leaves the storage; those « Garder » uses stay
   await expect
     .poll(() => online.photos.map((p) => p.fingerprint as string).sort(), { timeout: 20_000 })

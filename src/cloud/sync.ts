@@ -8,6 +8,8 @@ export interface RemoteAlbum {
   schema_version: number;
   updated_at: number;
   deleted: boolean;
+  /** Erased for good (D-73): an empty trace, so every device removes it and none sends it back */
+  erased?: boolean;
 }
 
 export interface SyncPlan {
@@ -64,6 +66,11 @@ export function planSync(
   for (const original of remote) {
     const row = { ...original, updated_at: Math.min(original.updated_at, now + FUTURE_MS) };
     const mine = here.get(row.id);
+    // Erased for good (D-73): removed here whatever changed here since, never sent back
+    if (row.erased) {
+      if (mine) plan.removeHere.push(row.id);
+      continue;
+    }
     if (row.deleted) {
       if (mine && mine.updatedAt <= row.updated_at) plan.removeHere.push(row.id);
       else if (mine) plan.push.push(mine); // changed here after the deletion: it comes back

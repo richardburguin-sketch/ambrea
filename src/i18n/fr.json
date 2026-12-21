@@ -645,7 +645,7 @@
     },
     "delete": {
       "title": "Supprimer",
-      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, avec ses photos, jusqu'à ce que vous le supprimiez définitivement depuis « Mon compte › Albums supprimés ». Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
+      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, avec ses photos, jusqu'à ce que vous le supprimiez définitivement depuis « Mon compte › Albums supprimés » : son contenu est alors effacé, et seule une trace vide reste, pour prévenir vos autres appareils. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
     },
     "beta": {
       "title": "Version de démonstration",
@@ -675,7 +675,7 @@
     "open": "Albums supprimés",
     "erase": "Supprimer définitivement",
     "eraseLabel": "Supprimer définitivement l'album {{title}}",
-    "erased": "« {{title}} » est supprimé définitivement.",
+    "erased": "« {{title}} » est supprimé définitivement. L'espace de ses photos est libéré dans les minutes qui suivent.",
     "confirm": {
       "title": "Supprimer définitivement « {{title}} » ?",
       "text": "L'album sera effacé d'Ambrea, sur tous vos appareils, avec les copies de ses photos qu'aucun autre album n'utilise. C'est irréversible : vous ne pourrez plus le restaurer. Les photos d'origine restent sur vos appareils.",

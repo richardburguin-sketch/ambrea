@@ -645,7 +645,7 @@
     },
     "delete": {
       "title": "Deleting",
-      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, until you delete it for good from « My account › Deleted albums ». To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
+      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, until you delete it for good from « My account › Deleted albums »: its content is then erased, and only an empty trace stays, to tell your other devices. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
     },
     "beta": {
       "title": "Demonstration version",
@@ -675,7 +675,7 @@
     "open": "Deleted albums",
     "erase": "Delete for good",
     "eraseLabel": "Delete the album {{title}} for good",
-    "erased": "« {{title}} » is deleted for good.",
+    "erased": "« {{title}} » is deleted for good. The room of its photos is freed within minutes.",
     "confirm": {
       "title": "Delete « {{title}} » for good?",
       "text": "The album will be erased from Ambrea, on all your devices, with the copies of its photos that no other album uses. This cannot be undone: you will not be able to restore it. The original photos stay on your devices.",

@@ -41,6 +41,7 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
     try {
       await useAccount.getState().restoreAlbum(album.id);
       setAlbums((list) => (list ?? []).filter((a) => a.id !== album.id));
+      setErased(null);
       setRestored(album.title);
     } catch (error) {
       console.error('Ambrea: restore album', error);
