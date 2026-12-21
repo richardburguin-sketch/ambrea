@@ -157,6 +157,9 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-75 | Un seul bouton « Se connecter » : Google et code à 6 chiffres par e-mail | Fiche EXP-1 ; D-55, D-58, D-61 | MVP 2.0 | Développée en 2.0.0-beta.4 (code e-mail masqué, EV-90) |
 | EV-90 | Activer la connexion par code e-mail : envoi d'e-mails à Ambrea (SMTP), modèles « Magic Link » et « Confirm signup » en FR/EN avec le code, réglage `VITE_EMAIL_CODE` au déploiement | D-61 | Avec EV-74 | Planifiée |
 | EV-91 | Quota réel par compte dans le stockage (contrôle relié à la taille des objets du seau), miniatures comptées dans la jauge, lecture paginée au-delà de 1 000 lignes, renvoi d'une miniature manquante | Relecture de la PR #50 | Avant l'ouverture au-delà de la famille | Planifiée |
+| EV-92 | Textes de la page d'accueil, version A (titre positif, « Transmettre » sur l'album imprimé, « Partout avec vous ») | Fiche EXP-1 (M1) ; D-66 | MVP 2.0.0-beta.6 | Planifiée |
+| EV-93 | Refonte de l'export après une séance de travail (3 pistes) : reprend EV-82, A-v200b2-03 (avertissements avant export) et D-51 | Fiche EXP-1 (M3) ; D-67 | MVP 2.0, après la séance | Planifiée |
+| EV-94 | Citer les bibliothèques et leurs licences dans l'application (libheif LGPL, polices) | D-68 | MVP 2.0.0-beta.6 | Planifiée |
 | EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
@@ -176,8 +179,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 
 ## Prochaines étapes
 
-1. **Synchronisation** : A-v200b2-01 et 02 (albums marqués supprimés par la synchronisation, légende qui n'arrive pas sur l'autre appareil), avec un test qui reproduit le cas ; restauration des albums si Richard le souhaite.
-2. **Lot « stockage et compte »** : EV-85 et EV-88 (D-54), EV-75 (D-55), avec le lot « simplicité du compte » ; décisions encore en hésitation : D-48, D-51, D-53 (D-52 remplacée en partie par D-54).
-3. **Lot « simplicité du compte »** : EV-76 à 79, 81, 83, textes de l'accueil (avec EV-88).
-4. **Brainstorming export** avec Richard, puis EV-82 et la refonte de l'export.
-5. Ensuite : EV-72, EV-73, EV-84, EV-86 (Google Drive), 0.9.1 (EV-19, 28, 50, 51), puis EV-80, EV-87 et EV-89 en V1 ; EV-74 avant toute ouverture publique.
+1. **2.0.0-beta.6 « finitions »** (D-69) : textes de l'accueil (EV-92), ouvrir le PDF exporté (EV-82), capture d'écran dans l'avis (EV-84), restaurer un album supprimé (EV-72), licences (EV-94).
+2. **Recette groupée** des versions 2.0.0-beta.3 à 2.0.0-beta.6 (fiche commune, TF-B4, TF-B5, TF-B6) : à faire dès la beta.6 en ligne, avant tout nouveau lot.
+3. **Séance de travail « export »** (D-67), puis EV-93.
+4. Ensuite : EV-73, EV-86 (Google Drive), 0.9.1 (EV-19, 28, 50, 51), puis EV-80, EV-87, EV-89 en V1 ; EV-74, EV-90 et EV-91 avant toute ouverture au-delà de la famille.
