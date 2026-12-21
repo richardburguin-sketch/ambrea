@@ -113,6 +113,13 @@ export async function answerSupabase(
         contentType: 'application/json',
         body: JSON.stringify(albums),
       });
+    if (route.request().method() === 'DELETE') {
+      // DELETE …?id=eq.<id>&deleted=eq.true: only an album already deleted is erased
+      const id = new URL(route.request().url()).searchParams.get('id')?.replace(/^eq\./, '');
+      const at = albums.findIndex((a) => (a as { id: string; deleted: boolean }).id === id);
+      if (at >= 0 && (albums[at] as { deleted: boolean }).deleted) albums.splice(at, 1);
+      return route.fulfill({ status: 204, body: '' });
+    }
     const body = route.request().postDataJSON() as { id: string } | { id: string }[];
     const rows = Array.isArray(body) ? body : [body];
     for (const row of rows) {

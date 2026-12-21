@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-72 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
+| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-74 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -315,6 +315,8 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-70 | 21/12/2026 | Restaurer un album supprimé (EV-72) : « Mon compte › Albums supprimés », liste avec la date de suppression et « Restaurer » ; l'album revient sur tous les appareils ; pas de suppression définitive (D-43) | Lot 2.0.0-beta.6 ; choix de Richard |
 | D-71 | 21/12/2026 | Ouvrir l'album exporté (EV-82) : un bouton « Ouvrir le PDF » dans la fenêtre d'export une fois le fichier prêt (nouvel onglet ou visionneuse du téléphone), pas d'ouverture automatique | Lot 2.0.0-beta.6 ; les navigateurs bloquent les ouvertures automatiques |
 | D-72 | 21/12/2026 | Capture d'écran dans l'avis (EV-84) : une image par avis, 5 Mo au plus, réencodée en JPEG de 2 000 px au plus (lieu et métadonnées retirés), seau privé `feedback-captures` sans aucune lecture par le site ni les utilisateurs (lecture par Richard via Supabase), 10 captures par compte et par jour | Lot 2.0.0-beta.6 ; contrôles validés par Richard ; migration à appliquer avec son accord |
+| D-73 | 21/12/2026 | « Supprimer définitivement » (EV-97), **revient sur D-43** : dans « Mon compte › Albums supprimés », à côté de « Restaurer », après une confirmation qui dit que c'est irréversible. L'album est effacé du serveur (seul un album déjà supprimé peut l'être), puis les copies de ses photos qu'aucun autre album n'utilise quittent le stockage (D-64). Les photos d'origine restent sur les appareils. Version 2.0.0-beta.7, avant la recette groupée | Demande de Richard le 21/12 (besoin rapide, espace de stockage) ; migration : effacement de ses propres albums déjà supprimés |
+| D-74 | 21/12/2026 | Espace gestionnaire en deux temps : **V1** tableau de bord réservé au compte de Richard (comptes, espace utilisé par compte, albums, avis et captures, comptes inactifs avec relance puis suppression après délai) ; **V2** suivi des commandes, de l'impression et de l'expédition avec l'imprimeur partenaire | Demande de Richard le 21/12 ; d'ici là, gestion depuis le tableau de bord de Supabase |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

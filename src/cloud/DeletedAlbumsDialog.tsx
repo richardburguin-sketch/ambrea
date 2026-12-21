@@ -6,7 +6,8 @@ import { useAccount, type DeletedAlbum } from './account';
 
 /**
  * « Albums supprimés » (EV-72, D-70): the albums deleted but kept online (D-41), with the day
- * they were deleted and « Restaurer ». No deleting for good (D-43).
+ * they were deleted, « Restaurer », and « Supprimer définitivement » after a confirmation
+ * (EV-97, D-73, which goes back on D-43).
  */
 export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
   const { t } = useTranslation();
@@ -14,6 +15,9 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [restored, setRestored] = useState<string | null>(null);
+  // EV-97, D-73: erasing for good, always after a confirmation
+  const [confirming, setConfirming] = useState<DeletedAlbum | null>(null);
+  const [erased, setErased] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -46,6 +50,24 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
     }
   };
 
+  const erase = async (album: DeletedAlbum) => {
+    if (busy) return;
+    setBusy(album.id);
+    setFailed(false);
+    setConfirming(null);
+    try {
+      await useAccount.getState().eraseAlbum(album.id);
+      setAlbums((list) => (list ?? []).filter((a) => a.id !== album.id));
+      setRestored(null);
+      setErased(album.title);
+    } catch (error) {
+      console.error('Ambrea: erase album', error);
+      setFailed(true);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const day = (time: number) =>
     new Intl.DateTimeFormat(currentLanguage(), { dateStyle: 'long' }).format(time);
 
@@ -61,6 +83,11 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
       }
     >
       <p className="field__help">{t('deleted.intro')}</p>
+      {erased && (
+        <p role="status" data-testid="deleted-erased">
+          {t('deleted.erased', { title: erased })}
+        </p>
+      )}
       {restored && (
         <p role="status" data-testid="deleted-restored">
           {t('deleted.restored', { title: restored })}
@@ -92,9 +119,45 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
               >
                 {t('deleted.restore')}
               </button>
+              <button
+                type="button"
+                className="button button--quiet deleted__erase"
+                aria-label={t('deleted.eraseLabel', { title: album.title })}
+                aria-disabled={busy !== null || undefined}
+                onClick={() => !busy && setConfirming(album)}
+              >
+                {t('deleted.erase')}
+              </button>
             </li>
           ))}
         </ul>
+      )}
+      {confirming && (
+        <Dialog
+          title={t('deleted.confirm.title', { title: confirming.title })}
+          onClose={() => setConfirming(null)}
+          testId="erase-confirm"
+          actions={
+            <>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => setConfirming(null)}
+              >
+                {t('deleted.confirm.cancel')}
+              </button>
+              <button
+                type="button"
+                className="button button--danger"
+                onClick={() => void erase(confirming)}
+              >
+                {t('deleted.confirm.erase')}
+              </button>
+            </>
+          }
+        >
+          <p>{t('deleted.confirm.text')}</p>
+        </Dialog>
       )}
     </Dialog>
   );

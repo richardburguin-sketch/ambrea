@@ -645,7 +645,7 @@
     },
     "delete": {
       "title": "Deleting",
-      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
+      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, until you delete it for good from « My account › Deleted albums ». To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
     },
     "beta": {
       "title": "Demonstration version",
@@ -663,7 +663,7 @@
   "deleted": {
     "title": "Deleted albums",
     "close": "Close",
-    "intro": "A deleted album stays kept online, with its photos. You can bring it back at any time, on all your devices.",
+    "intro": "A deleted album stays kept online, with its photos. You can bring it back at any time, or delete it for good to free some room.",
     "loading": "Loading…",
     "empty": "No deleted album.",
     "when_one": "Deleted on {{date}} · {{count}} photo",
@@ -672,6 +672,15 @@
     "restoreLabel": "Restore the album {{title}}",
     "restored": "« {{title}} » is back in your albums.",
     "error": "That did not work. Check your Internet connection and try again.",
-    "open": "Deleted albums"
+    "open": "Deleted albums",
+    "erase": "Delete for good",
+    "eraseLabel": "Delete the album {{title}} for good",
+    "erased": "« {{title}} » is deleted for good.",
+    "confirm": {
+      "title": "Delete « {{title}} » for good?",
+      "text": "The album will be erased from Ambrea, on all your devices, with the copies of its photos that no other album uses. This cannot be undone: you will not be able to restore it. The original photos stay on your devices.",
+      "cancel": "Cancel",
+      "erase": "Delete for good"
+    }
   }
 }

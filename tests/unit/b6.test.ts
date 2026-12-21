@@ -81,6 +81,32 @@ describe('Restaurer un album (EV-72, D-70)', () => {
   });
 });
 
+describe('Supprimer définitivement (EV-97, D-73)', () => {
+  it('UT-B7-01 only an album already deleted is erased, on the server too; an album in use never', async () => {
+    const calls: string[] = [];
+    const fake = {
+      from: (table: string) => ({
+        delete: () => ({
+          eq: (column: string, value: unknown) => ({
+            eq: async (column2: string, value2: unknown) => {
+              calls.push(`${table}:${column}=${String(value)}&${column2}=${String(value2)}`);
+              return { error: null };
+            },
+          }),
+        }),
+        select: async () => ({ data: [], error: null }),
+        upsert: async () => ({ error: null }),
+      }),
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    setSessionForTests('u1');
+    const inUse = (await useAlbums.getState().create('Ici'))!;
+    await expect(useAccount.getState().eraseAlbum(inUse.id)).rejects.toThrow('album still in use');
+    await useAccount.getState().eraseAlbum('album:old');
+    expect(calls).toEqual(['albums:id=album:old&deleted=true']);
+  });
+});
+
 describe('Capture dans l’avis (EV-84, D-72)', () => {
   it('UT-B6-02 a capture over 5 MB or that is not an image is refused; a large one is shrunk to 2,000 px', async () => {
     expect(captureSize(4000, 3000)).toEqual({ width: 2000, height: 1500 });

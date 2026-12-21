@@ -645,7 +645,7 @@
     },
     "delete": {
       "title": "Supprimer",
-      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
+      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, avec ses photos, jusqu'à ce que vous le supprimiez définitivement depuis « Mon compte › Albums supprimés ». Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
     },
     "beta": {
       "title": "Version de démonstration",
@@ -663,7 +663,7 @@
   "deleted": {
     "title": "Albums supprimés",
     "close": "Fermer",
-    "intro": "Un album supprimé reste gardé en ligne, avec ses photos. Vous pouvez le faire revenir à tout moment, sur tous vos appareils.",
+    "intro": "Un album supprimé reste gardé en ligne, avec ses photos. Vous pouvez le faire revenir à tout moment, ou le supprimer définitivement pour libérer de l'espace.",
     "loading": "Chargement…",
     "empty": "Aucun album supprimé.",
     "when_one": "Supprimé le {{date}} · {{count}} photo",
@@ -672,6 +672,15 @@
     "restoreLabel": "Restaurer l'album {{title}}",
     "restored": "« {{title}} » est de retour dans vos albums.",
     "error": "Cela n'a pas abouti. Vérifiez votre connexion à Internet et réessayez.",
-    "open": "Albums supprimés"
+    "open": "Albums supprimés",
+    "erase": "Supprimer définitivement",
+    "eraseLabel": "Supprimer définitivement l'album {{title}}",
+    "erased": "« {{title}} » est supprimé définitivement.",
+    "confirm": {
+      "title": "Supprimer définitivement « {{title}} » ?",
+      "text": "L'album sera effacé d'Ambrea, sur tous vos appareils, avec les copies de ses photos qu'aucun autre album n'utilise. C'est irréversible : vous ne pourrez plus le restaurer. Les photos d'origine restent sur vos appareils.",
+      "cancel": "Annuler",
+      "erase": "Supprimer définitivement"
+    }
   }
 }

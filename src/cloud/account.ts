@@ -50,6 +50,11 @@ interface AccountState {
   deletedAlbums(): Promise<DeletedAlbum[]>;
   /** Brings a deleted album back, here and on every device (EV-72, D-70) */
   restoreAlbum(id: string): Promise<void>;
+  /**
+   * Erases a deleted album for good (EV-97, D-73): only one already deleted; the copies of its
+   * photos used by no other album then leave the storage (D-64).
+   */
+  eraseAlbum(id: string): Promise<void>;
   syncNow(): Promise<void>;
 }
 
@@ -414,6 +419,18 @@ export const useAccount = create<AccountState>()((set, get) => ({
       .upsert({ ...toRow(restored), user_id: session.user.id });
     if (upsertError) throw upsertError;
     await useAlbums.getState().importAlbums([restored]);
+  },
+
+  async eraseAlbum(id) {
+    if (!session) return;
+    if (useAlbums.getState().albums.some((album) => album.id === id))
+      throw new Error('album still in use');
+    const client = await cloud();
+    // « deleted »: an album in use is never erased in one step (the server checks it too)
+    const { error } = await client.from('albums').delete().eq('id', id).eq('deleted', true);
+    if (error) throw error;
+    // The next round frees the copies of its photos (D-64)
+    await get().syncNow();
   },
 
   async signOut() {
