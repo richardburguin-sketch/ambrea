@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { Dialog } from '../ui/Dialog';
+import { ensureReadAccess } from '../export/access';
 import { useAccount, type SyncState } from './account';
+import type { MissingPhotos } from './photos';
 
-type Shown = 'saved' | 'saving' | 'offline' | 'error';
+type Shown = 'saved' | 'saving' | 'offline' | 'error' | 'incomplete';
 
 /**
  * The state the cloud shows: « idle » reads as saved only once something was saved; photos still
@@ -13,11 +15,19 @@ type Shown = 'saved' | 'saving' | 'offline' | 'error';
 export function shownState(
   sync: SyncState,
   lastSync: number | null,
-  photos: { left: number; storage: 'ok' | 'full' | 'error' } = { left: 0, storage: 'ok' },
+  photos: {
+    left: number;
+    storage: 'ok' | 'full' | 'error';
+    /** undefined: not followed; null: the photos are not counted yet (A-B-01) */
+    missing?: MissingPhotos | null;
+  } = { left: 0, storage: 'ok' },
 ): Shown {
   if (sync === 'offline' || sync === 'error') return sync;
   if (sync === 'saving' || photos.left > 0) return 'saving';
   if (photos.storage !== 'ok') return 'error';
+  // A-B-01: « saved » only when every photo of the albums is online
+  if (photos.missing === null) return 'saving';
+  if (photos.missing && photos.missing.total > 0) return 'incomplete';
   if (sync === 'idle') return lastSync ? 'saved' : 'saving';
   return sync;
 }
@@ -34,20 +44,23 @@ export function CloudStatus() {
   const lastSync = useAccount((s) => s.lastSync);
   const left = useAccount((s) => s.photosLeft);
   const storage = useAccount((s) => s.storage);
+  const missing = useAccount((s) => s.missing);
   const [open, setOpen] = useState(false);
   if (!signedIn) return null;
-  const state = shownState(sync, lastSync, { left, storage });
+  const state = shownState(sync, lastSync, { left, storage, missing });
   const time = lastSync
     ? new Intl.DateTimeFormat(currentLanguage(), { timeStyle: 'short' }).format(lastSync)
     : '';
   const explain =
     state === 'saving' && left > 0
       ? t('cloud.explain.photos', { count: left })
-      : state === 'error' && storage === 'full'
-        ? t('cloud.explain.full')
-        : state === 'saved' && !time
-          ? t('cloud.explain.savedNoTime')
-          : t(`cloud.explain.${state}`, { time });
+      : state === 'incomplete'
+        ? t('cloud.explain.incomplete', { count: missing?.total ?? 0 })
+        : state === 'error' && storage === 'full'
+          ? t('cloud.explain.full')
+          : state === 'saved' && !time
+            ? t('cloud.explain.savedNoTime')
+            : t(`cloud.explain.${state}`, { time });
 
   return (
     <>
@@ -110,6 +123,27 @@ export function CloudStatus() {
           }
         >
           <p role="status">{explain}</p>
+          {state === 'incomplete' && missing && (
+            <ul className="cloud__missing" data-testid="cloud-missing">
+              {missing.access.map((folder) => (
+                <li key={folder.sourceId}>
+                  <button
+                    type="button"
+                    className="button button--secondary"
+                    onClick={() =>
+                      void ensureReadAccess([folder.sourceId]).then(() =>
+                        useAccount.getState().syncNow(),
+                      )
+                    }
+                  >
+                    {t('cloud.action.reauthorize', { name: folder.label })}
+                  </button>
+                  <span>{t('cloud.action.reauthorizeCount', { count: folder.count })}</span>
+                </li>
+              ))}
+              {missing.other > 0 && <li>{t('cloud.action.notFound', { count: missing.other })}</li>}
+            </ul>
+          )}
         </Dialog>
       )}
     </>

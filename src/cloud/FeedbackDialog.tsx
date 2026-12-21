@@ -25,8 +25,10 @@ export function feedbackRow(
   capturePath: string | null = null,
 ) {
   return {
-    // EV-84, D-72: the capture joined, in the account's folder of a private bucket
-    capture_path: userId ? capturePath : null,
+    // EV-84, D-72: the capture joined, in the account's folder of a private bucket. The column
+    // only exists once migration 20261221110000 is applied: a plain feedback never names it, so
+    // it is received whatever the state of the database (A-B-02)
+    ...(userId && capturePath ? { capture_path: capturePath } : {}),
     mode: input.mode,
     first_name: input.firstName.trim().slice(0, 60) || null,
     rating: input.rating,

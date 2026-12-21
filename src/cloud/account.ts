@@ -4,9 +4,18 @@ import {
   type SupabaseClient,
 } from '@supabase/supabase-js';
 import { create } from 'zustand';
-import { useAlbums } from '../albums/store';
+import { resetAlbumsForTests as forgetAlbums, useAlbums } from '../albums/store';
+import { resetLibraryForTests as forgetLibrary, useLibrary } from '../library/store';
+import { clearLiveSourcesForTests as forgetSources } from '../sources/registry';
+import { dataBelongsTo, openAccountData } from '../storage/db';
 import { cloud, cloudWanted, SESSION_STORAGE_KEY } from './client';
-import { attachCloudSource, detachCloudSource, StorageFullError, syncPhotos } from './photos';
+import {
+  attachCloudSource,
+  detachCloudSource,
+  StorageFullError,
+  syncPhotos,
+  type MissingPhotos,
+} from './photos';
 import { fitsOnline, knownAfter, planSync, readRemoteAlbum, toRow, type RemoteAlbum } from './sync';
 
 /**
@@ -34,6 +43,8 @@ interface AccountState {
   lastSync: number | null;
   /** Photos of albums still to send to the storage (D-63) */
   photosLeft: number;
+  /** What the albums use that is still not online, once a round has counted it (A-B-01) */
+  missing: MissingPhotos | null;
   /** The storage: fine, full (free offer, D-62), or the last round failed */
   storage: 'ok' | 'full' | 'error';
   /** Bytes kept in the storage for this account, once known (D-62) */
@@ -126,6 +137,8 @@ async function exchange(
   userId: string,
   run: number,
 ): Promise<{ data: unknown }[] | null> {
+  // A-B-04: never read or send albums that are not this account's
+  if (!dataBelongsTo(userId)) throw new Error('data of another account');
   const { data, error } = await client
     .from('albums')
     .select('id, data, schema_version, updated_at, deleted, erased');
@@ -182,7 +195,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
     try {
       do {
         photosAgain = false;
-        const { usedBytes } = await syncPhotos({
+        const { usedBytes, missing } = await syncPhotos({
           client,
           userId,
           localAlbums: useAlbums.getState().albums,
@@ -195,13 +208,14 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
           alive,
           onLeft: (photosLeft) => alive() && useAccount.setState({ photosLeft }),
         });
-        if (alive()) useAccount.setState({ usedBytes, storage: 'ok' });
+        if (alive()) useAccount.setState({ usedBytes, storage: 'ok', missing });
       } while (photosAgain && alive());
     } catch (error) {
       console.error('Ambrea: album photos', error);
       if (alive())
         useAccount.setState({
           photosLeft: 0,
+          missing: null,
           storage: error instanceof StorageFullError ? 'full' : 'error',
         });
     } finally {
@@ -233,9 +247,23 @@ let waitingForNetwork = false;
 const offline = (error: unknown): boolean =>
   navigator.onLine === false || isAuthRetryableFetchError(error) || error instanceof TypeError;
 
+/**
+ * Shows the data of this account only (A-B-04): its own database is opened, what the screens
+ * held is emptied, and the library and the albums are read again from it.
+ */
+async function showDataOf(userId: string | null): Promise<void> {
+  if (await openAccountData(userId)) {
+    forgetAlbums();
+    forgetLibrary();
+    forgetSources();
+    await useLibrary.getState().load();
+  }
+  await useAlbums.getState().load();
+}
+
 /** Once the session is known: watch the albums and save them online */
 async function attach(syncNow: () => Promise<void>): Promise<void> {
-  await useAlbums.getState().load();
+  await showDataOf(session?.user.id ?? null);
   if (session) attachCloudSource(await cloud(), session.user.id);
   unsubscribeAlbums?.();
   unsubscribeAlbums = useAlbums.subscribe((state, before) => {
@@ -280,6 +308,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
   sync: 'idle',
   lastSync: null,
   photosLeft: 0,
+  missing: null,
   storage: 'ok',
   usedBytes: null,
 
@@ -449,19 +478,26 @@ export const useAccount = create<AccountState>()((set, get) => ({
     // A sync under way ends before signing out, and writes nothing after (review of PR #39)
     generation++;
     await running?.catch(() => undefined);
+    waitingForNetwork = false;
+    session = null;
+    const mine = generation;
+    await photosRunning?.catch(() => undefined);
+    // All of this account's data leaves the screen and is closed BEFORE the welcome page can
+    // appear: another account signing in at once never meets the end of this clean-up (A-B-04)
+    await detachCloudSource().catch((error: unknown) => console.error('Ambrea: sign out', error));
+    // Nothing of this account stays on screen, nor open (shared device); its data stays on disk
+    await showDataOf(null).catch((error: unknown) => console.error('Ambrea: sign out', error));
     const client = await cloud();
     // The albums stay in this browser: signing out never deletes anything (D-43).
     // « local »: the session leaves this device even offline (shared device, review of PR #41)
     await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    // Another account signed in meanwhile: its session and its screen are not ours to clear
+    if (generation !== mine) return;
     try {
       localStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
       // Storage refused: nothing kept to remove
     }
-    waitingForNetwork = false;
-    session = null;
-    await photosRunning?.catch(() => undefined);
-    await detachCloudSource().catch((error: unknown) => console.error('Ambrea: sign out', error));
     set({
       status: 'off',
       email: null,
@@ -469,6 +505,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
       sync: 'idle',
       lastSync: null,
       photosLeft: 0,
+      missing: null,
       storage: 'ok',
       usedBytes: null,
     });
@@ -545,6 +582,7 @@ export function resetAccountForTests(): void {
     sync: 'idle',
     lastSync: null,
     photosLeft: 0,
+    missing: null,
     storage: 'ok',
     usedBytes: null,
   });

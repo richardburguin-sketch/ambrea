@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useBackCloses } from '../app/nav';
 
 const FOCUSABLE =
@@ -80,7 +81,9 @@ export function Dialog({
     }
   };
 
-  return (
+  // At the end of the page, not inside the bar that opened it: no bar or panel (A-B-02) can
+  // stack above a window, whatever their own stacking
+  return createPortal(
     // A click outside does not close it: a name being typed is never lost by accident
     <div className="dialog-backdrop">
       <div
@@ -98,6 +101,7 @@ export function Dialog({
         <div className="dialog__body">{children}</div>
         <div className="dialog__actions">{actions}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

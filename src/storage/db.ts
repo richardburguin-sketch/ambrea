@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { SESSION_STORAGE_KEY } from '../cloud/client';
 import type { Album, FavoriteRecord } from '../albums/types';
 import type { VisibilityRecord } from '../library/types';
 import type { IndexingStateRecord, PhotoRecord, SourceRecord } from '../library/types';
@@ -43,10 +44,110 @@ export interface AlbumsDB extends DBSchema {
 
 export type Database = IDBPDatabase<AlbumsDB>;
 
+/**
+ * One database per account (A-B-04, confidentiality). The database from before accounts keeps its
+ * name and goes to ONE account: the one that already saved albums from it, otherwise the first to
+ * sign in after the update. Nothing is copied or deleted: every other account gets its own, empty
+ * database, and a signed-out device opens an empty one too.
+ */
+export const OWNER_KEY = 'ambrea.cloud.dbOwner';
+const KNOWN_KEY = 'ambrea.cloud.known';
+const GUEST_DB = `${DB_NAME}-guest`;
+
+/** Whose data is open now: an account id, null (nobody), undefined (not decided yet) */
+let openUser: string | null | undefined;
+let dbName: string | undefined;
+
+function legacyOwner(): string | null {
+  try {
+    return localStorage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** The account that saved albums from the old database, when there is only one */
+function previousOwner(): string | null {
+  try {
+    const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<
+      string,
+      { ids?: unknown[] } | undefined
+    >;
+    const savers = Object.entries(all).filter(
+      ([, known]) => Array.isArray(known?.ids) && known.ids.length > 0,
+    );
+    return savers.length === 1 ? savers[0]![0] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Database name for an account (null: nobody signed in). Claims the old database if free. */
+export function nameFor(userId: string | null): string {
+  let owner = legacyOwner();
+  if (!owner && userId) {
+    owner = previousOwner() ?? userId;
+    try {
+      localStorage.setItem(OWNER_KEY, owner);
+    } catch {
+      // Storage refused: this account gets its own database, the old one stays untouched
+      return `${DB_NAME}-${userId}`;
+    }
+  }
+  if (!userId) return owner ? GUEST_DB : DB_NAME;
+  return owner === userId ? DB_NAME : `${DB_NAME}-${userId}`;
+}
+
+/** The account kept in this browser (session stored by the online service), read without it */
+function storedUserId(): string | null {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    const id = raw ? (JSON.parse(raw) as { user?: { id?: unknown } }).user?.id : undefined;
+    return typeof id === 'string' && id ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveScope(): void {
+  if (dbName !== undefined) return;
+  openUser = storedUserId();
+  dbName = nameFor(openUser);
+}
+
 let dbPromise: Promise<Database> | null = null;
 
+/**
+ * Opens the data of this account (null: nobody), closing the previous one. Returns true when it
+ * changed: the caller then empties and reloads what it shows (A-B-04).
+ */
+export async function openAccountData(userId: string | null): Promise<boolean> {
+  resolveScope();
+  const next = nameFor(userId);
+  const changed = next !== dbName || userId !== openUser;
+  if (next !== dbName && dbPromise) {
+    const old = dbPromise;
+    dbPromise = null;
+    (await old.catch(() => null))?.close();
+  }
+  dbName = next;
+  openUser = userId;
+  return changed;
+}
+
+/**
+ * Guard before anything leaves the device: the data open must be this account's. Refuses when
+ * another account's data is open, or nobody's once the old database has an owner.
+ */
+export function dataBelongsTo(userId: string): boolean {
+  resolveScope();
+  if (openUser === userId) return true;
+  return openUser === null && !legacyOwner();
+}
+
 export function getDb(): Promise<Database> {
-  dbPromise ??= openDB<AlbumsDB>(DB_NAME, DB_VERSION, {
+  resolveScope();
+  dbPromise ??= openDB<AlbumsDB>(dbName!, DB_VERSION, {
     async upgrade(db, oldVersion, _newVersion, tx) {
       if (oldVersion < 1) {
         db.createObjectStore('sources', { keyPath: 'id' });
@@ -82,4 +183,6 @@ export function getDb(): Promise<Database> {
 export async function closeDbForTests(): Promise<void> {
   if (dbPromise) (await dbPromise).close();
   dbPromise = null;
+  dbName = undefined;
+  openUser = undefined;
 }

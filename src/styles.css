@@ -34,6 +34,12 @@ body {
   background: var(--amb-bg);
   border-bottom: 1px solid var(--amb-border);
 }
+/* A-B-02: in the editor the top bar (account, feedback) stays in reach while the book scrolls */
+.shell--editor .appbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
 .appbar__end {
   display: flex;
   align-items: center;
@@ -78,6 +84,7 @@ body {
   color: var(--amb-success);
 }
 .cloud--offline,
+.cloud--incomplete,
 .cloud--error {
   color: var(--amb-stone);
 }
@@ -1214,7 +1221,8 @@ button:focus-visible {
 .dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  /* A-B-02: above the editor's bottom panels (25) and crop controls (25) */
+  z-index: 40;
   display: grid;
   place-items: center;
   padding: var(--amb-space-4);
@@ -1320,7 +1328,7 @@ button:focus-visible {
   position: fixed;
   right: var(--amb-space-5);
   bottom: var(--amb-space-5);
-  z-index: 30;
+  z-index: 50;
   pointer-events: none;
 }
 .toast {
@@ -2529,6 +2537,8 @@ textarea.page__text--caption:focus {
 /* EV-72, D-70: albums deleted but kept online */
 .deleted__list {
   display: grid;
+  /* A-B-03: a long title without spaces must not widen the window */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--amb-space-3);
   margin: 0;
   padding: 0;
@@ -2541,9 +2551,13 @@ textarea.page__text--caption:focus {
   justify-content: space-between;
   gap: var(--amb-space-3);
 }
+.deleted__item {
+  min-width: 0;
+}
 .deleted__item > span {
   display: grid;
   min-width: 0;
+  flex: 1 1 12rem;
 }
 .deleted__title {
   font-family: var(--amb-font-display);

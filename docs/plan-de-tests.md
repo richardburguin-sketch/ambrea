@@ -245,3 +245,17 @@ Tests modifiés (textes changés par D-66, aucun supprimé) : E2E-ACC-01, E2E-AC
 | E2E-B7-01 | E2E | TF-B7-01, 02 : confirmation irréversible, « Annuler » sans effet ; album effacé du serveur ; copies de ses seules photos retirées, celles d'un autre album gardées |
 
 Textes modifiés : « Albums supprimés » (introduction) et « Confidentialité › Supprimer » (D-73 revient sur D-43).
+
+## 2.0.0-beta.9 – correctif de la recette groupée B3-B8 (A-B-01 à A-B-04)
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B9-01 à 04 | Unitaire | A-B-04 : une base locale par compte ; la base d'avant les comptes va à un seul compte (celui qui y a déjà sauvegardé, sinon le premier connecté) ; déconnecté, une base vide ; garde « les données ouvertes sont celles du compte » |
+| UT-B9-05 | Unitaire | A-B-04 : aucune photo envoyée vers le stockage d'un compte dont les données ne sont pas ouvertes |
+| UT-B9-06, 07 | Unitaire | A-B-01 : décompte des photos d'album pas en ligne (dossier à réautoriser / introuvable) ; le nuage ne dit « sauvegardé » que sans photo manquante |
+| E2E-B9-01 | E2E | A-B-04 : un second compte sur le même appareil ne voit rien du premier et rien n'est envoyé ; le premier retrouve tout |
+| E2E-B9-02 | E2E | A-B-01 : nuage « à compléter » avec le nombre de photos manquantes |
+| E2E-B9-03, 04 | E2E (412 px) | A-B-02 : barre du haut accessible dans l'éditeur, fenêtre « Mon compte » au-dessus du panneau de photos ; avis envoyé avec et sans capture |
+| E2E-B9-05 | E2E (360 px) | A-B-03 : titre long sans espace dans « Albums supprimés » |
+
+Tests modifiés (aucun supprimé) : UT-CLOUD-09 (le compte qui n'a pas sauvegardé depuis l'ancienne base en reçoit une vide) ; UT-B4-01 (« sauvegardé » une fois les photos comptées) ; l'aide E2E `cloud-helpers.ts` répond comme la sécurité par ligne (un compte ne lit que ses lignes) et connaît un second compte.
