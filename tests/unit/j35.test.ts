@@ -334,7 +334,7 @@ describe('J3.5 – review of the PR (relecture hors contexte)', () => {
       open.onerror = () => reject(open.error);
     });
     const db = await getDb();
-    expect(db.version).toBe(3);
+    expect(db.version).toBe(4);
     expect(await db.count('favorites')).toBe(1);
     expect(await db.count('albums')).toBe(1);
     expect(await db.count('copies')).toBe(0);

@@ -258,4 +258,17 @@ Textes modifiés : « Albums supprimés » (introduction) et « Confidentialité
 | E2E-B9-03, 04 | E2E (412 px) | A-B-02 : barre du haut accessible dans l'éditeur, fenêtre « Mon compte » au-dessus du panneau de photos ; avis envoyé avec et sans capture |
 | E2E-B9-05 | E2E (360 px) | A-B-03 : titre long sans espace dans « Albums supprimés » |
 
+## 2.0.0-beta.10 – correctif de la régression A-B9-01 (mémoire de synchronisation par base locale)
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B10-01 | Unitaire | La base d'origine garde la mémoire existante de son propriétaire ; toute autre base démarre sans mémoire |
+| UT-B10-02 | Unitaire | Un compte qui avait synchronisé, sur une base neuve, ne se souvient de rien ; ce qu'il écrit ne touche pas la mémoire des autres |
+| UT-B10-03 | Unitaire | `planSync` : mémoire vide, rien n'est supprimé en ligne, tout est téléchargé |
+| UT-B10-04 | Unitaire | `planSync` : sans date de synchronisation, aucun album n'est jamais marqué supprimé |
+| UT-B10-05 | Unitaire | Base d'origine recréée : l'ancienne mémoire ne revient pas |
+| E2E-B10-01 | E2E | Compte B synchronise un album, A se connecte, B revient sur une base neuve : l'album de B réapparaît, rien n'est supprimé en ligne |
+
+Test modifié (aucun supprimé) : UT-J35-15 (la base s'ouvre en version 4 au lieu de 3, données conservées).
+
 Tests modifiés (aucun supprimé) : UT-CLOUD-09 (le compte qui n'a pas sauvegardé depuis l'ancienne base en reçoit une vide) ; UT-B4-01 (« sauvegardé » une fois les photos comptées) ; l'aide E2E `cloud-helpers.ts` répond comme la sécurité par ligne (un compte ne lit que ses lignes) et connaît un second compte.

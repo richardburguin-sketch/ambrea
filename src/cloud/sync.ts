@@ -79,7 +79,9 @@ export function planSync(
     if (!mine) {
       // Deleted here, unless another device changed it since the last sync: then it comes back
       // (review of PR #39: a change made elsewhere is never lost to a deletion made here)
-      if (known.has(row.id) && row.updated_at <= lastSync) plan.markDeleted.push(row.id);
+      // A-B9-01: never without the date of a real previous sync of THIS database (no memory = none)
+      if (lastSync > 0 && known.has(row.id) && row.updated_at <= lastSync)
+        plan.markDeleted.push(row.id);
       else {
         const album = readRemoteAlbum(row);
         if (album) plan.pull.push(album);

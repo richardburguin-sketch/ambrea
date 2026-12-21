@@ -212,3 +212,48 @@ test.describe('Titres longs (A-B-03)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
 });
+
+test.describe('Mémoire de synchronisation par base (A-B9-01)', () => {
+  test('E2E-B10-01 an account back on a brand new database gets its albums again, nothing is deleted online', async ({
+    page,
+  }) => {
+    const online = service();
+    // B (USER) syncs an album from this browser
+    await onDevice(page, online);
+    await choosePhotos(page, fixturePhotos(2));
+    await albumWithPhotos(page, 'Album de B', 2);
+    await expect.poll(() => online.albums.length, { timeout: 20_000 }).toBe(1);
+
+    // A (USER2) signs in on the same browser
+    await page.getByTestId('account-button').click();
+    await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    await signInByCode(page, USER2.email);
+    await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+    await expect(page.getByText('Album de B')).toHaveCount(0);
+
+    // B's database is gone here (the memory is kept): brand new database
+    await page.getByTestId('account-button').click();
+    await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    await expect(page.getByTestId('welcome-signin-top')).toBeVisible();
+    // A plain file of the same site: no connection of the app is open, the deletion goes through
+    await page.goto('./favicon.svg');
+    await page.evaluate(async () => {
+      for (const { name } of await indexedDB.databases()) {
+        if (!name || !name.startsWith('albums-photo')) continue;
+        await new Promise<void>((resolve, reject) => {
+          const request = indexedDB.deleteDatabase(name);
+          request.onsuccess = () => resolve();
+          request.onerror = () => reject(request.error);
+        });
+      }
+    });
+    await page.goto('./');
+    await signInByCode(page);
+    await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+    await expect(page.getByTestId('album-card').getByText('Album de B')).toBeVisible({
+      timeout: 20_000,
+    });
+    expect(online.albums).toHaveLength(1);
+    expect((online.albums[0] as { deleted: boolean }).deleted).toBe(false);
+  });
+});

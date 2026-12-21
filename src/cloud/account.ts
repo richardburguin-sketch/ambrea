@@ -7,7 +7,13 @@ import { create } from 'zustand';
 import { resetAlbumsForTests as forgetAlbums, useAlbums } from '../albums/store';
 import { resetLibraryForTests as forgetLibrary, useLibrary } from '../library/store';
 import { clearLiveSourcesForTests as forgetSources } from '../sources/registry';
-import { dataBelongsTo, openAccountData } from '../storage/db';
+import {
+  dataBelongsTo,
+  getDb,
+  isOriginalDb,
+  openAccountData,
+  originalDbOwner,
+} from '../storage/db';
 import { cloud, cloudWanted, SESSION_STORAGE_KEY } from './client';
 import {
   attachCloudSource,
@@ -77,20 +83,31 @@ const PUSH_DELAY_MS = 1500;
  */
 const REFRESH_MS = 60 * 1000;
 
-interface Known {
+export interface Known {
   ids: string[];
   /** Server time of the last sync (the newest date seen online) */
   at: number;
 }
 
-function readKnown(userId: string): Known {
-  try {
-    const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, Known>;
-    const known = all[userId];
-    return known && Array.isArray(known.ids) ? known : { ids: [], at: 0 };
-  } catch {
-    return { ids: [], at: 0 };
+/**
+ * A-B9-01: the sync memory belongs to the LOCAL DATABASE it describes (store `syncMemory`), not to
+ * the account. A new or recreated database has none: it deletes nothing online and downloads
+ * everything. Only the database from before accounts takes over, once, the memory kept per account
+ * in localStorage until 2.0.0-beta.9, and only for its owner.
+ */
+export async function readKnown(userId: string): Promise<Known> {
+  const mine = await (await getDb()).get('syncMemory', userId);
+  if (mine && Array.isArray(mine.ids)) return { ids: mine.ids, at: mine.at };
+  if (isOriginalDb() && originalDbOwner() === userId) {
+    try {
+      const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, Known>;
+      const old = all[userId];
+      if (old && Array.isArray(old.ids)) return { ids: old.ids, at: old.at };
+    } catch {
+      // Unreadable: no memory, nothing is deleted
+    }
   }
+  return { ids: [], at: 0 };
 }
 
 /**
@@ -110,11 +127,15 @@ function knownByOthers(userId: string): Set<string> {
   }
 }
 
-function writeKnown(userId: string, known: Known): void {
+export async function writeKnown(userId: string, known: Known): Promise<void> {
   try {
+    await (await getDb()).put('syncMemory', { userId, ids: known.ids, at: known.at });
+    // The old per-account memory now lives in the database: it is never read again
     const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, Known>;
-    all[userId] = known;
-    localStorage.setItem(KNOWN_KEY, JSON.stringify(all));
+    if (userId in all) {
+      delete all[userId];
+      localStorage.setItem(KNOWN_KEY, JSON.stringify(all));
+    }
   } catch {
     // Storage refused: the next sync only sends, it never deletes
   }
@@ -145,7 +166,7 @@ async function exchange(
   if (error) throw error;
   if (run !== generation) return null;
   const remote = (data ?? []) as RemoteAlbum[];
-  const known = readKnown(userId);
+  const known = await readKnown(userId);
   const albums = useAlbums.getState();
   const plan = planSync(albums.albums, remote, new Set(known.ids), known.at);
   const others = knownByOthers(userId);
@@ -174,7 +195,7 @@ async function exchange(
     ...remote.map((r) => r.updated_at),
     ...rows.map((r) => r.updated_at),
   );
-  writeKnown(userId, { ids: [...knownAfter(remote, plan)], at: Math.min(newest, now) });
+  await writeKnown(userId, { ids: [...knownAfter(remote, plan)], at: Math.min(newest, now) });
   if (tooBig.length > 0) throw new Error(`${tooBig.length} album(s) too big to save online`);
   // Every album of the account as it stands online now, deleted ones kept included (D-64)
   const sent = new Map(rows.map((row) => [row.id, row]));
