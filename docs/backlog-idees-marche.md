@@ -64,7 +64,7 @@ Rosemood, Photobox, CEWE (et Cheerz), Flexilivre, Saal Digital, Journi, Popsa, M
 
 ### Modèle économique et partenariats
 
-Gratuit, sans publicité ni abonnement ; à l'ouverture, affiliation chez les imprimeurs (D-44, modèle Popsa). Partenariat Saal Digital (code de bienvenue, profil certifié). Débouchés français à vérifier : Flexilivre (prix), Rosemood (beau livre, atelier nantais) – EV-70.
+Gratuit, sans publicité ni abonnement ; à l'ouverture, affiliation chez les imprimeurs (D-44, modèle Popsa). Partenariat Saal Digital (code de bienvenue, profil certifié). Débouchés français à vérifier : Flexilivre (prix), Rosemood (beau livre, atelier nantais) – EV-70. **Mise à jour du 21/12 (D-77, D-82)** : la cible devient la vente en marque blanche via un imprimeur à API, avec l'affiliation comme étape ; aucune vente avant la V3 « Ambrea entreprise ».
 
 ### Pièges à éviter (D-43)
 
