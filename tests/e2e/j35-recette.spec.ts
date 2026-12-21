@@ -240,3 +240,69 @@ for (const width of [412, 360]) {
     });
   });
 }
+
+// Remarks of Richard on 2.0.0-beta.7 (21/12/2026), on a phone
+for (const width of [412, 360]) {
+  test.describe(`Retours du 21/12 sur téléphone, ${width} px`, () => {
+    test.beforeEach(({ page }) => {
+      test.skip((page.viewportSize()?.width ?? 1000) > 600, 'Phone format only');
+    });
+
+    test(`E2E-B7-10 the photos offered to change a photo scroll under the finger (A-v200b7-01, ${width} px)`, async ({
+      page,
+    }) => {
+      await laidOutAlbum(page, 'Défilement', 8, width);
+      // A smaller screen, browser bars shown: the album's photos no longer fit in the panel
+      await page.setViewportSize({ width, height: 700 });
+      await page.getByTestId('page').nth(1).getByTestId('slot').first().tap();
+      await page.getByRole('button', { name: 'Changer la photo' }).tap();
+      const panel = page.locator('.panel--choosing');
+      await expect(panel).toBeVisible();
+      // A touch, not a drag: the hint says so on a phone
+      await expect(panel).toContainText('Touchez une photo pour la mettre dans la case choisie.');
+      // More photos than the panel shows: it must scroll
+      expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(40);
+      // A real finger swipe upwards, starting on a photo of the list
+      const height = page.viewportSize()!.height;
+      const boxes = await panel
+        .locator('.panel-photo__button')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+      const photo = boxes.find((b) => b.y + b.height / 2 < height - 10)!;
+      const x = Math.round(photo.x + photo.width / 2);
+      const from = Math.round(photo.y + photo.height / 2);
+      expect(
+        await page.evaluate(
+          ([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('.panel-photo__button'),
+          [x, from],
+        ),
+      ).toBe(true);
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: string, y: number) =>
+        cdp.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+        });
+      await touch('touchStart', from);
+      for (let step = 1; step <= 10; step++) await touch('touchMove', from - step * 8);
+      await touch('touchEnd', from - 80);
+      await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+    });
+
+    test(`E2E-B7-11 the cover title has a ✓ to validate it (A-v200b7-02, EV-81, ${width} px)`, async ({
+      page,
+    }) => {
+      await laidOutAlbum(page, 'Couverture', 4, width);
+      const title = page.getByRole('textbox', { name: "Titre de l'album" });
+      await title.tap();
+      await title.fill('Notre été');
+      const done = page.getByTestId('title-done');
+      await expect(done).toHaveAttribute('aria-label', 'Valider le titre');
+      await expect(done).toBeVisible();
+      await done.tap();
+      await expect(title).not.toBeFocused();
+      await expect(title).toHaveValue('Notre été');
+      await expect(done).toHaveCount(0);
+      await expect(page.getByTestId('title-pencil').first()).toBeVisible();
+    });
+  });
+}

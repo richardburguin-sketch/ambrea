@@ -340,31 +340,33 @@ export function PageView({
             {t('editor.text.counter', { length: value.length, max: TEXT_FIT[box.role].max })}
           </span>
         );
+        // EV-81: ✓ confirms the text while it is written (touching outside still does).
+        // For touch: the keyboard confirms with « Entrée », and leaving the text to reach ✓
+        // would confirm it anyway (review of PR #48)
+        const done = (testId: string, label: string) => (
+          <button
+            type="button"
+            className="page__done"
+            aria-label={label}
+            aria-hidden="true"
+            tabIndex={-1}
+            data-testid={testId}
+            style={{ left: `${box.x + box.w}%`, top: `${box.y}%` }}
+            // Keeps the focus in the text until the touch ends, then leaves it: saved
+            onPointerDown={(event) => event.preventDefault()}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
+          >
+            ✓
+          </button>
+        );
         if (box.role !== 'title') {
           return (
             <Fragment key={i}>
               {field}
               {counter}
               {/* EV-81: ✓ confirms the caption while it is written (touching outside still does) */}
-              {focused === i && (
-                // For touch: the keyboard confirms with « Entrée », and leaving the caption to
-                // reach ✓ would confirm it anyway (review of PR #48)
-                <button
-                  type="button"
-                  className="page__done"
-                  aria-label={t('editor.text.done')}
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  data-testid="caption-done"
-                  style={{ left: `${box.x + box.w}%`, top: `${box.y}%` }}
-                  // Keeps the focus in the caption until the touch ends, then leaves it: saved
-                  onPointerDown={(event) => event.preventDefault()}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
-                >
-                  ✓
-                </button>
-              )}
+              {focused === i && done('caption-done', t('editor.text.done'))}
             </Fragment>
           );
         }
@@ -373,14 +375,19 @@ export function PageView({
           <Fragment key={i}>
             {field}
             {counter}
-            <span
-              className="page__edit"
-              aria-hidden="true"
-              data-testid="title-pencil"
-              style={{ left: `${box.x + box.w}%`, top: `${box.y}%` }}
-            >
-              ✎
-            </span>
+            {/* A-v200b7-02: while the title is written, the pencil becomes ✓, as for a caption */}
+            {focused === i ? (
+              done('title-done', t('editor.text.doneTitle'))
+            ) : (
+              <span
+                className="page__edit"
+                aria-hidden="true"
+                data-testid="title-pencil"
+                style={{ left: `${box.x + box.w}%`, top: `${box.y}%` }}
+              >
+                ✎
+              </span>
+            )}
           </Fragment>
         );
       })}

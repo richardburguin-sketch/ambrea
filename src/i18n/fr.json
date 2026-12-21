@@ -450,7 +450,8 @@
       "caption": "Légende",
       "placeholder": "Écrivez une légende…",
       "counter": "{{length}} / {{max}}",
-      "done": "Valider la légende"
+      "done": "Valider la légende",
+      "doneTitle": "Valider le titre"
     },
     "photos": {
       "title": "Photos de l'album",
@@ -460,6 +461,7 @@
       "placed": "déjà placée",
       "choose": "Choisir une photo pour la case",
       "chooseHint": "Cliquez sur une photo pour la mettre dans la case choisie, ou faites-la glisser sur une case.",
+      "chooseHintPhone": "Touchez une photo pour la mettre dans la case choisie.",
       "cancel": "Annuler",
       "place": "Mettre {{photo}} dans la case",
       "placedLabel": "{{photo}}, déjà placée",

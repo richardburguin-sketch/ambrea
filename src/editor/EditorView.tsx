@@ -155,12 +155,15 @@ const PanelPhoto = memo(function PanelPhoto({
   photo,
   placed,
   canPlace,
+  choosing,
   onPlace,
 }: {
   fingerprint: string;
   photo: PhotoRecord | null;
   placed: boolean;
   canPlace: boolean;
+  /** Phone, choosing a photo for a box: a touch places it, the finger scrolls the list (A-v200b7-01) */
+  choosing: boolean;
   onPlace(fingerprint: string): void;
 }) {
   const { t } = useTranslation();
@@ -171,7 +174,8 @@ const PanelPhoto = memo(function PanelPhoto({
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `photo:${fingerprint}`,
     data: { fingerprint },
-    disabled: !photo,
+    // A-v200b7-01: no drag while choosing, so a swipe on a photo scrolls the list
+    disabled: !photo || choosing,
   });
   if (!photo) return null;
   return (
@@ -995,7 +999,9 @@ export function EditorView({ id }: { id: string }) {
             {mode === 'choose' && selected && (
               <div className="panel__choose" role="status">
                 <strong>{t('editor.photos.choose')}</strong>
-                <span>{t('editor.photos.chooseHint')}</span>
+                <span>
+                  {t(phone ? 'editor.photos.chooseHintPhone' : 'editor.photos.chooseHint')}
+                </span>
                 <button
                   type="button"
                   className="button button--quiet"
@@ -1019,6 +1025,7 @@ export function EditorView({ id }: { id: string }) {
                     photo={byFingerprint.get(fingerprint) ?? null}
                     placed={placed.has(fingerprint)}
                     canPlace={selected !== null}
+                    choosing={phone && mode === 'choose'}
                     onPlace={onPlace}
                   />
                 ))}
