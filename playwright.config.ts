@@ -64,8 +64,9 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run build && npm run preview',
-    // The tests open Ambrea as if signed in (src/app/access.ts, D-53); env works on Windows too
-    env: { VITE_E2E_GUEST: '1' },
+    // The tests open Ambrea as if signed in (src/app/access.ts, D-53); env works on Windows too.
+    // The e-mail code is tested though not published yet (D-61, src/cloud/SignInDialog.tsx)
+    env: { VITE_E2E_GUEST: '1', VITE_EMAIL_CODE: '1' },
     url: 'http://localhost:4173/ambrea/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

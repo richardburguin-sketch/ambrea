@@ -56,6 +56,76 @@ body {
   align-items: center;
   gap: var(--amb-space-2);
 }
+/* EV-78, D-60: the save at a glance, left of the account button */
+.cloud {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--amb-radius-pill);
+  background: transparent;
+  color: var(--amb-text-muted);
+  cursor: pointer;
+}
+.cloud svg {
+  width: 24px;
+  height: 24px;
+}
+.cloud--saved {
+  color: var(--amb-success);
+}
+.cloud--offline,
+.cloud--error {
+  color: var(--amb-stone);
+}
+.cloud:hover,
+.cloud:focus-visible {
+  background: var(--amb-mist);
+}
+.cloud--saving .cloud__arrow {
+  animation: cloud-rise 1.2s var(--amb-ease) infinite;
+}
+@keyframes cloud-rise {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud--saving .cloud__arrow {
+    animation: none;
+  }
+}
+/* EV-75, D-58: one window for Google and the e-mail code */
+.signin {
+  display: grid;
+  gap: var(--amb-space-3);
+}
+.signin__google {
+  width: 100%;
+}
+.signin__or {
+  margin: 0;
+  text-align: center;
+  color: var(--amb-text-muted);
+}
+.signin__form {
+  display: grid;
+  gap: var(--amb-space-3);
+}
+.signin__code {
+  font-size: var(--amb-text-xl);
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+.signin__again {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--amb-space-3);
+}
 .account__icon {
   width: 18px;
   height: 18px;
@@ -1867,6 +1937,21 @@ textarea.page__text--caption:focus {
   font-size: var(--amb-text-md);
   pointer-events: none;
   z-index: 3;
+}
+/* EV-81: ✓ next to the caption being written, a full touch target */
+.page__done {
+  position: absolute;
+  transform: translate(-60%, -60%);
+  min-width: var(--amb-touch-target);
+  min-height: var(--amb-touch-target);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-white);
+  color: var(--amb-resin);
+  font-size: var(--amb-text-lg);
+  box-shadow: var(--amb-shadow-sm);
+  cursor: pointer;
+  z-index: 4;
 }
 /* « … » menu of the editor on a phone (A-RM-05) */
 .more-menu {

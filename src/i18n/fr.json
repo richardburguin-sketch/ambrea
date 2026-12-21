@@ -41,7 +41,6 @@
   },
   "nav": {
     "label": "Navigation principale",
-    "home": "Accueil",
     "library": "Ma bibliothèque",
     "albums": "Mes albums",
     "albumList": "Mes albums",
@@ -321,9 +320,9 @@
     }
   },
   "backup": {
-    "export": "Exporter une sauvegarde",
-    "import": "Importer une sauvegarde",
-    "hint": "La sauvegarde contient vos albums, vos coups de cœur et vos photos masquées, pas vos photos.",
+    "export": "Télécharger une copie de mes albums",
+    "import": "Remettre une copie",
+    "hint": "La copie contient vos albums, vos coups de cœur et vos photos masquées, pas vos photos. Gardez-la en lieu sûr.",
     "imported": "Sauvegarde importée : {{albums}} album(s), {{favorites}} coup(s) de cœur.",
     "invalid": "Ce fichier n'est pas une sauvegarde Ambrea valide."
   },
@@ -449,7 +448,8 @@
       "title": "Titre de l'album",
       "caption": "Légende",
       "placeholder": "Écrivez une légende…",
-      "counter": "{{length}} / {{max}}"
+      "counter": "{{length}} / {{max}}",
+      "done": "Valider la légende"
     },
     "photos": {
       "title": "Photos de l'album",
@@ -488,7 +488,7 @@
   },
   "account": {
     "short": "Se connecter",
-    "open": "Mon compte : se connecter avec Google",
+    "open": "Mon compte : se connecter",
     "openSignedIn": "Mon compte ({{name}})",
     "title": "Vos albums, sur tous vos appareils",
     "titleSignedIn": "Mon compte",
@@ -496,7 +496,6 @@
     "photosStay": "Vos photos restent sur vos appareils : seuls les albums (mise en page, légendes) sont gardés en ligne.",
     "signIn": "Continuer avec Google",
     "signInFailed": "La connexion n'a pas pu démarrer. Vérifiez votre connexion à Internet et réessayez.",
-    "syncNow": "Mettre à jour maintenant",
     "signOut": "Se déconnecter",
     "close": "Fermer",
     "sync": {
@@ -511,18 +510,7 @@
   "feedback": {
     "open": "Donner mon avis",
     "title": "Votre avis compte",
-    "modeLabel": "De quoi voulez-vous nous parler ?",
-    "modes": {
-      "free": {
-        "title": "Un avis libre",
-        "help": "Une idée, une gêne, un compliment."
-      },
-      "mission": {
-        "title": "Une mission de test",
-        "help": "Vous avez suivi une mission : dites-nous comment elle s'est passée."
-      }
-    },
-    "ratingLabel": "Votre note",
+    "ratingLabel": "Votre note (facultative)",
     "rating_one": "{{count}} étoile",
     "rating_other": "{{count}} étoiles",
     "messageLabel": "Votre message",
@@ -539,8 +527,8 @@
     "restoring": "Ouverture de vos albums…",
     "title": "Vos milliers de photos méritent mieux qu'un téléphone plein.",
     "lead": "Ambrea transforme vos photos éparpillées en vrais albums de famille : à feuilleter, à imprimer et à transmettre à ceux qui vous sont chers.",
-    "signIn": "Continuer avec Google",
-    "note": "Votre compte Google sert à garder vos albums et à les retrouver sur votre téléphone comme sur votre ordinateur.",
+    "signIn": "Se connecter",
+    "note": "Votre compte garde vos albums : vous les retrouvez sur votre téléphone comme sur votre ordinateur.",
     "why": {
       "title": "Des souvenirs qui ne se perdent plus",
       "gather": {
@@ -577,5 +565,43 @@
         "text": "Un album qui se feuillette dans dix ans, pas une photo de plus perdue dans un téléphone."
       }
     }
+  },
+  "signIn": {
+    "title": "Se connecter",
+    "lead": "Votre compte garde vos albums : vous les retrouvez sur votre téléphone comme sur votre ordinateur.",
+    "or": "ou",
+    "emailLabel": "Votre adresse e-mail",
+    "sendCode": "Recevoir un code par e-mail",
+    "sending": "Envoi…",
+    "codeLead": "Saisissez le code à 6 chiffres envoyé à {{email}}.",
+    "codeLabel": "Code reçu par e-mail",
+    "spam": "Rien reçu après une minute ? Regardez dans les courriers indésirables.",
+    "verify": "Valider",
+    "verifying": "Vérification…",
+    "resend": "Renvoyer un code",
+    "otherEmail": "Changer d'adresse",
+    "close": "Fermer",
+    "errors": {
+      "rate": "Trop de demandes pour le moment. Réessayez dans quelques minutes, ou continuez avec Google.",
+      "invalidCode": "Ce code n'est pas le bon, ou il a expiré. Vérifiez-le, ou demandez-en un nouveau.",
+      "failed": "Cela n'a pas abouti. Vérifiez votre connexion à Internet et réessayez."
+    }
+  },
+  "cloud": {
+    "label": {
+      "saved": "Albums sauvegardés",
+      "saving": "Sauvegarde en cours",
+      "offline": "Hors ligne",
+      "error": "Sauvegarde à reprendre"
+    },
+    "title": "Sauvegarde de vos albums",
+    "explain": {
+      "saved": "Vos albums sont sauvegardés en ligne (dernière fois à {{time}}). Vous les retrouvez sur tous vos appareils.",
+      "savedNoTime": "Vos albums sont sauvegardés en ligne. Vous les retrouvez sur tous vos appareils.",
+      "saving": "Ambrea sauvegarde vos derniers changements en ligne.",
+      "offline": "Pas de connexion à Internet. Vos albums restent sur cet appareil et seront sauvegardés dès son retour.",
+      "error": "La dernière sauvegarde en ligne n'a pas abouti. Vos albums sont bien sur cet appareil ; Ambrea réessaiera tout seul."
+    },
+    "close": "Fermer"
   }
 }

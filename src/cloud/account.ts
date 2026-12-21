@@ -26,6 +26,10 @@ interface AccountState {
   start(): Promise<void>;
   resume(): Promise<void>;
   signIn(): Promise<void>;
+  /** Sends a 6-digit sign-in code to this address (D-58); throws the service's error */
+  sendEmailCode(email: string): Promise<void>;
+  /** Signs in with the code received by e-mail (D-58); throws the service's error */
+  verifyEmailCode(email: string, code: string): Promise<void>;
   signOut(): Promise<void>;
   syncNow(): Promise<void>;
 }
@@ -173,6 +177,28 @@ async function attach(syncNow: () => Promise<void>): Promise<void> {
   await syncNow();
 }
 
+/** The service's sign-in and sign-out events update the account (once per page) */
+let listening = false;
+function listen(client: SupabaseClient): void {
+  if (listening) return;
+  listening = true;
+  client.auth.onAuthStateChange((_event, next) => {
+    if (next?.user.id !== session?.user.id) generation++;
+    session = next;
+    if (next) useAccount.setState(signedInAs(next));
+    else useAccount.setState({ status: 'off', email: null, name: null, sync: 'idle' });
+  });
+}
+
+function signedInAs(next: Session): Pick<AccountState, 'status' | 'email' | 'name'> {
+  const meta = next.user.user_metadata as { full_name?: string; name?: string };
+  return {
+    status: 'signedIn',
+    email: next.user.email ?? null,
+    name: meta.full_name ?? meta.name ?? null,
+  };
+}
+
 export const useAccount = create<AccountState>()((set, get) => ({
   status: 'off',
   email: null,
@@ -185,18 +211,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
     set({ status: 'loading' });
     try {
       const client = await cloud();
-      client.auth.onAuthStateChange((_event, next) => {
-        if (next?.user.id !== session?.user.id) generation++;
-        session = next;
-        if (next) {
-          const meta = next.user.user_metadata as { full_name?: string; name?: string };
-          set({
-            status: 'signedIn',
-            email: next.user.email ?? null,
-            name: meta.full_name ?? meta.name ?? null,
-          });
-        } else set({ status: 'off', email: null, name: null, sync: 'idle' });
-      });
+      listen(client);
       const { data, error: sessionError } = await client.auth.getSession();
       session = data.session;
       // Remove « ?code=… » left by the sign-in from the address bar, signed in or not
@@ -249,6 +264,38 @@ export const useAccount = create<AccountState>()((set, get) => ({
       provider: 'google',
       options: { redirectTo: redirectUrl() },
     });
+  },
+
+  async sendEmailCode(email) {
+    const client = await cloud();
+    const { error } = await client.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: true },
+    });
+    if (error) throw error;
+  },
+
+  async verifyEmailCode(email, code) {
+    const client = await cloud();
+    const { data, error } = await client.auth.verifyOtp({
+      email: email.trim(),
+      token: code.replace(/\D/g, ''),
+      type: 'email',
+    });
+    if (error) throw error;
+    if (!data.session) throw new Error('no session');
+    // Signed in without leaving the page (unlike Google): the save starts here
+    listen(client);
+    generation++;
+    session = data.session;
+    set({ ...signedInAs(data.session), sync: 'saving' });
+    // Signed in whatever happens next: a failed first save shows in the cloud, not here
+    try {
+      await attach(() => get().syncNow());
+    } catch (error) {
+      console.error('Ambrea: online account', error);
+      set({ sync: 'error' });
+    }
   },
 
   async signOut() {
@@ -325,6 +372,7 @@ export function resetAccountForTests(): void {
   unsubscribeAlbums = null;
   clearInterval(refreshTimer);
   session = null;
+  listening = false;
   running = null;
   useAccount.setState({ status: 'off', email: null, name: null, sync: 'idle', lastSync: null });
 }

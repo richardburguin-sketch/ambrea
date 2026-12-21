@@ -5,13 +5,13 @@ import { useNav, type View } from './nav';
 /**
  * Side navigation (design system § 5, EV-02): mist background, active item white with a 3 px
  * amber mark and Ink 600 text. Becomes a top bar on narrow screens (tablet portrait, phone).
+ * No « Accueil » (EV-76): once photos are in, Ambrea opens on the library.
  */
 export function Sidebar({ view }: { view: View }) {
   const { t } = useTranslation();
   const go = useNav((s) => s.go);
   const albums = useAlbums((s) => s.albums);
   const items: { view: View; label: string }[] = [
-    { view: { name: 'home' }, label: t('nav.home') },
     { view: { name: 'library' }, label: t('nav.library') },
     { view: { name: 'albums' }, label: t('nav.albums') },
   ];

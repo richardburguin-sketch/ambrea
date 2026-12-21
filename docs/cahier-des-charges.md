@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.6+** | 21/12/2026 | Journal des décisions à jour jusqu'à D-57 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
+| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-61 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -16,7 +16,8 @@
 | v0.3 | 12/12/2026 | Décision D-01 : partage **album par album uniquement**. Décision D-02 : reconnaissance des visages **en local seulement, sur activation explicite** (nouveau § 5.7). Idées du marché déplacées dans un document dédié. Ajout d'un journal des décisions (§ 12) | `archives/cahier-des-charges-v0.3.md` |
 | v0.4 | 12/12/2026 | Nom de l'application : **Ambrea** (D-06). Nouveau § 13 « Identité de marque et design system » : devise, positionnement, logos, palette « Light & Airy » (D-07), intégration « Warm » (D-08), impression via des partenaires et mention « Made with Ambrea » (D-09). Exigence non fonctionnelle « Respect du design system ». Nouveau § 14 « Avancement du POC » | `Archives/cahier-des-charges-v0.4.md` |
 | v0.5 | 13/12/2026 | Décision **D-10** : regroupement des **copies identiques** par une option « Dédoublonnage automatique », les quasi-doublons restant en V1 (§ 5.2). Décision **D-11** : dépôt et adresse renommés `ambrea` (point ouvert n° 6 clos). Décision **D-12** : harnais de pratiques et Trajectoire adoptés. § 14 mis à jour (J1.5 et J2 livrés) | `Archives/cahier-des-charges-v0.5.md` |
-| **v0.6** | 13/12/2026 | Décision **D-13** : dédoublonnage des copies identiques **natif**, sans option (remplace l'option de D-10). Décision **D-14** : cadrage de J3 (6 modèles de page, remplissage automatique, vue en double page). § 5.2 et § 14 mis à jour | – (version en vigueur) |
+| v0.6 | 13/12/2026 | Décision **D-13** : dédoublonnage des copies identiques **natif**, sans option (remplace l'option de D-10). Décision **D-14** : cadrage de J3 (6 modèles de page, remplissage automatique, vue en double page). § 5.2 et § 14 mis à jour | – (version en vigueur) |
+| **v0.7** | 21/12/2026 | Décisions D-14 à D-60 tenues dans le journal (§ 12) depuis le 13/12 ; MVP 2.0 en bêta : service en ligne, accueil et connexion obligatoire (D-52, D-53), stockage B + C (D-54), connexion Google + code par e-mail (D-55, D-58) | Étiquette Git `cdc-v0.7` |
 
 ---
 
@@ -299,6 +300,10 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-55 | 21/12/2026 | Connexion : un seul bouton « Se connecter », qui propose Google et le lien magique par e-mail ; Apple plus tard | Fiche EXP-1 (deux « Continuer avec Google ») ; l'e-mail sert à ceux qui n'ont pas de compte Google ; Apple demande le compte développeur payant et un iPhone pour tester (EV-89). L'envoi d'e-mails intégré à Supabase est limité à quelques messages par heure : suffisant pour la recette, pas pour une ouverture (EV-74) |
 | D-56 | 21/12/2026 | Nom de domaine : pas maintenant ; l'écran de consentement Google continue d'afficher le domaine supabase.co | Décision de Richard le 21/12 ; à rouvrir avant toute ouverture au-delà de la famille (consentement Google, service d'envoi d'e-mails), EV-74 |
 | D-57 | 21/12/2026 | Suite du MVP : (1) les photos des albums sont gardées chez Ambrea **en fichier d'origine** (précise D-54) ; (2) ordre des lots : 2.0.0-beta.4 « compte » (EV-75, 76, 77, 78, 79, 81, 83), puis 2.0.0-beta.5 « stockage » (EV-85, 88) ; (3) une fiche de recette pour plusieurs lots ; (4) les 4 albums supprimés le 20/12 à l'étape M2-E4 restent supprimés (gardés en ligne, D-41) | Choix de Richard le 21/12. Fichier d'origine : impression parfaite à tout format, environ 3 Mo par photo. Recette groupée : retours plus tardifs, risque déjà noté dans le rapport du 20/12 |
+| D-58 | 21/12/2026 | Connexion par e-mail : la personne reçoit un **code à 6 chiffres** qu'elle recopie dans Ambrea (`signInWithOtp` puis `verifyOtp`), et non un lien magique ; modèles d'e-mail de Supabase (« Magic Link » et « Confirm signup ») à mettre à jour avec le code | Lot 2.0.0-beta.4 ; un lien ouvert depuis l'appli de messagerie du téléphone s'ouvre souvent dans un autre navigateur, et la connexion échoue ; le code marche quel que soit l'appareil où l'on lit l'e-mail. Précise D-55 |
+| D-59 | 21/12/2026 | Envoi des e-mails de connexion : on garde l'envoi intégré à Supabase pour la recette (quelques e-mails par heure pour tout le site) | Décision de Richard ; un service d'envoi viendra avec le domaine (EV-74, D-56). En recette, prévoir peu de connexions par e-mail d'affilée |
+| D-60 | 21/12/2026 | État de la sauvegarde (EV-78) : un petit nuage dans la barre du haut, juste à gauche du bouton du compte, avec trois états (sauvegardé, en cours, hors ligne) et une courte explication au toucher | Lot 2.0.0-beta.4 ; toujours visible, aussi sur téléphone ; remplace « Mettre à jour maintenant » (EV-77) |
+| D-61 | 21/12/2026 | La connexion par code e-mail (D-58) est **développée mais masquée** en 2.0.0-beta.4 (réglage de construction `VITE_EMAIL_CODE`, actif seulement pour les tests) : la version publiée se connecte avec Google seul | Supabase n'autorise pas à modifier ses modèles d'e-mail avec son propre envoi (D-59) : son e-mail ne contient qu'un lien, en anglais, sans code. Choix de Richard le 21/12. Activée avec un envoi d'e-mails à Ambrea (domaine, EV-74), EV-90 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

@@ -313,6 +313,14 @@ export function PageView({
               onTextFocus?.();
             }}
             onChange={(event) => onTextChange?.(i, event.target.value.replace(/\n/g, ' '))}
+            // A text has one line: « Entrée » confirms it, like the ✓ button (EV-81)
+            onKeyDown={(event) => {
+              // A keyboard still composing a word (phone, Japanese) uses « Entrée » for itself
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.currentTarget.blur();
+              }
+            }}
             onBlur={() => {
               setFocused(null);
               onTextBlur?.();
@@ -337,6 +345,26 @@ export function PageView({
             <Fragment key={i}>
               {field}
               {counter}
+              {/* EV-81: ✓ confirms the caption while it is written (touching outside still does) */}
+              {focused === i && (
+                // For touch: the keyboard confirms with « Entrée », and leaving the caption to
+                // reach ✓ would confirm it anyway (review of PR #48)
+                <button
+                  type="button"
+                  className="page__done"
+                  aria-label={t('editor.text.done')}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  data-testid="caption-done"
+                  style={{ left: `${box.x + box.w}%`, top: `${box.y}%` }}
+                  // Keeps the focus in the caption until the touch ends, then leaves it: saved
+                  onPointerDown={(event) => event.preventDefault()}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
+                >
+                  ✓
+                </button>
+              )}
             </Fragment>
           );
         }

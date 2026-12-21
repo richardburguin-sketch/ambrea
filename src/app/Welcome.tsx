@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '../cloud/account';
+import { SignInDialog } from '../cloud/SignInDialog';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 
 /** The three reasons to use Ambrea (brand values: preserve, pass on, simplicity) */
@@ -9,26 +10,13 @@ const FAMILY = ['phone', 'simple', 'together'] as const;
 
 /**
  * Welcome page (D-53, 2.0.0-beta.2): the first page of Ambrea, there to say why it exists and make
- * people want to try it. Everything else needs a Google account. Nothing is sent online here.
+ * people want to try it. Everything else needs an account (Google or e-mail code, EV-75). Nothing is sent online here.
  */
 export function Welcome() {
   const { t } = useTranslation();
   const restoring = useAccount((s) => s.status === 'loading');
-  const [failed, setFailed] = useState(false);
-  const [starting, setStarting] = useState(false);
-
-  const signIn = async () => {
-    if (starting) return;
-    setFailed(false);
-    setStarting(true);
-    try {
-      await useAccount.getState().signIn();
-    } catch (error) {
-      console.error('Ambrea: sign in', error);
-      setFailed(true);
-      setStarting(false);
-    }
-  };
+  // « Se connecter » opens one window for Google and the e-mail code (EV-75, D-58)
+  const [signingIn, setSigningIn] = useState(false);
 
   if (restoring) {
     return (
@@ -44,8 +32,7 @@ export function Welcome() {
       <button
         type="button"
         className="button button--large welcome__google"
-        onClick={() => void signIn()}
-        aria-disabled={starting || undefined}
+        onClick={() => setSigningIn(true)}
         data-testid={`welcome-signin-${where}`}
       >
         {t('welcome.signIn')}
@@ -62,11 +49,6 @@ export function Welcome() {
         <p className="welcome__lead">{t('welcome.lead')}</p>
         {cta('top')}
         <p className="welcome__note">{t('welcome.note')}</p>
-        {failed && (
-          <p className="welcome__error" role="alert">
-            {t('account.signInFailed')}
-          </p>
-        )}
       </section>
 
       <section className="welcome__section" aria-labelledby="welcome-why">
@@ -109,6 +91,7 @@ export function Welcome() {
         <h2 id="welcome-end">{t('home.empty.title')}</h2>
         {cta('bottom')}
       </section>
+      {signingIn && <SignInDialog onClose={() => setSigningIn(false)} />}
     </main>
   );
 }

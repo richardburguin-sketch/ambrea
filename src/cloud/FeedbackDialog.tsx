@@ -22,7 +22,7 @@ export function feedbackRow(input: FeedbackInput, userId: string | null) {
   return {
     mode: input.mode,
     first_name: input.firstName.trim().slice(0, 60) || null,
-    rating: input.mode === 'mission' ? input.rating : null,
+    rating: input.rating,
     message: input.message.trim().slice(0, FEEDBACK_MAX),
     app_version: APP_VERSION,
     screen: input.screen.slice(0, 200),
@@ -31,18 +31,18 @@ export function feedbackRow(input: FeedbackInput, userId: string | null) {
 }
 
 /**
- * « Donner mon avis » (EV-53, D-38): a test mission with a mark, or a free opinion; the first
- * name is optional. Sent straight to Ambrea, nothing by e-mail.
+ * « Donner mon avis » (EV-53, D-38, EV-83): one form, an optional mark in stars and a comment.
+ * Signed in, the account says who wrote it: no first name asked. Sent straight to Ambrea.
  */
 export function FeedbackDialog({ onClose }: { onClose(): void }) {
   const { t } = useTranslation();
   const id = useId();
-  const [mode, setMode] = useState<FeedbackMode>('free');
+  const signedIn = useAccount((s) => s.status === 'signedIn');
   const [firstName, setFirstName] = useState('');
   const [rating, setRating] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'error'>('edit');
-  const valid = message.trim().length > 0 && (mode === 'free' || rating !== null);
+  const valid = message.trim().length > 0;
 
   const send = async (event?: React.FormEvent) => {
     event?.preventDefault();
@@ -53,9 +53,18 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
       const { data } = await client.auth.getSession();
       const userId =
         useAccount.getState().status === 'signedIn' ? (data.session?.user.id ?? null) : null;
-      const { error } = await client
-        .from('feedback')
-        .insert(feedbackRow({ mode, firstName, rating, message, screen: location.hash }, userId));
+      const { error } = await client.from('feedback').insert(
+        feedbackRow(
+          {
+            mode: 'free',
+            firstName: signedIn ? '' : firstName,
+            rating,
+            message,
+            screen: location.hash,
+          },
+          userId,
+        ),
+      );
       if (error) throw error;
       setState('sent');
     } catch (error) {
@@ -95,39 +104,20 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
         <p role="status">{t('feedback.thanks')}</p>
       ) : (
         <form id={`${id}-form`} className="feedback" onSubmit={(event) => void send(event)}>
-          <fieldset className="export__kinds">
-            <legend className="field__label">{t('feedback.modeLabel')}</legend>
-            {(['free', 'mission'] as const).map((m) => (
-              <label key={m} className="export__kind">
+          <fieldset className="feedback__rating">
+            <legend className="field__label">{t('feedback.ratingLabel')}</legend>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <label key={n} className="feedback__star">
                 <input
                   type="radio"
-                  name={`${id}-mode`}
-                  checked={mode === m}
-                  onChange={() => setMode(m)}
+                  name={`${id}-rating`}
+                  checked={rating === n}
+                  onChange={() => setRating(n)}
                 />
-                <span>
-                  <strong>{t(`feedback.modes.${m}.title`)}</strong>
-                  <span className="field__help">{t(`feedback.modes.${m}.help`)}</span>
-                </span>
+                <span>{t('feedback.rating', { count: n })}</span>
               </label>
             ))}
           </fieldset>
-          {mode === 'mission' && (
-            <fieldset className="feedback__rating">
-              <legend className="field__label">{t('feedback.ratingLabel')}</legend>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} className="feedback__star">
-                  <input
-                    type="radio"
-                    name={`${id}-rating`}
-                    checked={rating === n}
-                    onChange={() => setRating(n)}
-                  />
-                  <span>{t('feedback.rating', { count: n })}</span>
-                </label>
-              ))}
-            </fieldset>
-          )}
           <label className="field">
             <span className="field__label">{t('feedback.messageLabel')}</span>
             <textarea
@@ -138,16 +128,18 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
               onChange={(event) => setMessage(event.target.value)}
             />
           </label>
-          <label className="field">
-            <span className="field__label">{t('feedback.firstNameLabel')}</span>
-            <input
-              className="field__input"
-              maxLength={60}
-              autoComplete="given-name"
-              value={firstName}
-              onChange={(event) => setFirstName(event.target.value)}
-            />
-          </label>
+          {!signedIn && (
+            <label className="field">
+              <span className="field__label">{t('feedback.firstNameLabel')}</span>
+              <input
+                className="field__input"
+                maxLength={60}
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(event) => setFirstName(event.target.value)}
+              />
+            </label>
+          )}
           <p className="field__help">{t('feedback.privacy')}</p>
           {state === 'error' && (
             <p className="export__warn" role="alert">

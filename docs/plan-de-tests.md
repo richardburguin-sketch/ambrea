@@ -199,3 +199,16 @@ Les E2E tournent en 412 × 915 (projet `phone`) puis sur PC (projet `chromium`) 
 | E2E-J35-08 | E2E | TF-J35-11 à 13 : cœur en grand et dans la sélection, album d'une période, mise en page |
 
 Tests modifiés (comportement changé par décision, aucun supprimé) : CT-04 (le cœur quitte les vignettes, D-19), CT-05 et le filtre « Coups de cœur », RESP-02 (plus de message « préférez un ordinateur » sur téléphone, D-22), libellé « Pages 2–3 » (tiret demi-cadratin).
+
+## 2.0.0-beta.4 – Lot « compte » (D-55, D-58 à D-60)
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-CLOUD-13 à 15 | Unitaire | Correctif A-v200b2-01, 02 (2.0.0-beta.3) : relecture au retour sur Ambrea ; l'éditeur prend une version plus récente et ne l'écrase plus ; une relecture de la base ne remplace pas les pages ouvertes |
+| UT-B4-01 | Composant | TF-B4-07, 08 : nuage de sauvegarde (hors ligne, en cours, sauvegardé), explication et heure au toucher |
+| UT-B4-02 | Composant | TF-B4-03, 04 : adresse, code faux puis bon code ; connecté, les albums partent en ligne |
+| UT-B4-04 | Composant | D-61 : sans le réglage, la fenêtre ne propose que Google |
+| UT-B4-03 | Unitaire | TF-B4-05 : adresse plausible ; erreurs traduites (limite d'envoi, code expiré, réseau) |
+| E2E-B4-01 à 09 | E2E (construction de test, `VITE_EMAIL_CODE=1`) | TF-B4-01 à 07, 09 à 12 : fenêtre « Se connecter » (Google, code), limite d'envoi, bibliothèque sans « Accueil », nuage, copie des albums dans « Mon compte », ✓ des légendes, avis simplifié, accessibilité et 360 px |
+
+Tests modifiés (comportement changé par décision, aucun supprimé) : E2E-MVP-01 et E2E-ACC-01, 02, 04 (« Se connecter » ouvre la fenêtre, EV-75), E2E-MVP-03 (plus de « mission de test », EV-83), E2E-J35-02 (copie des albums dans « Mon compte », EV-79), E2E-J35-09 (plus d'« Accueil » une fois les photos là, EV-76), UT de `feedbackRow` (la note accompagne tout avis, EV-83).

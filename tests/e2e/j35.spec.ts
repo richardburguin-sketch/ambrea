@@ -285,9 +285,10 @@ test.describe('Masquer (D-23, EV-22)', () => {
     expect(await copiesInOpfs(page)).toBe(9);
 
     // And in the backup
-    await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+    // EV-79: the copy of the albums now lives in « Mon compte »
+    await page.getByTestId('account-button').click();
     const downloading = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Exporter une sauvegarde' }).click();
+    await page.getByRole('button', { name: 'Télécharger une copie de mes albums' }).click();
     const backup = JSON.parse(await readFile((await (await downloading).path())!, 'utf8')) as {
       visibility: Record<string, boolean>;
     };
@@ -403,7 +404,7 @@ test.describe('Coups de cœur (D-19, EV-25)', () => {
   });
 });
 
-test('E2E-J35-09 the home page says why Ambrea exists and how to start; once photos are in, it leads back to them', async ({
+test('E2E-J35-09 the start screen says why Ambrea exists and how to start; once photos are in, Ambrea opens on them (EV-76)', async ({
   page,
 }) => {
   await page.goto('./');
@@ -414,8 +415,11 @@ test('E2E-J35-09 the home page says why Ambrea exists and how to start; once pho
     'Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais.',
   );
   await choosePhotos(page, fixturePhotos(2));
-  await page.getByRole('navigation').getByRole('button', { name: 'Accueil' }).click();
-  await page.getByRole('button', { name: 'Voir ma bibliothèque' }).click();
+  // No « Accueil » any more: the library is the first screen (EV-76)
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Accueil' })).toHaveCount(
+    0,
+  );
+  await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Ma bibliothèque' })).toBeVisible();
 });
 
