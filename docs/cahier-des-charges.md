@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-61 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
+| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-65 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -304,6 +304,10 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-59 | 21/12/2026 | Envoi des e-mails de connexion : on garde l'envoi intégré à Supabase pour la recette (quelques e-mails par heure pour tout le site) | Décision de Richard ; un service d'envoi viendra avec le domaine (EV-74, D-56). En recette, prévoir peu de connexions par e-mail d'affilée |
 | D-60 | 21/12/2026 | État de la sauvegarde (EV-78) : un petit nuage dans la barre du haut, juste à gauche du bouton du compte, avec trois états (sauvegardé, en cours, hors ligne) et une courte explication au toucher | Lot 2.0.0-beta.4 ; toujours visible, aussi sur téléphone ; remplace « Mettre à jour maintenant » (EV-77) |
 | D-61 | 21/12/2026 | La connexion par code e-mail (D-58) est **développée mais masquée** en 2.0.0-beta.4 (réglage de construction `VITE_EMAIL_CODE`, actif seulement pour les tests) : la version publiée se connecte avec Google seul | Supabase n'autorise pas à modifier ses modèles d'e-mail avec son propre envoi (D-59) : son e-mail ne contient qu'un lien, en anglais, sans code. Choix de Richard le 21/12. Activée avec un envoi d'e-mails à Ambrea (domaine, EV-74), EV-90 |
+| D-62 | 21/12/2026 | Espace de stockage : on reste sur l'offre gratuite de Supabase pendant la bêta (1 Go pour tout le projet, environ 300 photos en fichier d'origine) ; « Mon compte » montre l'espace utilisé par le compte et prévient à partir de 80 % | Lot 2.0.0-beta.5 ; passage à l'offre payante à décider avant l'ouverture (EV-74) |
+| D-63 | 21/12/2026 | Une photo est envoyée dans le stockage d'Ambrea **dès qu'elle entre dans un album**, en arrière-plan, avec reprise si la connexion coupe (pas de réserve Wi-Fi) | Lot 2.0.0-beta.5 ; le nuage montre l'envoi en cours |
+| D-64 | 21/12/2026 | La copie d'une photo est supprimée du stockage **quand plus aucun album ne l'utilise** ; les albums supprimés mais gardés en ligne (D-41) comptent encore | Lot 2.0.0-beta.5 ; une copie n'est jamais retirée tant qu'un album peut revenir |
+| D-65 | 21/12/2026 | Les photos des albums existants sont envoyées aussi, au premier lancement de la 2.0.0-beta.5, depuis l'appareil qui les a | Lot 2.0.0-beta.5 ; les albums deviennent complets sur tous les appareils |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
