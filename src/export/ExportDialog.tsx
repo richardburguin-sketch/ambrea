@@ -56,6 +56,13 @@ function download(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+/** Opens a file made here in a new tab (the phone's viewer for a PDF); its address lives a while */
+function openFile(blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 5 * 60_000);
+}
+
 /** Page count read out to screen readers: by steps of about 10 %, and the last page */
 const announced = (done: number, total: number) => {
   if (total <= 0) return 0;
@@ -271,6 +278,17 @@ export function ExportDialog({
               size: number.format(megabytes(phase.result.blob.size)),
             })}
           </p>
+          {/* EV-82, D-71: see the album at once; a button, as browsers block opening by themselves */}
+          {phase.result.blob.type === 'application/pdf' && (
+            <button
+              type="button"
+              className="button button--secondary"
+              data-testid="export-open"
+              onClick={() => openFile(phase.result.blob)}
+            >
+              {t('export.done.open')}
+            </button>
+          )}
           {phase.result.reduced > 0 && (
             <p className="export__warn">
               {t('export.done.reduced', { count: phase.result.reduced })}

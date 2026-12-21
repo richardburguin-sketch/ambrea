@@ -222,7 +222,8 @@
       "coverApart": "L'imprimeur vous demandera aussi la couverture, à part.",
       "cover": "Télécharger la couverture (JPG)",
       "missing_one": "{{count}} photo est introuvable (ni le fichier ni son aperçu) : sa case est restée blanche.",
-      "missing_other": "{{count}} photos sont introuvables (ni le fichier ni leur aperçu) : leurs cases sont restées blanches."
+      "missing_other": "{{count}} photos sont introuvables (ni le fichier ni leur aperçu) : leurs cases sont restées blanches.",
+      "open": "Ouvrir le PDF"
     },
     "error": "L'export n'a pas pu aller au bout. Réessayez ; si cela recommence, rechargez la page.",
     "files": {
@@ -521,17 +522,25 @@
     "rating_other": "{{count}} étoiles",
     "messageLabel": "Votre message",
     "firstNameLabel": "Votre prénom (facultatif)",
-    "privacy": "Votre message est envoyé à l'équipe d'Ambrea, sans photo ni adresse e-mail.",
+    "privacy": "Votre message, la capture si vous en joignez une, la version d'Ambrea et l'écran où vous étiez sont envoyés à l'équipe d'Ambrea, avec votre compte pour pouvoir vous répondre.",
     "send": "Envoyer",
     "sending": "Envoi…",
     "cancel": "Annuler",
     "close": "Fermer",
     "thanks": "Merci ! Votre avis est bien arrivé.",
-    "error": "L'envoi n'a pas abouti. Vérifiez votre connexion à Internet et réessayez."
+    "error": "L'envoi n'a pas abouti. Vérifiez votre connexion à Internet et réessayez.",
+    "captureLabel": "Joindre une capture d'écran (facultatif)",
+    "captureHelp": "Une image de 5 Mo au plus. Ambrea la réduit et retire ses informations (lieu, appareil) avant l'envoi.",
+    "captureReady": "Capture prête : {{name}}",
+    "captureProblems": {
+      "tooBig": "Cette image dépasse 5 Mo. Choisissez une capture plus légère.",
+      "notImage": "Ce fichier n'est pas une image. Choisissez une capture d'écran."
+    },
+    "captureLimit": "Vous avez déjà envoyé 10 captures aujourd'hui. Envoyez votre avis sans capture, ou réessayez demain."
   },
   "welcome": {
     "restoring": "Ouverture de vos albums…",
-    "title": "Vos milliers de photos méritent mieux qu'un téléphone plein.",
+    "title": "Donnez à vos plus belles photos la place qu'elles méritent.",
     "lead": "Ambrea transforme vos photos éparpillées en vrais albums de famille : à feuilleter, à imprimer et à transmettre à ceux qui vous sont chers.",
     "signIn": "Se connecter",
     "note": "Votre compte garde vos albums : vous les retrouvez sur votre téléphone comme sur votre ordinateur.",
@@ -547,7 +556,7 @@
       },
       "pass": {
         "title": "Transmettre",
-        "text": "Faites imprimer un vrai livre, ou envoyez son PDF à la famille."
+        "text": "Transformez vos photos en beaux albums imprimés, faits pour durer et passer de main en main."
       }
     },
     "trust": {
@@ -559,8 +568,8 @@
     "family": {
       "title": "Pensé pour toute la famille",
       "phone": {
-        "title": "Sur le téléphone d'abord",
-        "text": "Puis sur la tablette et l'ordinateur, avec les mêmes albums."
+        "title": "Partout avec vous",
+        "text": "Commencez un album sur votre téléphone, terminez-le sur votre ordinateur. Tout vous suit, sans rien à faire."
       },
       "simple": {
         "title": "Simple, vraiment",
@@ -636,11 +645,33 @@
     },
     "delete": {
       "title": "Supprimer",
-      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte compris, écrivez-nous depuis « Donner mon avis »."
+      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
     },
     "beta": {
       "title": "Version de démonstration",
       "text": "Ambrea est en cours de test : cette page pourra évoluer, et nous vous préviendrons de tout changement."
+    },
+    "software": {
+      "title": "Logiciels libres",
+      "text": "Ambrea s'appuie sur des logiciels libres, dont libheif (licence LGPL 3.0) pour lire les photos d'iPhone, et les polices Fraunces et Inter (licence SIL Open Font License 1.1)."
+    },
+    "feedback": {
+      "title": "Vos avis",
+      "text": "Quand vous donnez votre avis, votre message, sa note, la capture d'écran si vous en joignez une (réduite, sans le lieu ni l'appareil), la version d'Ambrea et l'écran où vous étiez sont gardés pour améliorer Ambrea. Seule l'équipe d'Ambrea les lit."
     }
+  },
+  "deleted": {
+    "title": "Albums supprimés",
+    "close": "Fermer",
+    "intro": "Un album supprimé reste gardé en ligne, avec ses photos. Vous pouvez le faire revenir à tout moment, sur tous vos appareils.",
+    "loading": "Chargement…",
+    "empty": "Aucun album supprimé.",
+    "when_one": "Supprimé le {{date}} · {{count}} photo",
+    "when_other": "Supprimé le {{date}} · {{count}} photos",
+    "restore": "Restaurer",
+    "restoreLabel": "Restaurer l'album {{title}}",
+    "restored": "« {{title}} » est de retour dans vos albums.",
+    "error": "Cela n'a pas abouti. Vérifiez votre connexion à Internet et réessayez.",
+    "open": "Albums supprimés"
   }
 }

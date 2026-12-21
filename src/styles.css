@@ -2519,3 +2519,27 @@ textarea.page__text--caption:focus {
   border-radius: var(--amb-radius-pill);
   background: var(--amb-danger);
 }
+
+/* EV-72, D-70: albums deleted but kept online */
+.deleted__list {
+  display: grid;
+  gap: var(--amb-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deleted__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amb-space-3);
+}
+.deleted__item > span {
+  display: grid;
+  min-width: 0;
+}
+.deleted__title {
+  font-family: var(--amb-font-display);
+  overflow-wrap: anywhere;
+}

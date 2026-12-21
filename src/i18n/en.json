@@ -222,7 +222,8 @@
       "coverApart": "The printer will also ask for the cover, separately.",
       "cover": "Download the cover (JPG)",
       "missing_one": "{{count}} photo could not be found (neither the file nor its preview): its slot stayed white.",
-      "missing_other": "{{count}} photos could not be found (neither the file nor their preview): their slots stayed white."
+      "missing_other": "{{count}} photos could not be found (neither the file nor their preview): their slots stayed white.",
+      "open": "Open the PDF"
     },
     "error": "The export could not finish. Please try again; if it happens again, reload the page.",
     "files": {
@@ -521,17 +522,25 @@
     "rating_other": "{{count}} stars",
     "messageLabel": "Your message",
     "firstNameLabel": "Your first name (optional)",
-    "privacy": "Your message goes to the Ambrea team, with no photo and no e-mail address.",
+    "privacy": "Your message, the capture if you join one, the version of Ambrea and the screen you were on are sent to the Ambrea team, with your account so we can answer you.",
     "send": "Send",
     "sending": "Sending…",
     "cancel": "Cancel",
     "close": "Close",
     "thanks": "Thank you! Your opinion has arrived.",
-    "error": "Sending did not go through. Check your Internet connection and try again."
+    "error": "Sending did not go through. Check your Internet connection and try again.",
+    "captureLabel": "Join a screen capture (optional)",
+    "captureHelp": "An image of 5 MB at most. Ambrea shrinks it and removes its details (place, device) before sending.",
+    "captureReady": "Capture ready: {{name}}",
+    "captureProblems": {
+      "tooBig": "This image is over 5 MB. Choose a lighter capture.",
+      "notImage": "This file is not an image. Choose a screen capture."
+    },
+    "captureLimit": "You have already sent 10 captures today. Send your opinion without a capture, or try again tomorrow."
   },
   "welcome": {
     "restoring": "Opening your albums…",
-    "title": "Your thousands of photos deserve better than a full phone.",
+    "title": "Give your best photos the place they deserve.",
     "lead": "Ambrea turns your scattered photos into real family albums: to leaf through, to print and to pass on to the ones you love.",
     "signIn": "Sign in",
     "note": "Your account keeps your albums, so you find them on your phone as well as on your computer.",
@@ -547,7 +556,7 @@
       },
       "pass": {
         "title": "Pass on",
-        "text": "Have a real book printed, or send its PDF to the family."
+        "text": "Turn your photos into beautiful printed albums, made to last and to be handed down."
       }
     },
     "trust": {
@@ -559,8 +568,8 @@
     "family": {
       "title": "Made for the whole family",
       "phone": {
-        "title": "Phone first",
-        "text": "Then tablet and computer, with the same albums."
+        "title": "Wherever you are",
+        "text": "Start an album on your phone, finish it on your computer. Everything follows you, with nothing to do."
       },
       "simple": {
         "title": "Simple, really",
@@ -636,11 +645,33 @@
     },
     "delete": {
       "title": "Deleting",
-      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account included, write to us from « Give my opinion »."
+      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
     },
     "beta": {
       "title": "Demonstration version",
       "text": "Ambrea is being tested: this page may change, and we will let you know of any change."
+    },
+    "software": {
+      "title": "Free software",
+      "text": "Ambrea relies on free software, including libheif (LGPL 3.0 licence) to read iPhone photos, and the Fraunces and Inter fonts (SIL Open Font License 1.1)."
+    },
+    "feedback": {
+      "title": "Your feedback",
+      "text": "When you give your opinion, your message, its mark, the screen capture if you join one (shrunk, without place or device), the version of Ambrea and the screen you were on are kept to improve Ambrea. Only the Ambrea team reads them."
     }
+  },
+  "deleted": {
+    "title": "Deleted albums",
+    "close": "Close",
+    "intro": "A deleted album stays kept online, with its photos. You can bring it back at any time, on all your devices.",
+    "loading": "Loading…",
+    "empty": "No deleted album.",
+    "when_one": "Deleted on {{date}} · {{count}} photo",
+    "when_other": "Deleted on {{date}} · {{count}} photos",
+    "restore": "Restore",
+    "restoreLabel": "Restore the album {{title}}",
+    "restored": "« {{title}} » is back in your albums.",
+    "error": "That did not work. Check your Internet connection and try again.",
+    "open": "Deleted albums"
   }
 }

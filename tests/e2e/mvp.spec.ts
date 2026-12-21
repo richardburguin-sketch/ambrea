@@ -101,7 +101,7 @@ test.describe('MVP – compte et avis', () => {
       page.on('request', (request) => requests.push(request.url()));
       await page.goto('./');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        "Vos milliers de photos méritent mieux qu'un téléphone plein.",
+        "Donnez à vos plus belles photos la place qu'elles méritent.",
       );
       await expect(page.getByText('Every moment, forever.')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Se connecter' })).toHaveCount(2);
@@ -111,7 +111,9 @@ test.describe('MVP – compte et avis', () => {
       await expect(page.getByRole('button', { name: 'Choisir des photos' })).toHaveCount(0);
       // An old address of an album leads to the welcome page too
       await page.goto('./#/albums');
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Vos milliers de photos');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(
+        'Donnez à vos plus belles photos',
+      );
       expect(requests.filter((url) => !url.startsWith('http://localhost'))).toEqual([]);
     });
 
@@ -131,7 +133,7 @@ test.describe('MVP – compte et avis', () => {
         if (lang === 'fr') await page.getByRole('radio', { name: 'Anglais' }).click();
       }
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'Your thousands of photos deserve better than a full phone.',
+        'Give your best photos the place they deserve.',
       );
       await expect(page.getByRole('button', { name: 'Sign in' }).first()).toBeVisible();
     });

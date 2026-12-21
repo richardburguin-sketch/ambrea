@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-65 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
+| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-72 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -308,6 +308,13 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-63 | 21/12/2026 | Une photo est envoyée dans le stockage d'Ambrea **dès qu'elle entre dans un album**, en arrière-plan, avec reprise si la connexion coupe (pas de réserve Wi-Fi) | Lot 2.0.0-beta.5 ; le nuage montre l'envoi en cours |
 | D-64 | 21/12/2026 | La copie d'une photo est supprimée du stockage **quand plus aucun album ne l'utilise** ; les albums supprimés mais gardés en ligne (D-41) comptent encore | Lot 2.0.0-beta.5 ; une copie n'est jamais retirée tant qu'un album peut revenir |
 | D-65 | 21/12/2026 | Les photos des albums existants sont envoyées aussi, au premier lancement de la 2.0.0-beta.5, depuis l'appareil qui les a | Lot 2.0.0-beta.5 ; les albums deviennent complets sur tous les appareils |
+| D-66 | 21/12/2026 | Textes de la page d'accueil, version A (clôt l'hésitation sur D-53) : titre « Donnez à vos plus belles photos la place qu'elles méritent. » ; « Transmettre » parle de beaux albums imprimés faits pour durer (plus de PDF à envoyer) ; « Partout avec vous » remplace « Sur le téléphone d'abord » | Fiche EXP-1 (M1) ; choix de Richard le 21/12 ; EV-92 |
+| D-67 | 21/12/2026 | Refonte de l'export (EV-93) précédée d'une séance de travail avec Richard, sur un support de 3 pistes préparé par Claude ; elle reprend EV-82, A-v200b2-03 (avertissements avant export) et l'hésitation sur D-51 | Fiche EXP-1 (M3 : clarté 3/5) ; choix de Richard le 21/12 |
+| D-68 | 21/12/2026 | D-48 validée (libheif, LGPL, chargé au premier HEIC) ; la bibliothèque et sa licence seront citées dans l'application (EV-94). D-52 remplacée par D-54 | Fiche EXP-1 (M6) ; choix de Richard le 21/12 ; recette HEIC à faire dès qu'un iPhone est disponible |
+| D-69 | 21/12/2026 | Prochain jalon : 2.0.0-beta.6 « finitions » (EV-92, EV-82, EV-84, EV-72) développé tout de suite ; la recette regroupera les versions 2.0.0-beta.3 à 2.0.0-beta.6 | Choix de Richard le 21/12, malgré l'alerte de rythme du harnais (§ 3 quater) : trois versions attendaient déjà la recette |
+| D-70 | 21/12/2026 | Restaurer un album supprimé (EV-72) : « Mon compte › Albums supprimés », liste avec la date de suppression et « Restaurer » ; l'album revient sur tous les appareils ; pas de suppression définitive (D-43) | Lot 2.0.0-beta.6 ; choix de Richard |
+| D-71 | 21/12/2026 | Ouvrir l'album exporté (EV-82) : un bouton « Ouvrir le PDF » dans la fenêtre d'export une fois le fichier prêt (nouvel onglet ou visionneuse du téléphone), pas d'ouverture automatique | Lot 2.0.0-beta.6 ; les navigateurs bloquent les ouvertures automatiques |
+| D-72 | 21/12/2026 | Capture d'écran dans l'avis (EV-84) : une image par avis, 5 Mo au plus, réencodée en JPEG de 2 000 px au plus (lieu et métadonnées retirés), seau privé `feedback-captures` sans aucune lecture par le site ni les utilisateurs (lecture par Richard via Supabase), 10 captures par compte et par jour | Lot 2.0.0-beta.6 ; contrôles validés par Richard ; migration à appliquer avec son accord |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

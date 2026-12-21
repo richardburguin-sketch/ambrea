@@ -225,3 +225,13 @@ Tests modifiés (comportement changé par décision, aucun supprimé) : E2E-MVP-
 | E2E-B5-01 à 06 | E2E | TF-B5-02 à 07, 09 : envoi, deuxième appareil (deux contextes de navigateur), retrait et album supprimé gardé, jauge et alerte à 80 %, accueil et confidentialité (FR, EN, sans requête), accessibilité et 360 px |
 
 Tests modifiés (textes changés par EV-88, aucun supprimé) : E2E-MVP-01 et E2E-J35-09. Les simulations de Supabase des E2E sont dans `tests/e2e/cloud-helpers.ts`.
+
+## 2.0.0-beta.6 – Lot « finitions » (D-66 à D-72)
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B6-01 | Unitaire | TF-B6-04 : albums supprimés listés (le plus récent d'abord) ; restaurer les rend plus récents en ligne et les ramène ici |
+| UT-B6-02 | Unitaire | TF-B6-07 : capture de plus de 5 Mo ou qui n'est pas une image refusée ; réduite à 2 000 px, réencodée en JPEG |
+| E2E-B6-01 à 05 | E2E | TF-B6-01 à 03, 05 à 08 : textes de l'accueil et logiciels libres, albums supprimés et restauration, « Ouvrir le PDF », capture sans métadonnées dans le dossier du compte, refus d'un fichier qui n'est pas une image, accessibilité et 360 px |
+
+Tests modifiés (textes changés par D-66, aucun supprimé) : E2E-ACC-01, E2E-ACC-02, E2E-B5-05 (7 sections dans « Confidentialité »).
