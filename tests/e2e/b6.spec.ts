@@ -85,7 +85,6 @@ test.describe('Lot « finitions » (2.0.0-beta.6)', () => {
 
   test('E2E-B6-03 once the PDF is ready, « Ouvrir le PDF » opens it; not for the JPG pages (TF-B6-05)', async ({
     page,
-    context,
   }) => {
     await page.goto('./');
     await choosePhotos(page, fixturePhotos(4));
@@ -98,12 +97,20 @@ test.describe('Lot « finitions » (2.0.0-beta.6)', () => {
     const downloading = page.waitForEvent('download');
     await dialog.getByRole('button', { name: 'Exporter', exact: true }).click();
     await downloading;
-    const opening = context.waitForEvent('page');
+    // Headless Chromium downloads a PDF instead of showing it: the opening itself is checked
+    await page.evaluate(() => {
+      const opened: string[][] = [];
+      (window as unknown as { opened: string[][] }).opened = opened;
+      window.open = ((url: string, target: string, features: string) => {
+        opened.push([String(url), target, features]);
+        return null;
+      }) as typeof window.open;
+    });
     await dialog.getByRole('button', { name: 'Ouvrir le PDF' }).click();
-    const tab = await opening;
-    // The new tab gets its address a moment after it opens
-    await expect.poll(() => tab.url()).toMatch(/^blob:/);
-    await tab.close();
+    const opened = await page.evaluate(() => (window as unknown as { opened: string[][] }).opened);
+    expect(opened).toHaveLength(1);
+    expect(opened[0]![0]).toMatch(/^blob:/);
+    expect(opened[0]!.slice(1)).toEqual(['_blank', 'noopener']);
     await dialog.getByRole('button', { name: 'Fermer' }).click();
 
     await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
