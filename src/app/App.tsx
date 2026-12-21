@@ -18,6 +18,7 @@ import { Sidebar } from './Sidebar';
 import { useToast } from '../ui/toast';
 import { APP_VERSION } from './version';
 import { AccountMenu } from '../cloud/AccountMenu';
+import { CloudStatus } from '../cloud/CloudStatus';
 import { useAccount } from '../cloud/account';
 import { useAccess } from './access';
 import { Welcome } from './Welcome';
@@ -34,8 +35,10 @@ export function App() {
   const allowed = useAccess();
   const chosenView = useNav((s) => s.view);
   const go = useNav((s) => s.go);
-  // Opens on the library as soon as there is one; the welcome screen otherwise
-  const view: View = chosenView ?? (ready && hasLibrary ? { name: 'library' } : { name: 'home' });
+  // Opens on the library as soon as there is one; the start screen only while it is empty
+  // (EV-76: no « Accueil » once photos are in, an old « #/home » leads to the library too)
+  const asked: View = chosenView ?? (ready && hasLibrary ? { name: 'library' } : { name: 'home' });
+  const view: View = asked.name === 'home' && ready && hasLibrary ? { name: 'library' } : asked;
   // An album that no longer exists (deleted in another tab) falls back to the list
   const albumExists = useAlbums(
     (s) =>
@@ -115,6 +118,7 @@ export function App() {
         </div>
         <div className="appbar__end">
           <LanguageSwitch />
+          <CloudStatus />
           <AccountMenu />
         </div>
       </header>

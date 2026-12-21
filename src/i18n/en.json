@@ -41,7 +41,6 @@
   },
   "nav": {
     "label": "Main navigation",
-    "home": "Home",
     "library": "My library",
     "albums": "My albums",
     "albumList": "My albums",
@@ -321,9 +320,9 @@
     }
   },
   "backup": {
-    "export": "Export a backup",
-    "import": "Import a backup",
-    "hint": "The backup holds your albums, your favourites and your hidden photos, not your photos.",
+    "export": "Download a copy of my albums",
+    "import": "Bring back a copy",
+    "hint": "The copy holds your albums, your favourites and your hidden photos, not your photos. Keep it somewhere safe.",
     "imported": "Backup imported: {{albums}} album(s), {{favorites}} favourite(s).",
     "invalid": "This file is not a valid Ambrea backup."
   },
@@ -449,7 +448,8 @@
       "title": "Album title",
       "caption": "Caption",
       "placeholder": "Write a caption…",
-      "counter": "{{length}} / {{max}}"
+      "counter": "{{length}} / {{max}}",
+      "done": "Confirm the caption"
     },
     "photos": {
       "title": "Photos of the album",
@@ -488,7 +488,7 @@
   },
   "account": {
     "short": "Sign in",
-    "open": "My account: sign in with Google",
+    "open": "My account: sign in",
     "openSignedIn": "My account ({{name}})",
     "title": "Your albums, on all your devices",
     "titleSignedIn": "My account",
@@ -496,7 +496,6 @@
     "photosStay": "Your photos stay on your devices: only the albums (layout, captions) are kept online.",
     "signIn": "Continue with Google",
     "signInFailed": "Signing in could not start. Check your Internet connection and try again.",
-    "syncNow": "Update now",
     "signOut": "Sign out",
     "close": "Close",
     "sync": {
@@ -511,18 +510,7 @@
   "feedback": {
     "open": "Give my opinion",
     "title": "Your opinion matters",
-    "modeLabel": "What would you like to tell us about?",
-    "modes": {
-      "free": {
-        "title": "A free opinion",
-        "help": "An idea, something in the way, a compliment."
-      },
-      "mission": {
-        "title": "A test mission",
-        "help": "You followed a mission: tell us how it went."
-      }
-    },
-    "ratingLabel": "Your mark",
+    "ratingLabel": "Your mark (optional)",
     "rating_one": "{{count}} star",
     "rating_other": "{{count}} stars",
     "messageLabel": "Your message",
@@ -539,8 +527,8 @@
     "restoring": "Opening your albums…",
     "title": "Your thousands of photos deserve better than a full phone.",
     "lead": "Ambrea turns your scattered photos into real family albums: to leaf through, to print and to pass on to the ones you love.",
-    "signIn": "Continue with Google",
-    "note": "Your Google account keeps your albums, so you find them on your phone as well as on your computer.",
+    "signIn": "Sign in",
+    "note": "Your account (Google or e-mail address) keeps your albums, so you find them on your phone as well as on your computer.",
     "why": {
       "title": "Memories that no longer get lost",
       "gather": {
@@ -577,5 +565,43 @@
         "text": "An album to leaf through in ten years, not one more photo lost in a phone."
       }
     }
+  },
+  "signIn": {
+    "title": "Sign in",
+    "lead": "Your account keeps your albums, so you find them on your phone as well as on your computer.",
+    "or": "or",
+    "emailLabel": "Your e-mail address",
+    "sendCode": "Get a code by e-mail",
+    "sending": "Sending…",
+    "codeLead": "Enter the 6-digit code sent to {{email}}.",
+    "codeLabel": "Code received by e-mail",
+    "spam": "Nothing after a minute? Look in your spam folder.",
+    "verify": "Confirm",
+    "verifying": "Checking…",
+    "resend": "Send another code",
+    "otherEmail": "Use another address",
+    "close": "Close",
+    "errors": {
+      "rate": "Too many requests for now. Try again in a few minutes, or continue with Google.",
+      "invalidCode": "This code is not the right one, or it has expired. Check it, or ask for a new one.",
+      "failed": "That did not work. Check your Internet connection and try again."
+    }
+  },
+  "cloud": {
+    "label": {
+      "saved": "Albums saved",
+      "saving": "Saving",
+      "offline": "Offline",
+      "error": "Save to try again"
+    },
+    "title": "Saving your albums",
+    "explain": {
+      "saved": "Your albums are saved online (last time at {{time}}). You find them on all your devices.",
+      "savedNoTime": "Your albums are saved online. You find them on all your devices.",
+      "saving": "Ambrea is saving your latest changes online.",
+      "offline": "No Internet connection. Your albums stay on this device and will be saved as soon as it is back.",
+      "error": "The last online save did not work. Your albums are safe on this device; Ambrea will try again by itself."
+    },
+    "close": "Close"
   }
 }

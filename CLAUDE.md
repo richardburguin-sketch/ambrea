@@ -1,6 +1,6 @@
 # CLAUDE.md – Ambrea
 
-Application web de création d'albums photo familiaux, sous la marque **Ambrea** (« Every moment, forever. »). Besoin complet : `docs/cahier-des-charges.md`. Design system : `docs/design-system.md`. Façon de travailler : `docs/harnais-de-pratiques.md`. Phase actuelle : **MVP 2.0 (bêta)** : photos toujours locales, compte Google obligatoire pour tout sauf la page d'accueil, albums gardés en ligne (D-52, D-53).
+Application web de création d'albums photo familiaux, sous la marque **Ambrea** (« Every moment, forever. »). Besoin complet : `docs/cahier-des-charges.md`. Design system : `docs/design-system.md`. Façon de travailler : `docs/harnais-de-pratiques.md`. Phase actuelle : **MVP 2.0 (bêta)** : photos toujours locales, compte (Google ou code par e-mail, D-58) obligatoire pour tout sauf la page d'accueil, albums gardés en ligne (D-52, D-53).
 
 ## Utilisateurs
 

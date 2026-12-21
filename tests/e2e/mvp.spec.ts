@@ -16,7 +16,8 @@ test.describe('MVP – compte et avis', () => {
     await page.getByTestId('account-button').click();
     const dialog = page.getByRole('dialog', { name: 'Vos albums, sur tous vos appareils' });
     await expect(dialog).toContainText('Vos photos restent sur vos appareils');
-    await expect(dialog.getByRole('button', { name: 'Continuer avec Google' })).toBeVisible();
+    // One « Se connecter » for Google and the e-mail code (EV-75)
+    await expect(dialog.getByRole('button', { name: 'Se connecter' })).toBeVisible();
     // Back closes the window (A-RM-01)
     await page.goBack();
     await expect(dialog).toHaveCount(0);
@@ -51,7 +52,7 @@ test.describe('MVP – compte et avis', () => {
     });
   });
 
-  test('E2E-MVP-03 a test mission needs a mark; a failed sending says so (TF-MVP-04)', async ({
+  test('E2E-MVP-03 one form with an optional mark (EV-83); a failed sending says so (TF-MVP-04)', async ({
     page,
   }) => {
     await page.route('https://jeshsumywzasvfqavuxd.supabase.co/rest/v1/feedback*', (route) =>
@@ -61,10 +62,10 @@ test.describe('MVP – compte et avis', () => {
     await page.getByTestId('account-button').click();
     await page.getByTestId('feedback-open').click();
     const dialog = page.getByRole('dialog', { name: 'Votre avis compte' });
-    await dialog.getByRole('radio', { name: /Une mission de test/ }).check();
-    await dialog.getByLabel('Votre message').fill('Mission 1 réussie');
-    await expect(dialog.getByRole('button', { name: 'Envoyer' })).toBeDisabled();
+    await expect(dialog.getByRole('radio', { name: /mission de test/i })).toHaveCount(0);
     await dialog.getByRole('radio', { name: '4 étoiles' }).check();
+    await expect(dialog.getByRole('button', { name: 'Envoyer' })).toBeDisabled();
+    await dialog.getByLabel('Votre message').fill('Mission 1 réussie');
     await dialog.getByRole('button', { name: 'Envoyer' }).click();
     await expect(dialog.getByRole('alert')).toContainText("L'envoi n'a pas abouti");
   });
@@ -102,7 +103,7 @@ test.describe('MVP – compte et avis', () => {
         "Vos milliers de photos méritent mieux qu'un téléphone plein.",
       );
       await expect(page.getByText('Every moment, forever.')).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Continuer avec Google' })).toHaveCount(2);
+      await expect(page.getByRole('button', { name: 'Se connecter' })).toHaveCount(2);
       // No way to the library, the albums or the feedback without an account
       await expect(page.getByRole('navigation')).toHaveCount(0);
       await expect(page.getByTestId('account-button')).toHaveCount(0);
@@ -131,9 +132,7 @@ test.describe('MVP – compte et avis', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Your thousands of photos deserve better than a full phone.',
       );
-      await expect(
-        page.getByRole('button', { name: 'Continue with Google' }).first(),
-      ).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Sign in' }).first()).toBeVisible();
     });
 
     test('E2E-ACC-03 on a 360 px phone with large text, the welcome page fits the screen (TF-ACC-04)', async ({
@@ -152,7 +151,7 @@ test.describe('MVP – compte et avis', () => {
       }
     });
 
-    test('E2E-ACC-04 « Continuer avec Google » leads to the Google sign-in, then back to Ambrea (TF-ACC-05)', async ({
+    test('E2E-ACC-04 « Se connecter », then « Continuer avec Google », leads to the Google sign-in, then back to Ambrea (TF-ACC-05)', async ({
       page,
     }) => {
       let authorize = '';
@@ -165,6 +164,8 @@ test.describe('MVP – compte et avis', () => {
       );
       await page.goto('./');
       await page.getByTestId('welcome-signin-bottom').click();
+      // EV-75: « Se connecter » opens one window, Google is one of its ways in
+      await page.getByTestId('signin-google').click();
       await expect(page.getByText('Google', { exact: true })).toBeVisible();
       const url = new URL(authorize);
       expect(url.searchParams.get('provider')).toBe('google');

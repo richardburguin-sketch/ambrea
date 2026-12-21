@@ -71,7 +71,8 @@ describe('Avis (EV-53, D-38)', () => {
       { mode: 'free', firstName: '  ', rating: 4, message: ' Super ', screen: '#/albums' },
       null,
     );
-    expect(free).toMatchObject({ mode: 'free', first_name: null, rating: null, message: 'Super' });
+    // EV-83: one form, the mark goes with any opinion
+    expect(free).toMatchObject({ mode: 'free', first_name: null, rating: 4, message: 'Super' });
     const mission = feedbackRow(
       { mode: 'mission', firstName: 'Stéphanie', rating: 3, message: 'x'.repeat(5000), screen: '' },
       'user-1',

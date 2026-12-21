@@ -7,7 +7,6 @@ import { AmbreaSymbol } from '../ui/brand/Logo';
 import { useToast } from '../ui/toast';
 import { AlbumCover } from './AlbumCover';
 import { AlbumNameDialog, favoritesOfPeriod, type Period } from './AlbumDialogs';
-import { BackupControls } from './BackupControls';
 import { useAlbums } from './store';
 import { useAccount } from '../cloud/account';
 
@@ -110,8 +109,6 @@ export function AlbumsView() {
           })}
         </ul>
       )}
-
-      <BackupControls />
 
       {creating && (
         <AlbumNameDialog

@@ -43,6 +43,7 @@
 | 2.0.0-beta.1 | MVP, premier lot (expérimentation D-47) | Connexion Google (Supabase), sauvegarde en ligne des albums et synchronisation entre appareils, « Mes albums » / « Partagés avec moi », « Donner mon avis » (EV-53), promesse de non-suppression (EV-57 en partie) ; D-52 provisoire | Livrée le 20/12 (PR #39, correctif #40), recette de Richard à venir |
 | 2.0.0-beta.2 | Accueil et accès (D-53) | Page d'accueil de présentation (raison d'être, envie) ; connexion Google obligatoire pour la bibliothèque, les albums et l'avis ; albums déjà sur l'appareil rattachés au compte ; un second compte sur le même appareil ne reçoit jamais les albums du premier | Livrée le 20/12 (PR #41) ; recettée par Richard (fiche EXP-1, 20/12) |
 | 2.0.0-beta.3 | Correctif A-v200b2-01, 02 | Ambrea relit les albums en ligne quand on y revient (fenêtre ou onglet) et toutes les minutes tant qu'il est affiché ; l'éditeur ouvert prend la version plus récente arrivée d'un autre appareil au lieu de l'écraser | Correctif du 21/12 |
+| 2.0.0-beta.4 | Lot « compte » (D-55, D-57 à D-60) | Un seul « Se connecter » : Google ou code à 6 chiffres par e-mail (EV-75) ; bibliothèque à l'ouverture, plus d'« Accueil » (EV-76) ; nuage de sauvegarde à la place de « Mettre à jour maintenant » (EV-77, 78) ; copie des albums dans « Mon compte » (EV-79) ; ✓ des légendes (EV-81) ; avis simplifié (EV-83) | En développement (21/12) ; recette groupée avec 2.0.0-beta.5 (D-57) |
 
 ## Registre des évolutions
 
@@ -152,15 +153,15 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-72 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
 | EV-73 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
 | EV-74 | Domaine Ambrea : écran de consentement Google sans « supabase.co » (connexion Google faite par Ambrea avec `signInWithIdToken`, marque validée par Google) et service d'envoi d'e-mails | Fiche EXP-1 (21/12) ; D-56 | Avant ouverture publique | Reportée |
-| EV-75 | Un seul bouton « Se connecter » : Google et lien magique par e-mail | Fiche EXP-1 ; D-55 | MVP 2.0 | Décidée |
-| EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Proposée |
-| EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Proposée |
-| EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Proposée |
-| EV-79 | Sauvegardes manuelles (importer, exporter) retirées de l'écran principal, gardées dans « Mon compte » comme copie de pérennité (EV-57) | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-75 | Un seul bouton « Se connecter » : Google et code à 6 chiffres par e-mail | Fiche EXP-1 ; D-55, D-58 | MVP 2.0 | Développée en 2.0.0-beta.4 |
+| EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
+| EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
+| EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
+| EV-79 | Sauvegardes manuelles (importer, exporter) retirées de l'écran principal, gardées dans « Mon compte » comme copie de pérennité (EV-57) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-80 | Photos rangées automatiquement par année, puis par lieu (GPS, nom de lieu hors ligne) | Fiche EXP-1 ; lien IDEA-01 | V1 3.0 | Proposée |
-| EV-81 | Bouton ✓ pour valider une légende | Fiche EXP-1 | MVP 2.0 | Proposée |
+| EV-81 | Bouton ✓ pour valider une légende | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-82 | Ouvrir l'album exporté tout de suite après le téléchargement | Fiche EXP-1 ; brainstorming export à organiser | MVP 2.0 | Proposée |
-| EV-83 | Avis : sans prénom si connecté, une seule forme (étoiles + commentaire), « mission de test » supprimée | Fiche EXP-1 ; EV-53 | MVP 2.0 | Proposée |
+| EV-83 | Avis : sans prénom si connecté, une seule forme (étoiles + commentaire), « mission de test » supprimée | Fiche EXP-1 ; EV-53 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-84 | Avis : capture d'écran jointe (image vérifiée, 5 Mo, métadonnées retirées, stockage privé, limite par compte) | Fiche EXP-1 | MVP 2.0 | Proposée |
 | EV-85 | Stockage des photos des albums chez Ambrea (D-54) : copie des seules photos d'album et de leurs miniatures, règles d'accès par ligne sur le stockage, copie supprimée quand la photo ne figure plus dans aucun album ; règles 3 et 5 du CLAUDE.md adaptées | Fiche EXP-1 ; D-54 | MVP 2.0 | Décidée |
 | EV-86 | Google Drive comme source de photos (clé API déjà posée) | D-54 | MVP 2.0 | Planifiée |

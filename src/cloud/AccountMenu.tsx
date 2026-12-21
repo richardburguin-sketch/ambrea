@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { Dialog } from '../ui/Dialog';
 import { useAccount } from './account';
+import { BackupControls } from '../albums/BackupControls';
 import { FeedbackDialog } from './FeedbackDialog';
+import { SignInDialog } from './SignInDialog';
 
 /**
  * « Mon compte » in the app bar (MVP, EV-54): sign in with Google to keep the albums online, see
@@ -18,22 +20,12 @@ export function AccountMenu() {
   const lastSync = useAccount((s) => s.lastSync);
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const signedIn = status === 'signedIn';
   const initial = (name ?? email ?? '?').trim().charAt(0).toUpperCase();
   const time = lastSync
     ? new Intl.DateTimeFormat(currentLanguage(), { timeStyle: 'short' }).format(lastSync)
     : '';
-
-  const signIn = async () => {
-    setFailed(false);
-    try {
-      await useAccount.getState().signIn();
-    } catch (error) {
-      console.error('Ambrea: sign in', error);
-      setFailed(true);
-    }
-  };
 
   return (
     <>
@@ -95,13 +87,6 @@ export function AccountMenu() {
               <div className="account__actions">
                 <button
                   type="button"
-                  className="button button--secondary"
-                  onClick={() => void useAccount.getState().syncNow()}
-                >
-                  {t('account.syncNow')}
-                </button>
-                <button
-                  type="button"
                   className="button button--quiet"
                   onClick={() => void useAccount.getState().signOut()}
                 >
@@ -118,17 +103,18 @@ export function AccountMenu() {
                 type="button"
                 className="button"
                 disabled={status === 'loading'}
-                onClick={() => void signIn()}
+                onClick={() => {
+                  setOpen(false);
+                  setSigningIn(true);
+                }}
               >
-                {t('account.signIn')}
+                {t('signIn.title')}
               </button>
-              {failed && (
-                <p className="export__warn" role="alert">
-                  {t('account.signInFailed')}
-                </p>
-              )}
             </>
           )}
+          <hr className="account__rule" />
+          {/* EV-79: the manual copy, kept as the promise that albums never disappear (EV-57) */}
+          <BackupControls />
           <hr className="account__rule" />
           <button
             type="button"
@@ -144,6 +130,7 @@ export function AccountMenu() {
         </Dialog>
       )}
       {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
+      {signingIn && <SignInDialog onClose={() => setSigningIn(false)} />}
     </>
   );
 }
