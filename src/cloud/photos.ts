@@ -1,0 +1,318 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Album } from '../albums/types';
+import { CLOUD_SOURCE_ID, useLibrary } from '../library/store';
+import type { PhotoRecord } from '../library/types';
+import type { PhotoSource, SourceEntry } from '../sources/PhotoSource';
+import { liveSource, registerSource, unregisterSource } from '../sources/registry';
+import { getDb } from '../storage/db';
+
+/**
+ * The photos used in albums, kept in the account's private storage (D-54, D-57, D-62 à D-65):
+ * the original file and its thumbnail, so an album is whole on every device and prints from any
+ * screen. Albums keep referencing them by fingerprint (CLAUDE.md rule 5).
+ */
+
+export const BUCKET = 'album-photos';
+/** The source of the photos that came from the storage: « Photos de vos albums » */
+export { CLOUD_SOURCE_ID };
+/** Supabase's free offer, for the whole project (D-62) */
+export const STORAGE_LIMIT = 1024 ** 3;
+/** From this share of the limit, « Mon compte » warns (D-62) */
+export const STORAGE_WARNING = 0.8;
+
+/** A row of `album_photos`: what another device needs to show the photo */
+export interface RemotePhoto {
+  fingerprint: string;
+  size: number;
+  name: string;
+  mime: string;
+  width: number;
+  height: number;
+  orientation: number;
+  taken_at: number;
+  date_estimated: boolean;
+}
+
+const FINGERPRINT = /^[0-9a-f]{16,128}$/;
+export const originalPath = (userId: string, fingerprint: string) => `${userId}/${fingerprint}`;
+export const thumbnailPath = (userId: string, fingerprint: string) =>
+  `${userId}/${fingerprint}.thumb`;
+export const cloudPhotoId = (fingerprint: string) => `${CLOUD_SOURCE_ID}|${fingerprint}`;
+
+/** The fingerprints an album uses: its photos and its pages (read defensively: rows from online) */
+export function albumFingerprints(albums: Iterable<Partial<Pick<Album, 'items' | 'layout'>>>) {
+  const found = new Set<string>();
+  const add = (value: unknown) => {
+    if (typeof value === 'string' && FINGERPRINT.test(value)) found.add(value);
+  };
+  for (const album of albums) {
+    if (Array.isArray(album.items)) for (const item of album.items) add(item?.fingerprint);
+    const pages = album.layout?.pages;
+    if (Array.isArray(pages))
+      for (const page of pages)
+        if (Array.isArray(page?.slots)) for (const slot of page.slots) add(slot?.fingerprint);
+  }
+  return found;
+}
+
+export interface PhotoPlan {
+  /** Used by an album, not stored yet, and this device has it: sent (D-63, D-65) */
+  upload: string[];
+  /** Stored, and no album uses it any more, deleted ones kept online included: removed (D-64) */
+  remove: string[];
+  /** Stored, used by an album here, missing on this device: its thumbnail is fetched */
+  fetch: RemotePhoto[];
+  /** Came from the storage, but no longer stored or no longer needed here: forgotten here */
+  forget: string[];
+}
+
+/**
+ * What to send, remove, fetch and forget (UT-B5-01).
+ * - `referenced`: every album of the account, deleted ones kept online included;
+ * - `active`: the albums shown on this device;
+ * - `here`: the photos this device can read itself (not those from the storage);
+ * - `fromCloud`: the photos from the storage already on this device.
+ */
+export function planPhotos(input: {
+  referenced: Set<string>;
+  active: Set<string>;
+  stored: RemotePhoto[];
+  here: Set<string>;
+  fromCloud: Set<string>;
+}): PhotoPlan {
+  const stored = new Map(input.stored.map((row) => [row.fingerprint, row]));
+  const upload = [...input.referenced].filter((fp) => !stored.has(fp) && input.here.has(fp));
+  const remove = [...stored.keys()].filter((fp) => !input.referenced.has(fp));
+  const fetch = [...stored.values()].filter(
+    (row) =>
+      input.referenced.has(row.fingerprint) &&
+      input.active.has(row.fingerprint) &&
+      !input.here.has(row.fingerprint) &&
+      !input.fromCloud.has(row.fingerprint),
+  );
+  const forget = [...input.fromCloud].filter(
+    (fp) =>
+      !stored.has(fp) || !input.referenced.has(fp) || !input.active.has(fp) || input.here.has(fp),
+  );
+  return { upload: upload.sort(), remove: remove.sort(), fetch, forget: forget.sort() };
+}
+
+/** The library record of a photo that came from the storage */
+export function cloudRecord(row: RemotePhoto, now = Date.now()): PhotoRecord {
+  return {
+    id: cloudPhotoId(row.fingerprint),
+    sourceId: CLOUD_SOURCE_ID,
+    path: row.fingerprint,
+    name: row.name,
+    size: row.size,
+    lastModified: row.taken_at,
+    fingerprint: row.fingerprint,
+    takenAt: row.taken_at,
+    dateEstimated: row.date_estimated,
+    dateSource: row.date_estimated ? 'file' : 'exif',
+    width: row.width,
+    height: row.height,
+    orientation: row.orientation,
+    isPortrait: row.height > row.width,
+    status: 'ok',
+    screenshot: false,
+    favorite: false,
+    indexedAt: now,
+  };
+}
+
+/** Storage refused for lack of room (free offer, D-62): told as « full », nothing lost here */
+export class StorageFullError extends Error {
+  constructor() {
+    super('storage-full');
+    this.name = 'StorageFullError';
+  }
+}
+
+function isFull(error: unknown): boolean {
+  const { statusCode, status, message } = (error ?? {}) as {
+    statusCode?: string | number;
+    status?: number;
+    message?: string;
+  };
+  return (
+    String(statusCode) === '413' ||
+    status === 413 ||
+    /quota|exceeded|too large|payload too large/i.test(message ?? '')
+  );
+}
+
+function alreadyThere(error: unknown): boolean {
+  const { statusCode, status, message } = (error ?? {}) as {
+    statusCode?: string | number;
+    status?: number;
+    message?: string;
+  };
+  return (
+    String(statusCode) === '409' ||
+    status === 409 ||
+    /already exists|duplicate/i.test(message ?? '')
+  );
+}
+
+/**
+ * The storage, seen as a source of photos: originals are read from it, never written to the
+ * device's disk (rule 1: nothing to write there anyway).
+ */
+export class CloudPhotoSource implements PhotoSource {
+  readonly kind = 'cloud' as const;
+  readonly id = CLOUD_SOURCE_ID;
+  readonly label = '';
+
+  constructor(
+    private readonly client: SupabaseClient,
+    private readonly userId: string,
+  ) {}
+
+  async *listFiles(): AsyncIterable<SourceEntry> {
+    // Nothing to analyse: the photos come with their details from the storage
+  }
+
+  async getFile(path: string): Promise<File | null> {
+    if (!FINGERPRINT.test(path)) return null;
+    const { data, error } = await this.client.storage
+      .from(BUCKET)
+      .download(originalPath(this.userId, path));
+    if (error || !data) return null;
+    const record = useLibrary.getState().photos.find((p) => p.id === cloudPhotoId(path));
+    return new File([data], record?.name ?? path, {
+      type: data.type,
+      lastModified: record?.lastModified ?? Date.now(),
+    });
+  }
+
+  async hasReadAccess(): Promise<boolean> {
+    return true;
+  }
+
+  async requestReadAccess(): Promise<boolean> {
+    return true;
+  }
+}
+
+export function attachCloudSource(client: SupabaseClient, userId: string): void {
+  registerSource(new CloudPhotoSource(client, userId));
+}
+
+export async function detachCloudSource(): Promise<void> {
+  unregisterSource(CLOUD_SOURCE_ID);
+  // Signed out (shared device): the photos from the storage leave this device (TF-B5-08)
+  await useLibrary.getState().removeCloudPhotos();
+}
+
+export interface PhotoSyncResult {
+  /** Bytes kept for the account after this round (D-62) */
+  usedBytes: number;
+}
+
+/**
+ * One round: removes what no album uses, forgets and fetches here, then sends what is missing,
+ * one photo at a time; `onLeft` tells how many are still to send. `alive` stops it after a
+ * sign-out. A photo cut halfway is sent again next round: its row is written last.
+ */
+export async function syncPhotos(options: {
+  client: SupabaseClient;
+  userId: string;
+  localAlbums: Album[];
+  remoteAlbums: { data: unknown }[];
+  alive(): boolean;
+  onLeft(count: number): void;
+}): Promise<PhotoSyncResult> {
+  const { client, userId, alive, onLeft } = options;
+  const storage = client.storage.from(BUCKET);
+  const { data, error } = await client
+    .from('album_photos')
+    .select('fingerprint, size, name, mime, width, height, orientation, taken_at, date_estimated');
+  if (error) throw error;
+  let stored = (data ?? []) as RemotePhoto[];
+  const active = albumFingerprints(options.localAlbums);
+  const referenced = new Set([
+    ...active,
+    ...albumFingerprints(
+      options.remoteAlbums.map(
+        (row) => (row.data ?? {}) as Partial<Pick<Album, 'items' | 'layout'>>,
+      ),
+    ),
+  ]);
+  const library = useLibrary.getState();
+  const local = new Map<string, PhotoRecord>();
+  const fromCloud = new Set<string>();
+  for (const photo of library.photos) {
+    if (photo.status !== 'ok' || !photo.fingerprint) continue;
+    if (photo.sourceId === CLOUD_SOURCE_ID) fromCloud.add(photo.fingerprint);
+    else if (liveSource(photo.sourceId) && !local.has(photo.fingerprint))
+      local.set(photo.fingerprint, photo);
+  }
+  const plan = planPhotos({ referenced, active, stored, here: new Set(local.keys()), fromCloud });
+
+  if (plan.remove.length > 0 && alive()) {
+    const paths = plan.remove.flatMap((fp) => [
+      originalPath(userId, fp),
+      thumbnailPath(userId, fp),
+    ]);
+    const { error: removeError } = await storage.remove(paths);
+    if (removeError) throw removeError;
+    const { error: deleteError } = await client
+      .from('album_photos')
+      .delete()
+      .in('fingerprint', plan.remove);
+    if (deleteError) throw deleteError;
+    stored = stored.filter((row) => !plan.remove.includes(row.fingerprint));
+  }
+  if (plan.forget.length > 0 && alive()) await library.removeCloudPhotos(plan.forget);
+
+  for (const row of plan.fetch) {
+    if (!alive()) break;
+    const { data: thumb } = await storage.download(thumbnailPath(userId, row.fingerprint));
+    // Without its thumbnail, the photo still comes: the original is read when shown in large
+    await useLibrary
+      .getState()
+      .putCloudPhotos([{ record: cloudRecord(row), thumbnail: thumb ?? null }]);
+  }
+
+  const db = await getDb();
+  let left = plan.upload.length;
+  onLeft(left);
+  for (const fp of plan.upload) {
+    if (!alive()) break;
+    const photo = local.get(fp)!;
+    const file = await liveSource(photo.sourceId)?.getFile(photo.path);
+    if (file) {
+      const send = async (path: string, body: Blob, type: string) => {
+        const { error: uploadError } = await storage.upload(path, body, {
+          contentType: type || 'application/octet-stream',
+          upsert: false,
+        });
+        if (uploadError && !alreadyThere(uploadError))
+          throw isFull(uploadError) ? new StorageFullError() : uploadError;
+      };
+      await send(originalPath(userId, fp), file, file.type);
+      const thumb = await db.get('thumbnails', photo.id);
+      if (thumb) await send(thumbnailPath(userId, fp), thumb.blob, thumb.blob.type || 'image/jpeg');
+      const row: RemotePhoto = {
+        fingerprint: fp,
+        size: file.size,
+        name: (photo.name || fp).slice(0, 255),
+        mime: (file.type || 'application/octet-stream').slice(0, 100),
+        width: photo.width,
+        height: photo.height,
+        orientation: photo.orientation >= 1 && photo.orientation <= 8 ? photo.orientation : 1,
+        taken_at: photo.takenAt,
+        date_estimated: photo.dateEstimated,
+      };
+      const { error: insertError } = await client
+        .from('album_photos')
+        .insert({ ...row, user_id: userId });
+      if (insertError && insertError.code !== '23505') throw insertError;
+      stored = [...stored.filter((r) => r.fingerprint !== fp), row];
+    }
+    onLeft(--left);
+  }
+  onLeft(0);
+  return { usedBytes: stored.reduce((sum, row) => sum + row.size, 0) };
+}

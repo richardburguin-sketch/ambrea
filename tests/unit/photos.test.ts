@@ -1,0 +1,215 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Album } from '../../src/albums/types';
+import {
+  albumFingerprints,
+  BUCKET,
+  CLOUD_SOURCE_ID,
+  cloudRecord,
+  detachCloudSource,
+  planPhotos,
+  StorageFullError,
+  syncPhotos,
+  type RemotePhoto,
+} from '../../src/cloud/photos';
+import { resetLibraryForTests, useLibrary } from '../../src/library/store';
+import type { PhotoRecord } from '../../src/library/types';
+import type { PhotoSource } from '../../src/sources/PhotoSource';
+import { clearLiveSourcesForTests, liveSource, registerSource } from '../../src/sources/registry';
+import { getDb } from '../../src/storage/db';
+
+// Lot 2.0.0-beta.5 « stockage » (campagne TF-B5, D-54, D-62 à D-65)
+
+const FP = (n: number) => n.toString(16).padStart(64, 'a');
+const album = (fps: string[], pages: string[] = []): Album =>
+  ({
+    id: 'album:x',
+    schemaVersion: 2,
+    title: 'x',
+    format: 'square-30',
+    createdAt: 1,
+    updatedAt: 1,
+    items: fps.map((fingerprint) => ({ fingerprint, addedAt: 1 })),
+    layout: {
+      pages: [{ template: 't', slots: pages.map((fingerprint) => ({ fingerprint })), texts: [] }],
+    },
+  }) as unknown as Album;
+const remote = (fp: string, size = 1000): RemotePhoto => ({
+  fingerprint: fp,
+  size,
+  name: `${fp.slice(-4)}.jpg`,
+  mime: 'image/jpeg',
+  width: 400,
+  height: 300,
+  orientation: 1,
+  taken_at: 1_700_000_000_000,
+  date_estimated: false,
+});
+const localPhoto = (fp: string, sourceId = 'folder:1'): PhotoRecord =>
+  ({
+    ...cloudRecord(remote(fp)),
+    id: `${sourceId}|${fp}.jpg`,
+    sourceId,
+    path: `${fp}.jpg`,
+  }) as PhotoRecord;
+
+afterEach(() => {
+  resetLibraryForTests();
+  clearLiveSourcesForTests();
+});
+
+describe('Ce qu’on envoie, retire, récupère (UT-B5-01)', () => {
+  it('UT-B5-01 sends what albums use, removes what no album uses, fetches what is missing here', () => {
+    const a = FP(1);
+    const b = FP(2);
+    const c = FP(3);
+    const d = FP(4);
+    const e = FP(5);
+    // Album photos and pages, rows from online read defensively
+    expect(
+      albumFingerprints([album([a], [b]), { items: [{ fingerprint: '<x>' }] } as never]),
+    ).toEqual(new Set([a, b]));
+    const plan = planPhotos({
+      // a, b in an album shown here; c only in an album deleted but kept online (D-41, D-64)
+      referenced: new Set([a, b, c, e]),
+      active: new Set([a, b, e]),
+      stored: [remote(b), remote(c), remote(d), remote(e)],
+      here: new Set([a]),
+      fromCloud: new Set([d]),
+    });
+    expect(plan.upload).toEqual([a]); // in an album, here, not stored yet (D-63, D-65)
+    expect(plan.remove).toEqual([d]); // stored, no album at all (D-64); c stays
+    expect(plan.fetch.map((r) => r.fingerprint).sort()).toEqual([b, e].sort());
+    expect(plan.forget).toEqual([d]); // no longer stored
+    // A photo found again on this device: the one from the storage is forgotten here
+    expect(
+      planPhotos({
+        referenced: new Set([a]),
+        active: new Set([a]),
+        stored: [remote(a)],
+        here: new Set([a]),
+        fromCloud: new Set([a]),
+      }),
+    ).toMatchObject({ upload: [], fetch: [], forget: [a] });
+  });
+});
+
+/** The service, answered here: what is asked, and what comes back */
+function fakeService(stored: RemotePhoto[], options: { full?: boolean } = {}) {
+  const calls: string[] = [];
+  const files = new Map<string, Blob>();
+  const client = {
+    from: () => ({
+      select: async () => ({ data: stored, error: null }),
+      insert: async (row: RemotePhoto) => {
+        calls.push(`insert:${row.fingerprint}`);
+        return { error: null };
+      },
+      delete: () => ({
+        in: async (_: string, fps: string[]) => {
+          calls.push(`delete:${fps.join(',')}`);
+          return { error: null };
+        },
+      }),
+    }),
+    storage: {
+      from: (bucket: string) => {
+        expect(bucket).toBe(BUCKET);
+        return {
+          upload: async (path: string, body: Blob) => {
+            if (options.full) return { error: { statusCode: '413', message: 'Payload too large' } };
+            calls.push(`upload:${path}`);
+            files.set(path, body);
+            return { error: null };
+          },
+          remove: async (paths: string[]) => {
+            calls.push(`remove:${paths.join(',')}`);
+            return { error: null };
+          },
+          download: async (path: string) => ({
+            data: new Blob([`thumb ${path}`], { type: 'image/jpeg' }),
+          }),
+        };
+      },
+    },
+  } as unknown as SupabaseClient;
+  return { client, calls, files };
+}
+
+function folderSource(fp: string): PhotoSource {
+  return {
+    id: 'folder:1',
+    kind: 'local-folder',
+    label: 'Photos',
+    listFiles: async function* () {},
+    getFile: async () => new File(['original bytes'], `${fp}.jpg`, { type: 'image/jpeg' }),
+    hasReadAccess: async () => true,
+    requestReadAccess: async () => true,
+  };
+}
+
+describe('Envoi et récupération (UT-B5-02)', () => {
+  it('UT-B5-02 sends the original and its thumbnail, then the row; fetches the photos missing here; a full storage says so', async () => {
+    const mine = FP(1);
+    const theirs = FP(2);
+    const old = FP(3);
+    const db = await getDb();
+    await db.put('thumbnails', {
+      id: localPhoto(mine).id,
+      blob: new Blob(['t'], { type: 'image/jpeg' }),
+    });
+    registerSource(folderSource(mine));
+    useLibrary.setState({ photos: [localPhoto(mine)] });
+    const left: number[] = [];
+    const service = fakeService([remote(theirs, 2000), remote(old, 5000)]);
+
+    const result = await syncPhotos({
+      client: service.client,
+      userId: 'u1',
+      localAlbums: [album([mine, theirs])],
+      remoteAlbums: [],
+      alive: () => true,
+      onLeft: (n) => left.push(n),
+    });
+    expect(service.calls).toEqual([
+      `remove:u1/${old},u1/${old}.thumb`,
+      `delete:${old}`,
+      `upload:u1/${mine}`,
+      `upload:u1/${mine}.thumb`,
+      `insert:${mine}`,
+    ]);
+    expect(left).toEqual([1, 0, 0]);
+    // The photo from the other device is here, under « Photos de vos albums », with its thumbnail
+    const fetched = useLibrary.getState().photos.find((p) => p.fingerprint === theirs)!;
+    expect(fetched).toMatchObject({ sourceId: CLOUD_SOURCE_ID, path: theirs, status: 'ok' });
+    expect(await db.get('thumbnails', fetched.id)).toBeDefined();
+    expect(result.usedBytes).toBe(2000 + 'original bytes'.length);
+
+    // Storage full: told as such, nothing changes here
+    const full = fakeService([], { full: true });
+    useLibrary.setState({ photos: [localPhoto(mine)] });
+    await expect(
+      syncPhotos({
+        client: full.client,
+        userId: 'u1',
+        localAlbums: [album([mine])],
+        remoteAlbums: [],
+        alive: () => true,
+        onLeft: () => {},
+      }),
+    ).rejects.toBeInstanceOf(StorageFullError);
+    expect(useLibrary.getState().photos.map((p) => p.id)).toEqual([localPhoto(mine).id]);
+  });
+
+  it('UT-B5-03 signed out, the photos from the storage and their thumbnails leave the device; the others stay', async () => {
+    const mine = FP(1);
+    const theirs = FP(2);
+    await useLibrary
+      .getState()
+      .putCloudPhotos([{ record: cloudRecord(remote(theirs)), thumbnail: new Blob(['t']) }]);
+    useLibrary.setState((s) => ({ photos: [...s.photos, localPhoto(mine)] }));
+    await detachCloudSource();
+    expect(liveSource(CLOUD_SOURCE_ID)).toBeUndefined();
+    expect(useLibrary.getState().photos.map((p) => p.fingerprint)).toEqual([mine]);
+    expect(await (await getDb()).get('thumbnails', `${CLOUD_SOURCE_ID}|${theirs}`)).toBeUndefined();
+  });
+});

@@ -6,8 +6,18 @@ import { useAccount, type SyncState } from './account';
 
 type Shown = 'saved' | 'saving' | 'offline' | 'error';
 
-/** The state the cloud shows: « idle » reads as saved only once something was saved */
-export function shownState(sync: SyncState, lastSync: number | null): Shown {
+/**
+ * The state the cloud shows: « idle » reads as saved only once something was saved; photos still
+ * to send (D-63) read as saving; a full storage (D-62) as « to try again ».
+ */
+export function shownState(
+  sync: SyncState,
+  lastSync: number | null,
+  photos: { left: number; storage: 'ok' | 'full' | 'error' } = { left: 0, storage: 'ok' },
+): Shown {
+  if (sync === 'offline' || sync === 'error') return sync;
+  if (sync === 'saving' || photos.left > 0) return 'saving';
+  if (photos.storage !== 'ok') return 'error';
   if (sync === 'idle') return lastSync ? 'saved' : 'saving';
   return sync;
 }
@@ -22,16 +32,22 @@ export function CloudStatus() {
   const signedIn = useAccount((s) => s.status === 'signedIn');
   const sync = useAccount((s) => s.sync);
   const lastSync = useAccount((s) => s.lastSync);
+  const left = useAccount((s) => s.photosLeft);
+  const storage = useAccount((s) => s.storage);
   const [open, setOpen] = useState(false);
   if (!signedIn) return null;
-  const state = shownState(sync, lastSync);
+  const state = shownState(sync, lastSync, { left, storage });
   const time = lastSync
     ? new Intl.DateTimeFormat(currentLanguage(), { timeStyle: 'short' }).format(lastSync)
     : '';
   const explain =
-    state === 'saved' && !time
-      ? t('cloud.explain.savedNoTime')
-      : t(`cloud.explain.${state}`, { time });
+    state === 'saving' && left > 0
+      ? t('cloud.explain.photos', { count: left })
+      : state === 'error' && storage === 'full'
+        ? t('cloud.explain.full')
+        : state === 'saved' && !time
+          ? t('cloud.explain.savedNoTime')
+          : t(`cloud.explain.${state}`, { time });
 
   return (
     <>

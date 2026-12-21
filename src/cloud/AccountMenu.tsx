@@ -5,7 +5,9 @@ import { Dialog } from '../ui/Dialog';
 import { useAccount } from './account';
 import { BackupControls } from '../albums/BackupControls';
 import { FeedbackDialog } from './FeedbackDialog';
+import { STORAGE_LIMIT, STORAGE_WARNING } from './photos';
 import { SignInDialog } from './SignInDialog';
+import { PrivacyDialog } from '../app/PrivacyDialog';
 
 /**
  * « Mon compte » in the app bar (MVP, EV-54): sign in with Google to keep the albums online, see
@@ -21,6 +23,14 @@ export function AccountMenu() {
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  const usedBytes = useAccount((s) => s.usedBytes);
+  const storage = useAccount((s) => s.storage);
+  const share = usedBytes === null ? 0 : usedBytes / STORAGE_LIMIT;
+  const megabytes = (bytes: number) =>
+    new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 0 }).format(
+      bytes / 1024 ** 2,
+    );
   const signedIn = status === 'signedIn';
   const initial = (name ?? email ?? '?').trim().charAt(0).toUpperCase();
   const time = lastSync
@@ -83,6 +93,32 @@ export function AccountMenu() {
                 {t(`account.sync.${sync}`, { time })}
               </p>
               <p className="field__help">{t('account.photosStay')}</p>
+              {/* D-62: the room taken by the photos of the albums, and a warning from 80 % */}
+              {usedBytes !== null && (
+                <div className="account__storage" data-testid="storage-gauge">
+                  <p>
+                    {t('account.storage.used', {
+                      used: megabytes(usedBytes),
+                      total: megabytes(STORAGE_LIMIT),
+                    })}
+                  </p>
+                  <meter
+                    className="account__meter"
+                    min={0}
+                    max={1}
+                    low={STORAGE_WARNING}
+                    high={0.95}
+                    optimum={0}
+                    value={Math.min(1, share)}
+                    aria-label={t('account.storage.label')}
+                  />
+                  {(share >= STORAGE_WARNING || storage === 'full') && (
+                    <p className="export__warn" role="alert">
+                      {t(storage === 'full' ? 'account.storage.full' : 'account.storage.almost')}
+                    </p>
+                  )}
+                </div>
+              )}
               <p className="field__help">{t('account.promise')}</p>
               <div className="account__actions">
                 <button
@@ -119,6 +155,17 @@ export function AccountMenu() {
           <button
             type="button"
             className="button button--quiet"
+            data-testid="privacy-open"
+            onClick={() => {
+              setOpen(false);
+              setPrivacy(true);
+            }}
+          >
+            {t('privacy.open')}
+          </button>
+          <button
+            type="button"
+            className="button button--quiet"
             data-testid="feedback-open"
             onClick={() => {
               setOpen(false);
@@ -131,6 +178,7 @@ export function AccountMenu() {
       )}
       {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
       {signingIn && <SignInDialog onClose={() => setSigningIn(false)} />}
+      {privacy && <PrivacyDialog onClose={() => setPrivacy(false)} />}
     </>
   );
 }

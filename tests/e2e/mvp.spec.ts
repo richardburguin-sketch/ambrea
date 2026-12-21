@@ -15,7 +15,8 @@ test.describe('MVP – compte et avis', () => {
     expect(requests.filter((url) => url.includes('supabase'))).toEqual([]);
     await page.getByTestId('account-button').click();
     const dialog = page.getByRole('dialog', { name: 'Vos albums, sur tous vos appareils' });
-    await expect(dialog).toContainText('Vos photos restent sur vos appareils');
+    // EV-88: the photos of the albums are kept online, the others stay on the devices (D-54)
+    await expect(dialog).toContainText('Les autres photos restent sur vos appareils');
     // One « Se connecter » for Google and the e-mail code (EV-75)
     await expect(dialog.getByRole('button', { name: 'Se connecter' })).toBeVisible();
     // Back closes the window (A-RM-01)

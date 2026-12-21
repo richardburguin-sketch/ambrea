@@ -411,8 +411,9 @@ test('E2E-J35-09 the start screen says why Ambrea exists and how to start; once 
   await expect(page.locator('.home__lead')).toContainText('souvenirs intemporels');
   await expect(page.getByRole('heading', { level: 2, name: 'Démarrer en 3 étapes' })).toBeVisible();
   await expect(page.locator('.home__steps li')).toHaveCount(3);
+  // EV-88: the photos of the albums are also kept online (D-54)
   await expect(page.locator('.home__hint')).toHaveText(
-    'Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais.',
+    'Ambrea ne modifie jamais vos photos. Celles de vos albums sont aussi gardées en ligne, pour vous seul.',
   );
   await choosePhotos(page, fixturePhotos(2));
   // No « Accueil » any more: the library is the first screen (EV-76)

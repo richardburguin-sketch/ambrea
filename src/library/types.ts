@@ -46,8 +46,10 @@ export interface PhotoRecord {
 /**
  * 'device-copy': photos chosen one by one (« Choisir des photos »), copied once in the browser's
  * private storage because a phone cannot read them again after a reload (D-21).
+ * 'cloud': photos of the albums kept in the account's storage, fetched on a device without them
+ * (D-54); never listed among the folders.
  */
-export type SourceKind = 'local-folder' | 'file-input' | 'device-copy';
+export type SourceKind = 'local-folder' | 'file-input' | 'device-copy' | 'cloud';
 
 export interface SourceRecord {
   id: string;

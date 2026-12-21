@@ -37,7 +37,7 @@
         "text": "Ambrea lays out the photos for you. All that is left is to print or share the album."
       }
     },
-    "trust": "Your photos stay on your device, and Ambrea never changes them."
+    "trust": "Ambrea never changes your photos. Those of your albums are also kept online, for you only."
   },
   "nav": {
     "label": "Main navigation",
@@ -493,7 +493,7 @@
     "title": "Your albums, on all your devices",
     "titleSignedIn": "My account",
     "why": "With your Google account, your albums are also kept online: you find them again on your phone and on your computer.",
-    "photosStay": "Your photos stay on your devices: only the albums (layout, captions) are kept online.",
+    "photosStay": "The photos of your albums are kept online, as original files and for you only. The other photos stay on your devices.",
     "signIn": "Continue with Google",
     "signInFailed": "Signing in could not start. Check your Internet connection and try again.",
     "signOut": "Sign out",
@@ -505,7 +505,13 @@
       "offline": "Offline: your albums will be saved as soon as the connection is back.",
       "error": "The online save did not go through. Your albums are safe on this device."
     },
-    "promise": "Ambrea never deletes an album without your consent. Signed in, an album you delete goes from your devices but stays kept online."
+    "promise": "Ambrea never deletes an album without your consent. Signed in, an album you delete goes from your devices but stays kept online.",
+    "storage": {
+      "label": "Room used by the photos of your albums",
+      "used": "Photos of your albums: {{used}} MB used out of {{total}} MB.",
+      "almost": "The room is almost full: soon, new photos of your albums cannot be kept online. They will stay on this device.",
+      "full": "The room is full: new photos of your albums are no longer kept online. They stay on this device, nothing is lost."
+    }
   },
   "feedback": {
     "open": "Give my opinion",
@@ -545,9 +551,9 @@
       }
     },
     "trust": {
-      "title": "Your photos stay with you",
-      "photos": "Your photos never leave your devices, and Ambrea never changes them.",
-      "albums": "Only your albums (layout, captions) are kept online, and only you can see them.",
+      "title": "Your memories, kept safe",
+      "photos": "The photos of your albums are kept by Ambrea, in Europe, and only you can see them. The others stay on your devices.",
+      "albums": "Your albums follow you on every screen: phone, tablet and computer.",
       "never": "Ambrea never deletes an album without your consent."
     },
     "family": {
@@ -600,8 +606,41 @@
       "savedNoTime": "Your albums are saved online. You find them on all your devices.",
       "saving": "Ambrea is saving your latest changes online.",
       "offline": "No Internet connection. Your albums stay on this device and will be saved as soon as it is back.",
-      "error": "The last online save did not work. Your albums are safe on this device; Ambrea will try again by itself."
+      "error": "The last online save did not work. Your albums are safe on this device; Ambrea will try again by itself.",
+      "photos_one": "Ambrea is sending {{count}} photo of your albums, so you find it on all your devices.",
+      "photos_other": "Ambrea is sending {{count}} photos of your albums, so you find them on all your devices.",
+      "full": "The storage is full: the latest photos of your albums are not kept online. They stay on this device, nothing is lost."
     },
     "close": "Close"
+  },
+  "privacy": {
+    "open": "Privacy",
+    "title": "Privacy",
+    "close": "Close",
+    "intro": "Ambrea is made to keep your memories, not to use them. Here is what we keep, and why.",
+    "account": {
+      "title": "Your account",
+      "text": "Your e-mail address and your name, given by Google when you sign in, are only used to know it is you."
+    },
+    "albums": {
+      "title": "Your albums",
+      "text": "The layout, the captions and the list of photos of each album are kept online, so you find them on all your devices."
+    },
+    "photos": {
+      "title": "The photos of your albums",
+      "text": "Every photo you put in an album is also kept by Ambrea, as the original file with a thumbnail. The other photos of your library stay on your devices: they are never sent."
+    },
+    "where": {
+      "title": "Where, and who can see it",
+      "text": "Everything is hosted in Europe (in Paris), by Supabase. Only you can see it: no other user, no advertiser. Ambrea uses no audience tracking and never changes your photos."
+    },
+    "delete": {
+      "title": "Deleting",
+      "text": "Take a photo out of all your albums: its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account included, write to us from « Give my opinion »."
+    },
+    "beta": {
+      "title": "Demonstration version",
+      "text": "Ambrea is being tested: this page may change, and we will let you know of any change."
+    }
   }
 }

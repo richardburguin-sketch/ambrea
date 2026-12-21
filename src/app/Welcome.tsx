@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '../cloud/account';
 import { SignInDialog } from '../cloud/SignInDialog';
+import { PrivacyDialog } from './PrivacyDialog';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 
 /** The three reasons to use Ambrea (brand values: preserve, pass on, simplicity) */
@@ -17,6 +18,7 @@ export function Welcome() {
   const restoring = useAccount((s) => s.status === 'loading');
   // « Se connecter » opens one window for Google and the e-mail code (EV-75, D-58)
   const [signingIn, setSigningIn] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
 
   if (restoring) {
     return (
@@ -73,6 +75,15 @@ export function Welcome() {
           <li>{t('welcome.trust.albums')}</li>
           <li>{t('welcome.trust.never')}</li>
         </ul>
+        {/* EV-88: what is kept, where, and for whom; read without any account or sending */}
+        <button
+          type="button"
+          className="link-button"
+          data-testid="welcome-privacy"
+          onClick={() => setPrivacy(true)}
+        >
+          {t('privacy.open')}
+        </button>
       </section>
 
       <section className="welcome__section" aria-labelledby="welcome-family">
@@ -92,6 +103,7 @@ export function Welcome() {
         {cta('bottom')}
       </section>
       {signingIn && <SignInDialog onClose={() => setSigningIn(false)} />}
+      {privacy && <PrivacyDialog onClose={() => setPrivacy(false)} />}
     </main>
   );
 }

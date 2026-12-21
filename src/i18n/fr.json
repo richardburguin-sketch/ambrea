@@ -37,7 +37,7 @@
         "text": "Ambrea place les photos pour vous. Il ne reste qu'à imprimer ou partager l'album."
       }
     },
-    "trust": "Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais."
+    "trust": "Ambrea ne modifie jamais vos photos. Celles de vos albums sont aussi gardées en ligne, pour vous seul."
   },
   "nav": {
     "label": "Navigation principale",
@@ -493,7 +493,7 @@
     "title": "Vos albums, sur tous vos appareils",
     "titleSignedIn": "Mon compte",
     "why": "Avec votre compte Google, vos albums sont aussi gardés en ligne : vous les retrouvez sur votre téléphone et sur votre ordinateur.",
-    "photosStay": "Vos photos restent sur vos appareils : seuls les albums (mise en page, légendes) sont gardés en ligne.",
+    "photosStay": "Les photos de vos albums sont gardées en ligne, en fichier d'origine et pour vous seul. Les autres photos restent sur vos appareils.",
     "signIn": "Continuer avec Google",
     "signInFailed": "La connexion n'a pas pu démarrer. Vérifiez votre connexion à Internet et réessayez.",
     "signOut": "Se déconnecter",
@@ -505,7 +505,13 @@
       "offline": "Hors ligne : vos albums seront sauvegardés dès le retour de la connexion.",
       "error": "La sauvegarde en ligne n'a pas abouti. Vos albums sont bien gardés sur cet appareil."
     },
-    "promise": "Ambrea ne supprime jamais un album sans votre accord. Connecté, un album que vous supprimez disparaît de vos appareils mais reste gardé en ligne."
+    "promise": "Ambrea ne supprime jamais un album sans votre accord. Connecté, un album que vous supprimez disparaît de vos appareils mais reste gardé en ligne.",
+    "storage": {
+      "label": "Espace utilisé par les photos de vos albums",
+      "used": "Photos de vos albums : {{used}} Mo utilisés sur {{total}} Mo.",
+      "almost": "L'espace est presque plein : bientôt, les nouvelles photos de vos albums ne pourront plus être gardées en ligne. Elles resteront sur cet appareil.",
+      "full": "L'espace est plein : les nouvelles photos de vos albums ne sont plus gardées en ligne. Elles restent sur cet appareil, rien n'est perdu."
+    }
   },
   "feedback": {
     "open": "Donner mon avis",
@@ -545,9 +551,9 @@
       }
     },
     "trust": {
-      "title": "Vos photos restent chez vous",
-      "photos": "Vos photos ne quittent jamais vos appareils, et Ambrea ne les modifie jamais.",
-      "albums": "Seuls vos albums (mise en page, légendes) sont gardés en ligne, et vous seul y avez accès.",
+      "title": "Vos souvenirs, en sécurité",
+      "photos": "Les photos de vos albums sont gardées chez Ambrea, en Europe, et vous seul y avez accès. Les autres restent sur vos appareils.",
+      "albums": "Vos albums vous suivent sur tous vos écrans : téléphone, tablette et ordinateur.",
       "never": "Ambrea ne supprime jamais un album sans votre accord."
     },
     "family": {
@@ -600,8 +606,41 @@
       "savedNoTime": "Vos albums sont sauvegardés en ligne. Vous les retrouvez sur tous vos appareils.",
       "saving": "Ambrea sauvegarde vos derniers changements en ligne.",
       "offline": "Pas de connexion à Internet. Vos albums restent sur cet appareil et seront sauvegardés dès son retour.",
-      "error": "La dernière sauvegarde en ligne n'a pas abouti. Vos albums sont bien sur cet appareil ; Ambrea réessaiera tout seul."
+      "error": "La dernière sauvegarde en ligne n'a pas abouti. Vos albums sont bien sur cet appareil ; Ambrea réessaiera tout seul.",
+      "photos_one": "Ambrea envoie {{count}} photo de vos albums, pour les retrouver sur tous vos appareils.",
+      "photos_other": "Ambrea envoie {{count}} photos de vos albums, pour les retrouver sur tous vos appareils.",
+      "full": "L'espace de stockage est plein : les dernières photos de vos albums ne sont pas gardées en ligne. Elles restent sur cet appareil, rien n'est perdu."
     },
     "close": "Fermer"
+  },
+  "privacy": {
+    "open": "Confidentialité",
+    "title": "Confidentialité",
+    "close": "Fermer",
+    "intro": "Ambrea est fait pour garder vos souvenirs, pas pour les exploiter. Voici ce que nous gardons, et pourquoi.",
+    "account": {
+      "title": "Votre compte",
+      "text": "Votre adresse e-mail et votre nom, transmis par Google à la connexion, servent seulement à vous reconnaître."
+    },
+    "albums": {
+      "title": "Vos albums",
+      "text": "La mise en page, les légendes et la liste des photos de chaque album sont gardées en ligne, pour que vous les retrouviez sur tous vos appareils."
+    },
+    "photos": {
+      "title": "Les photos de vos albums",
+      "text": "Chaque photo que vous mettez dans un album est aussi gardée chez Ambrea, en fichier d'origine avec une miniature. Les autres photos de votre bibliothèque restent sur vos appareils : elles ne sont jamais envoyées."
+    },
+    "where": {
+      "title": "Où, et qui y a accès",
+      "text": "Tout est hébergé en Europe (à Paris), chez Supabase. Vous seul y avez accès : ni les autres utilisateurs, ni des annonceurs. Ambrea n'utilise aucun outil de mesure d'audience et ne modifie jamais vos photos."
+    },
+    "delete": {
+      "title": "Supprimer",
+      "text": "Retirez une photo de tous vos albums : sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte compris, écrivez-nous depuis « Donner mon avis »."
+    },
+    "beta": {
+      "title": "Version de démonstration",
+      "text": "Ambrea est en cours de test : cette page pourra évoluer, et nous vous préviendrons de tout changement."
+    }
   }
 }
