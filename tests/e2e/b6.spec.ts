@@ -101,7 +101,8 @@ test.describe('Lot « finitions » (2.0.0-beta.6)', () => {
     const opening = context.waitForEvent('page');
     await dialog.getByRole('button', { name: 'Ouvrir le PDF' }).click();
     const tab = await opening;
-    expect(tab.url()).toMatch(/^blob:/);
+    // The new tab gets its address a moment after it opens
+    await expect.poll(() => tab.url()).toMatch(/^blob:/);
     await tab.close();
     await dialog.getByRole('button', { name: 'Fermer' }).click();
 
