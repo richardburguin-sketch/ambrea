@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-60 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
+| **v0.7** | 21/12/2026 | Journal des décisions à jour jusqu'à D-61 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -303,6 +303,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-58 | 21/12/2026 | Connexion par e-mail : la personne reçoit un **code à 6 chiffres** qu'elle recopie dans Ambrea (`signInWithOtp` puis `verifyOtp`), et non un lien magique ; modèles d'e-mail de Supabase (« Magic Link » et « Confirm signup ») à mettre à jour avec le code | Lot 2.0.0-beta.4 ; un lien ouvert depuis l'appli de messagerie du téléphone s'ouvre souvent dans un autre navigateur, et la connexion échoue ; le code marche quel que soit l'appareil où l'on lit l'e-mail. Précise D-55 |
 | D-59 | 21/12/2026 | Envoi des e-mails de connexion : on garde l'envoi intégré à Supabase pour la recette (quelques e-mails par heure pour tout le site) | Décision de Richard ; un service d'envoi viendra avec le domaine (EV-74, D-56). En recette, prévoir peu de connexions par e-mail d'affilée |
 | D-60 | 21/12/2026 | État de la sauvegarde (EV-78) : un petit nuage dans la barre du haut, juste à gauche du bouton du compte, avec trois états (sauvegardé, en cours, hors ligne) et une courte explication au toucher | Lot 2.0.0-beta.4 ; toujours visible, aussi sur téléphone ; remplace « Mettre à jour maintenant » (EV-77) |
+| D-61 | 21/12/2026 | La connexion par code e-mail (D-58) est **développée mais masquée** en 2.0.0-beta.4 (réglage de construction `VITE_EMAIL_CODE`, actif seulement pour les tests) : la version publiée se connecte avec Google seul | Supabase n'autorise pas à modifier ses modèles d'e-mail avec son propre envoi (D-59) : son e-mail ne contient qu'un lien, en anglais, sans code. Choix de Richard le 21/12. Activée avec un envoi d'e-mails à Ambrea (domaine, EV-74), EV-90 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

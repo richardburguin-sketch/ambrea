@@ -4,6 +4,13 @@ import { Dialog } from '../ui/Dialog';
 import { useAccount } from './account';
 
 type Step = 'choose' | 'code';
+
+/**
+ * Sign-in by e-mail code (D-58), not published yet (D-61): Supabase's own e-mails carry a link
+ * only and cannot be changed without an e-mail service of Ambrea's (with the domain, EV-74).
+ * Built and tested (E2E build: `VITE_EMAIL_CODE=1`), shown once that service is in place.
+ */
+export const EMAIL_CODE = import.meta.env.VITE_EMAIL_CODE === '1';
 type Failure = 'rate' | 'invalidCode' | 'failed' | 'google' | null;
 
 /** A plausible address: something@something.something, no space */
@@ -28,7 +35,13 @@ export function failureOf(error: unknown, step: Step): Exclude<Failure, null | '
  * « Se connecter » (EV-75, D-55, D-58): one window for every way in. Google, or a 6-digit code
  * sent by e-mail and typed here; the code works whatever device or browser reads the e-mail.
  */
-export function SignInDialog({ onClose }: { onClose(): void }) {
+export function SignInDialog({
+  onClose,
+  emailCode = EMAIL_CODE,
+}: {
+  onClose(): void;
+  emailCode?: boolean;
+}) {
   const { t } = useTranslation();
   const id = useId();
   const [step, setStep] = useState<Step>('choose');
@@ -114,34 +127,38 @@ export function SignInDialog({ onClose }: { onClose(): void }) {
           >
             {t('account.signIn')}
           </button>
-          <p className="signin__or" aria-hidden="true">
-            {t('signIn.or')}
-          </p>
-          <form className="signin__form" onSubmit={(event) => void sendCode(event)}>
-            <label className="field">
-              <span className="field__label">{t('signIn.emailLabel')}</span>
-              <input
-                id={`${id}-email`}
-                className="field__input"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={254}
-                autoFocus={back}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </label>
-            <button
-              type="submit"
-              className="button button--secondary"
-              disabled={busy || !plausibleEmail(email)}
-            >
-              {t(busy ? 'signIn.sending' : 'signIn.sendCode')}
-            </button>
-          </form>
+          {emailCode && (
+            <>
+              <p className="signin__or" aria-hidden="true">
+                {t('signIn.or')}
+              </p>
+              <form className="signin__form" onSubmit={(event) => void sendCode(event)}>
+                <label className="field">
+                  <span className="field__label">{t('signIn.emailLabel')}</span>
+                  <input
+                    id={`${id}-email`}
+                    className="field__input"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={254}
+                    autoFocus={back}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="button button--secondary"
+                  disabled={busy || !plausibleEmail(email)}
+                >
+                  {t(busy ? 'signIn.sending' : 'signIn.sendCode')}
+                </button>
+              </form>
+            </>
+          )}
           {alert}
         </div>
       ) : (

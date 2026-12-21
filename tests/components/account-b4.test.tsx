@@ -79,7 +79,7 @@ describe('Connexion par code (EV-75, D-58)', () => {
     setCloudForTests(fake);
     await useAlbums.getState().create('Vacances');
     const onClose = vi.fn();
-    render(<SignInDialog onClose={onClose} />);
+    render(<SignInDialog onClose={onClose} emailCode />);
 
     const send = screen.getByRole('button', { name: 'Recevoir un code par e-mail' });
     await user.type(screen.getByLabelText('Votre adresse e-mail'), 'marie@exemple');
@@ -103,6 +103,12 @@ describe('Connexion par code (EV-75, D-58)', () => {
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(useAccount.getState()).toMatchObject({ status: 'signedIn', email: 'marie@example.com' });
     await vi.waitFor(() => expect(pushed).toBe(1));
+  });
+
+  it('UT-B4-04 (D-61) until Ambrea has its own e-mail service, the window offers Google only', () => {
+    render(<SignInDialog onClose={() => {}} emailCode={false} />);
+    expect(screen.getByRole('button', { name: 'Continuer avec Google' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Votre adresse e-mail')).not.toBeInTheDocument();
   });
 
   it('UT-B4-03 addresses and errors in words one can act on (D-59)', () => {
