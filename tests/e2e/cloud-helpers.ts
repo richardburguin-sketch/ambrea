@@ -113,6 +113,20 @@ export async function answerSupabase(
         contentType: 'application/json',
         body: JSON.stringify(albums),
       });
+    if (route.request().method() === 'PATCH') {
+      // PATCH …?id=eq.<id>&deleted=eq.true (« Supprimer définitivement »): an empty trace
+      const query = new URL(route.request().url()).searchParams;
+      const id = query.get('id')?.replace(/^eq\./, '');
+      const row = albums.find((a) => (a as { id: string }).id === id) as
+        { id: string; deleted: boolean; erased?: boolean } | undefined;
+      const ok = !!row && row.deleted && !row.erased;
+      if (ok) Object.assign(row!, route.request().postDataJSON());
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(ok ? [{ id }] : []),
+      });
+    }
     const body = route.request().postDataJSON() as { id: string } | { id: string }[];
     const rows = Array.isArray(body) ? body : [body];
     for (const row of rows) {

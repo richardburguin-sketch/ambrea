@@ -50,6 +50,11 @@ interface AccountState {
   deletedAlbums(): Promise<DeletedAlbum[]>;
   /** Brings a deleted album back, here and on every device (EV-72, D-70) */
   restoreAlbum(id: string): Promise<void>;
+  /**
+   * Erases a deleted album for good (EV-97, D-73): only one already deleted; the copies of its
+   * photos used by no other album then leave the storage (D-64).
+   */
+  eraseAlbum(id: string): Promise<void>;
   syncNow(): Promise<void>;
 }
 
@@ -123,7 +128,7 @@ async function exchange(
 ): Promise<{ data: unknown }[] | null> {
   const { data, error } = await client
     .from('albums')
-    .select('id, data, schema_version, updated_at, deleted');
+    .select('id, data, schema_version, updated_at, deleted, erased');
   if (error) throw error;
   if (run !== generation) return null;
   const remote = (data ?? []) as RemoteAlbum[];
@@ -375,11 +380,11 @@ export const useAccount = create<AccountState>()((set, get) => ({
     const client = await cloud();
     const { data, error } = await client
       .from('albums')
-      .select('id, data, schema_version, updated_at, deleted')
+      .select('id, data, schema_version, updated_at, deleted, erased')
       .eq('deleted', true);
     if (error) throw error;
     return ((data ?? []) as RemoteAlbum[])
-      .filter((row) => row.deleted)
+      .filter((row) => row.deleted && !row.erased)
       .flatMap((row) => {
         const album = readRemoteAlbum(row);
         return album
@@ -414,6 +419,26 @@ export const useAccount = create<AccountState>()((set, get) => ({
       .upsert({ ...toRow(restored), user_id: session.user.id });
     if (upsertError) throw upsertError;
     await useAlbums.getState().importAlbums([restored]);
+  },
+
+  async eraseAlbum(id) {
+    if (!session) return;
+    if (useAlbums.getState().albums.some((album) => album.id === id))
+      throw new Error('album still in use');
+    const client = await cloud();
+    // An empty trace, newer than the deletion (D-73, review of PR #54): « deleted » means an album
+    // in use is never erased in one step; the server checks it too, and keeps the trace empty
+    const { data, error } = await client
+      .from('albums')
+      .update({ erased: true, data: {}, updated_at: Date.now() })
+      .eq('id', id)
+      .eq('deleted', true)
+      .select('id');
+    if (error) throw error;
+    // Restored meanwhile on another device, or refused: nothing was erased, and it is said
+    if (!data || data.length === 0) throw new Error('album not erased');
+    // The next round frees the copies of its photos (D-64)
+    await get().syncNow();
   },
 
   async signOut() {
@@ -498,7 +523,6 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', comeBack);
 }
 
-/** Tests only */
 /** Tests only: a session for this user id, without the service */
 export function setSessionForTests(userId: string): void {
   session = { user: { id: userId } } as Session;

@@ -8,7 +8,8 @@ import {
 import { resetAccountForTests, setSessionForTests, useAccount } from '../../src/cloud/account';
 import { setCloudForTests } from '../../src/cloud/client';
 import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
-import type { RemoteAlbum } from '../../src/cloud/sync';
+import { planSync, type RemoteAlbum } from '../../src/cloud/sync';
+import type { Album } from '../../src/albums/types';
 
 // Lot 2.0.0-beta.6 « finitions » (campagne TF-B6, D-70, D-72)
 
@@ -78,6 +79,73 @@ describe('Restaurer un album (EV-72, D-70)', () => {
     const back = useAlbums.getState().albums.find((a) => a.id === 'album:new')!;
     expect(back.title).toBe('Plage');
     expect(back.updatedAt).toBeGreaterThan(200);
+  });
+});
+
+describe('Supprimer définitivement (EV-97, D-73)', () => {
+  it('UT-B7-01 only an album already deleted is erased, as an empty trace; an album in use never; nothing erased is said', async () => {
+    const calls: unknown[] = [];
+    let matched = true;
+    const fake = {
+      from: (table: string) => ({
+        update: (values: unknown) => ({
+          eq: (column: string, value: unknown) => ({
+            eq: (column2: string, value2: unknown) => ({
+              select: async () => {
+                calls.push({ table, values, where: [column, value, column2, value2] });
+                return { data: matched ? [{ id: value }] : [], error: null };
+              },
+            }),
+          }),
+        }),
+        select: async () => ({ data: [], error: null }),
+        upsert: async () => ({ error: null }),
+      }),
+    } as unknown as SupabaseClient;
+    setCloudForTests(fake);
+    setSessionForTests('u1');
+    const inUse = (await useAlbums.getState().create('Ici'))!;
+    await expect(useAccount.getState().eraseAlbum(inUse.id)).rejects.toThrow('album still in use');
+    await useAccount.getState().eraseAlbum('album:old');
+    expect(calls).toEqual([
+      {
+        table: 'albums',
+        values: expect.objectContaining({ erased: true, data: {} }),
+        where: ['id', 'album:old', 'deleted', true],
+      },
+    ]);
+    // Restored on another device meanwhile: nothing erased, and it is said
+    matched = false;
+    await expect(useAccount.getState().eraseAlbum('album:old')).rejects.toThrow('album not erased');
+  });
+
+  it('UT-B7-02 (review of PR #54) an erased album is removed from a device that still has it, even changed since, and never sent back', () => {
+    const mine = {
+      id: 'album:x',
+      schemaVersion: 2,
+      title: 'x',
+      format: 'square-30',
+      createdAt: 1,
+      updatedAt: 999,
+      items: [],
+    } as unknown as Album;
+    const plan = planSync(
+      [mine],
+      [
+        {
+          id: 'album:x',
+          data: {},
+          schema_version: 2,
+          updated_at: 500,
+          deleted: true,
+          erased: true,
+        },
+      ],
+      new Set(['album:x']),
+      100,
+    );
+    expect(plan.removeHere).toEqual(['album:x']);
+    expect(plan.push).toEqual([]);
   });
 });
 

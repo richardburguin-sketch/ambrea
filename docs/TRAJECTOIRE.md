@@ -46,6 +46,7 @@
 | 2.0.0-beta.4 | Lot « compte » (D-55, D-57 à D-60) | Un seul « Se connecter » (EV-75 ; code par e-mail développé mais masqué, D-61) ; bibliothèque à l'ouverture, plus d'« Accueil » (EV-76) ; nuage de sauvegarde à la place de « Mettre à jour maintenant » (EV-77, 78) ; copie des albums dans « Mon compte » (EV-79) ; ✓ des légendes (EV-81) ; avis simplifié (EV-83) | En développement (21/12) ; recette groupée avec 2.0.0-beta.5 (D-57) |
 | 2.0.0-beta.5 | Lot « stockage » (D-54, D-57, D-62 à D-65) | Photos des albums gardées chez Ambrea en fichier d'origine avec leur miniature, envoyées dès l'entrée dans un album, récupérées sur les autres appareils (« Photos de vos albums »), retirées quand plus aucun album ne les utilise (EV-85) ; jauge d'espace dans « Mon compte » ; politique de confidentialité et textes de l'accueil (EV-88) | En développement (21/12) ; recette groupée avec 2.0.0-beta.4 (D-57) |
 | 2.0.0-beta.6 | Lot « finitions » (D-66 à D-72) | Textes de l'accueil, version A (EV-92) ; logiciels libres et licences (EV-94) ; « Mon compte › Albums supprimés » et « Restaurer » (EV-72) ; « Ouvrir le PDF » après l'export (EV-82) ; capture d'écran dans l'avis (EV-84) | En développement (21/12) ; recette groupée des versions 2.0.0-beta.3 à 2.0.0-beta.6 (D-69) |
+| 2.0.0-beta.7 | « Supprimer définitivement » (D-73) | Dans « Mon compte › Albums supprimés », après confirmation : album effacé du serveur, copies de ses photos libérées (EV-97) | En développement (21/12) ; recette groupée des versions 2.0.0-beta.3 à 2.0.0-beta.7 |
 
 ## Registre des évolutions
 
@@ -161,6 +162,9 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-92 | Textes de la page d'accueil, version A (titre positif, « Transmettre » sur l'album imprimé, « Partout avec vous ») | Fiche EXP-1 (M1) ; D-66 | MVP 2.0.0-beta.6 | Développée en 2.0.0-beta.6 |
 | EV-93 | Refonte de l'export après une séance de travail (3 pistes) : reprend EV-82, A-v200b2-03 (avertissements avant export) et D-51 | Fiche EXP-1 (M3) ; D-67 | MVP 2.0, après la séance | Planifiée |
 | EV-94 | Citer les bibliothèques et leurs licences dans l'application (libheif LGPL, polices) | D-68 | MVP 2.0.0-beta.6 | Développée en 2.0.0-beta.6 |
+| EV-95 | Espace gestionnaire, V1 : rôle « gestionnaire » réservé au compte de Richard (attribué côté serveur, jamais par le site), règles d'accès qui lui ouvrent les données en lecture, journal de ses actions ; tableau de bord des comptes, de l'espace utilisé par compte, des albums, des avis et de leurs captures ; comptes inactifs : relance, puis suppression après un délai annoncé (RGPD) | Demande de Richard le 21/12 ; D-74 | V1 3.0 | Planifiée |
+| EV-96 | Espace gestionnaire, V2 : suivi des albums commandés, de l'impression et de l'expédition, avec l'imprimeur partenaire | Demande de Richard le 21/12 ; D-74 | V2 4.0 | Planifiée |
+| EV-97 | « Supprimer définitivement » un album supprimé (revient sur D-43) : confirmation irréversible, effacement du serveur, copies de ses photos libérées (D-64) | Demande de Richard le 21/12 ; D-73 | MVP 2.0.0-beta.7 | Développée en 2.0.0-beta.7 |
 | EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
@@ -180,7 +184,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 
 ## Prochaines étapes
 
-1. **2.0.0-beta.6 « finitions »** (D-69) : textes de l'accueil (EV-92), ouvrir le PDF exporté (EV-82), capture d'écran dans l'avis (EV-84), restaurer un album supprimé (EV-72), licences (EV-94).
-2. **Recette groupée** des versions 2.0.0-beta.3 à 2.0.0-beta.6 (fiche commune, TF-B4, TF-B5, TF-B6) : à faire dès la beta.6 en ligne, avant tout nouveau lot.
+1. **2.0.0-beta.7** : « Supprimer définitivement » (EV-97, D-73).
+2. **Recette groupée** des versions 2.0.0-beta.3 à 2.0.0-beta.7 (fiche commune, TF-B4 à TF-B7), avant tout nouveau lot.
 3. **Séance de travail « export »** (D-67), puis EV-93.
-4. Ensuite : EV-73, EV-86 (Google Drive), 0.9.1 (EV-19, 28, 50, 51), puis EV-80, EV-87, EV-89 en V1 ; EV-74, EV-90 et EV-91 avant toute ouverture au-delà de la famille.
+4. Ensuite : EV-73, EV-86 (Google Drive), 0.9.1 (EV-19, 28, 50, 51), puis EV-80, EV-87, EV-89 et l'espace gestionnaire (EV-95) en V1, son suivi des commandes (EV-96) en V2 ; EV-74, EV-90 et EV-91 avant toute ouverture au-delà de la famille.

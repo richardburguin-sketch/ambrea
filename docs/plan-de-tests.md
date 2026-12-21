@@ -235,3 +235,13 @@ Tests modifiés (textes changés par EV-88, aucun supprimé) : E2E-MVP-01 et E2E
 | E2E-B6-01 à 05 | E2E | TF-B6-01 à 03, 05 à 08 : textes de l'accueil et logiciels libres, albums supprimés et restauration, « Ouvrir le PDF », capture sans métadonnées dans le dossier du compte, refus d'un fichier qui n'est pas une image, accessibilité et 360 px |
 
 Tests modifiés (textes changés par D-66, aucun supprimé) : E2E-ACC-01, E2E-ACC-02, E2E-B5-05 (7 sections dans « Confidentialité »).
+
+## 2.0.0-beta.7 – « Supprimer définitivement » (D-73)
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B7-01 | Unitaire | TF-B7-03 : seul un album déjà supprimé est effacé, en trace vide (filtre `deleted = true`) ; un album en usage, jamais ; rien d'effacé est signalé |
+| UT-B7-02 | Unitaire | Relecture PR #54 : un album effacé quitte un appareil qui l'a encore, même modifié depuis, et n'est jamais renvoyé |
+| E2E-B7-01 | E2E | TF-B7-01, 02 : confirmation irréversible, « Annuler » sans effet ; album effacé du serveur ; copies de ses seules photos retirées, celles d'un autre album gardées |
+
+Textes modifiés : « Albums supprimés » (introduction) et « Confidentialité › Supprimer » (D-73 revient sur D-43).
