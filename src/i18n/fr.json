@@ -552,7 +552,7 @@
     },
     "trust": {
       "title": "Vos souvenirs, en sécurité",
-      "photos": "Les photos de vos albums sont gardées chez Ambrea, en Europe, et vous seul y avez accès. Les autres restent sur vos appareils.",
+      "photos": "Les photos de vos albums sont gardées chez Ambrea, en Europe, dans un espace privé lié à votre compte. Les autres restent sur vos appareils.",
       "albums": "Vos albums vous suivent sur tous vos écrans : téléphone, tablette et ordinateur.",
       "never": "Ambrea ne supprime jamais un album sans votre accord."
     },
@@ -628,15 +628,15 @@
     },
     "photos": {
       "title": "Les photos de vos albums",
-      "text": "Chaque photo que vous mettez dans un album est aussi gardée chez Ambrea, en fichier d'origine avec une miniature. Les autres photos de votre bibliothèque restent sur vos appareils : elles ne sont jamais envoyées."
+      "text": "Chaque photo que vous mettez dans un album est aussi gardée chez Ambrea, en fichier d'origine avec une miniature. Le fichier d'origine garde ses informations de prise de vue, dont le lieu si votre téléphone l'a noté. Les autres photos de votre bibliothèque restent sur vos appareils : elles ne sont jamais envoyées."
     },
     "where": {
       "title": "Où, et qui y a accès",
-      "text": "Tout est hébergé en Europe (à Paris), chez Supabase. Vous seul y avez accès : ni les autres utilisateurs, ni des annonceurs. Ambrea n'utilise aucun outil de mesure d'audience et ne modifie jamais vos photos."
+      "text": "Tout est hébergé en Europe (à Paris), chez Supabase, dans un espace privé lié à votre compte : aucun autre utilisateur n'y a accès, ni aucun annonceur. Ambrea n'utilise aucun outil de mesure d'audience et ne modifie jamais vos photos."
     },
     "delete": {
       "title": "Supprimer",
-      "text": "Retirez une photo de tous vos albums : sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte compris, écrivez-nous depuis « Donner mon avis »."
+      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, et ses photos avec lui, pour que rien ne se perde par erreur. Pour tout supprimer, compte compris, écrivez-nous depuis « Donner mon avis »."
     },
     "beta": {
       "title": "Version de démonstration",

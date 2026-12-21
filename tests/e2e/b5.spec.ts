@@ -164,7 +164,9 @@ test.describe('Lot « stockage » (2.0.0-beta.5)', () => {
     await page.goto('./');
     await expect(page.getByRole('heading', { name: 'Vos souvenirs, en sécurité' })).toBeVisible();
     await expect(
-      page.getByText('Les photos de vos albums sont gardées chez Ambrea, en Europe'),
+      page.getByText(
+        'Les photos de vos albums sont gardées chez Ambrea, en Europe, dans un espace privé',
+      ),
     ).toBeVisible();
     await page.getByTestId('welcome-privacy').click();
     const dialog = page.getByRole('dialog', { name: 'Confidentialité' });

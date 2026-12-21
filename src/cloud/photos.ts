@@ -34,6 +34,24 @@ export interface RemotePhoto {
 }
 
 const FINGERPRINT = /^[0-9a-f]{16,128}$/;
+/** What the bucket accepts (migration 20261221090000): checked before sending, never blocking */
+export const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const ACCEPTED_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/heic',
+  'image/heif',
+  'image/avif',
+  'image/tiff',
+  '',
+  'application/octet-stream',
+]);
+/** A file the storage would refuse (too big, not a photo): left on the device, the queue goes on */
+export function sendable(file: Pick<File, 'size' | 'type'>): boolean {
+  return file.size > 0 && file.size <= MAX_FILE_BYTES && ACCEPTED_TYPES.has(file.type);
+}
 export const originalPath = (userId: string, fingerprint: string) => `${userId}/${fingerprint}`;
 export const thumbnailPath = (userId: string, fingerprint: string) =>
   `${userId}/${fingerprint}.thumb`;
@@ -220,6 +238,11 @@ export async function syncPhotos(options: {
   userId: string;
   localAlbums: Album[];
   remoteAlbums: { data: unknown }[];
+  /**
+   * Reads the albums online again, right before removing anything: another device may have just
+   * put the photo in an album (review of PR #50). Without it, `remoteAlbums` is used.
+   */
+  readRemoteAlbums?(): Promise<{ data: unknown }[]>;
   alive(): boolean;
   onLeft(count: number): void;
 }): Promise<PhotoSyncResult> {
@@ -229,7 +252,8 @@ export async function syncPhotos(options: {
     .from('album_photos')
     .select('fingerprint, size, name, mime, width, height, orientation, taken_at, date_estimated');
   if (error) throw error;
-  let stored = (data ?? []) as RemotePhoto[];
+  // Rows read again defensively: their fingerprints make paths (review of PR #50)
+  let stored = ((data ?? []) as RemotePhoto[]).filter((row) => FINGERPRINT.test(row.fingerprint));
   const active = albumFingerprints(options.localAlbums);
   const referenced = new Set([
     ...active,
@@ -250,6 +274,15 @@ export async function syncPhotos(options: {
   }
   const plan = planPhotos({ referenced, active, stored, here: new Set(local.keys()), fromCloud });
 
+  if (plan.remove.length > 0 && alive() && options.readRemoteAlbums) {
+    // Still used by no album, as the albums stand online right now (D-64)
+    const fresh = albumFingerprints(
+      (await options.readRemoteAlbums()).map(
+        (row) => (row.data ?? {}) as Partial<Pick<Album, 'items' | 'layout'>>,
+      ),
+    );
+    plan.remove = plan.remove.filter((fp) => !fresh.has(fp) && !active.has(fp));
+  }
   if (plan.remove.length > 0 && alive()) {
     const paths = plan.remove.flatMap((fp) => [
       originalPath(userId, fp),
@@ -282,7 +315,9 @@ export async function syncPhotos(options: {
     if (!alive()) break;
     const photo = local.get(fp)!;
     const file = await liveSource(photo.sourceId)?.getFile(photo.path);
-    if (file) {
+    if (file && !sendable(file))
+      console.warn('Ambrea: album photo kept on this device only (size or type)', photo.name);
+    else if (file) {
       const send = async (path: string, body: Blob, type: string) => {
         const { error: uploadError } = await storage.upload(path, body, {
           contentType: type || 'application/octet-stream',

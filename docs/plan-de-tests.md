@@ -220,6 +220,7 @@ Tests modifiés (comportement changé par décision, aucun supprimé) : E2E-MVP-
 | UT-B5-01 | Unitaire | TF-B5-01 : ce qu'on envoie, retire, récupère et oublie ; albums supprimés gardés en ligne comptés (D-64) |
 | UT-B5-02 | Unitaire | TF-B5-02, 03, 05 : original, miniature puis ligne ; photos récupérées sous « Photos de vos albums » ; stockage plein signalé, rien de perdu |
 | UT-B5-03 | Unitaire | TF-B5-08 : à la déconnexion, les photos venues du stockage quittent l'appareil |
+| UT-B5-05 | Unitaire | Relecture PR #50 : fichier refusé laissé sur l'appareil sans bloquer la file ; albums relus juste avant toute suppression |
 | UT-B5-04 | Composant | Nuage : envoi des photos en cours, stockage plein |
 | E2E-B5-01 à 06 | E2E | TF-B5-02 à 07, 09 : envoi, deuxième appareil (deux contextes de navigateur), retrait et album supprimé gardé, jauge et alerte à 80 %, accueil et confidentialité (FR, EN, sans requête), accessibilité et 360 px |
 

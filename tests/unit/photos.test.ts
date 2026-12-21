@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Album } from '../../src/albums/types';
 import {
   albumFingerprints,
+  MAX_FILE_BYTES,
+  sendable,
   BUCKET,
   CLOUD_SOURCE_ID,
   cloudRecord,
@@ -198,6 +200,25 @@ describe('Envoi et récupération (UT-B5-02)', () => {
       }),
     ).rejects.toBeInstanceOf(StorageFullError);
     expect(useLibrary.getState().photos.map((p) => p.id)).toEqual([localPhoto(mine).id]);
+  });
+
+  it('UT-B5-05 (review of PR #50) a file the storage would refuse stays here, and the queue goes on; a photo just put in an album elsewhere is not removed', async () => {
+    expect(sendable({ size: 1000, type: 'image/jpeg' })).toBe(true);
+    expect(sendable({ size: MAX_FILE_BYTES + 1, type: 'image/jpeg' })).toBe(false);
+    expect(sendable({ size: 1000, type: 'video/mp4' })).toBe(false);
+    const old = FP(3);
+    const service = fakeService([remote(old)]);
+    await syncPhotos({
+      client: service.client,
+      userId: 'u1',
+      localAlbums: [],
+      remoteAlbums: [],
+      // Read again just before removing: another device has put it in an album meanwhile
+      readRemoteAlbums: async () => [{ data: album([old]) }],
+      alive: () => true,
+      onLeft: () => {},
+    });
+    expect(service.calls).toEqual([]);
   });
 
   it('UT-B5-03 signed out, the photos from the storage and their thumbnails leave the device; the others stay', async () => {

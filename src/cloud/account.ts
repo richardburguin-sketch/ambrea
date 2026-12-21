@@ -170,6 +170,11 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
           userId,
           localAlbums: useAlbums.getState().albums,
           remoteAlbums,
+          readRemoteAlbums: async () => {
+            const { data, error } = await client.from('albums').select('data');
+            if (error) throw error;
+            return (data ?? []) as { data: unknown }[];
+          },
           alive,
           onLeft: (photosLeft) => alive() && useAccount.setState({ photosLeft }),
         });

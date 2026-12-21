@@ -156,6 +156,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-74 | Domaine Ambrea : écran de consentement Google sans « supabase.co » (connexion Google faite par Ambrea avec `signInWithIdToken`, marque validée par Google) et service d'envoi d'e-mails | Fiche EXP-1 (21/12) ; D-56 | Avant ouverture publique | Reportée |
 | EV-75 | Un seul bouton « Se connecter » : Google et code à 6 chiffres par e-mail | Fiche EXP-1 ; D-55, D-58, D-61 | MVP 2.0 | Développée en 2.0.0-beta.4 (code e-mail masqué, EV-90) |
 | EV-90 | Activer la connexion par code e-mail : envoi d'e-mails à Ambrea (SMTP), modèles « Magic Link » et « Confirm signup » en FR/EN avec le code, réglage `VITE_EMAIL_CODE` au déploiement | D-61 | Avec EV-74 | Planifiée |
+| EV-91 | Quota réel par compte dans le stockage (contrôle relié à la taille des objets du seau), miniatures comptées dans la jauge, lecture paginée au-delà de 1 000 lignes, renvoi d'une miniature manquante | Relecture de la PR #50 | Avant l'ouverture au-delà de la famille | Planifiée |
 | EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |

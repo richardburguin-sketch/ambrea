@@ -552,7 +552,7 @@
     },
     "trust": {
       "title": "Your memories, kept safe",
-      "photos": "The photos of your albums are kept by Ambrea, in Europe, and only you can see them. The others stay on your devices.",
+      "photos": "The photos of your albums are kept by Ambrea, in Europe, in a private space tied to your account. The others stay on your devices.",
       "albums": "Your albums follow you on every screen: phone, tablet and computer.",
       "never": "Ambrea never deletes an album without your consent."
     },
@@ -628,15 +628,15 @@
     },
     "photos": {
       "title": "The photos of your albums",
-      "text": "Every photo you put in an album is also kept by Ambrea, as the original file with a thumbnail. The other photos of your library stay on your devices: they are never sent."
+      "text": "Every photo you put in an album is also kept by Ambrea, as the original file with a thumbnail. The original file keeps its shooting details, including the place if your phone noted it. The other photos of your library stay on your devices: they are never sent."
     },
     "where": {
       "title": "Where, and who can see it",
-      "text": "Everything is hosted in Europe (in Paris), by Supabase. Only you can see it: no other user, no advertiser. Ambrea uses no audience tracking and never changes your photos."
+      "text": "Everything is hosted in Europe (in Paris), by Supabase, in a private space tied to your account: no other user can see it, nor any advertiser. Ambrea uses no audience tracking and never changes your photos."
     },
     "delete": {
       "title": "Deleting",
-      "text": "Take a photo out of all your albums: its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account included, write to us from « Give my opinion »."
+      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, so nothing is lost by mistake. To delete everything, account included, write to us from « Give my opinion »."
     },
     "beta": {
       "title": "Demonstration version",
