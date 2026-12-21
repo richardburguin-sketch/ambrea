@@ -2055,8 +2055,14 @@ textarea.page__text--caption:focus {
     z-index: 25;
     max-height: 55dvh;
     overflow-y: auto;
+    /* A-v200b7-01: the end of the list does not scroll the book behind it */
+    overscroll-behavior: contain;
     border-radius: var(--amb-radius-md) var(--amb-radius-md) 0 0;
     box-shadow: var(--amb-shadow-md);
+  }
+  /* A-v200b7-01: on a phone, choosing a photo is a touch, not a drag; the finger scrolls the list */
+  .panel--choosing .panel-photo__button {
+    touch-action: pan-y;
   }
 }
 /* Rings drawn above the picture (an outline would be hidden by it) */

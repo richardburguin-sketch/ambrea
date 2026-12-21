@@ -450,7 +450,8 @@
       "caption": "Caption",
       "placeholder": "Write a caption…",
       "counter": "{{length}} / {{max}}",
-      "done": "Confirm the caption"
+      "done": "Confirm the caption",
+      "doneTitle": "Confirm the title"
     },
     "photos": {
       "title": "Photos of the album",
@@ -460,6 +461,7 @@
       "placed": "already placed",
       "choose": "Choose a photo for the slot",
       "chooseHint": "Click a photo to put it in the chosen slot, or drag it onto a slot.",
+      "chooseHintPhone": "Tap a photo to put it in the chosen slot.",
       "cancel": "Cancel",
       "place": "Put {{photo}} in the slot",
       "placedLabel": "{{photo}}, already placed",
