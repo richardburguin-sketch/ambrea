@@ -44,6 +44,7 @@
 | 2.0.0-beta.2 | Accueil et accès (D-53) | Page d'accueil de présentation (raison d'être, envie) ; connexion Google obligatoire pour la bibliothèque, les albums et l'avis ; albums déjà sur l'appareil rattachés au compte ; un second compte sur le même appareil ne reçoit jamais les albums du premier | Livrée le 20/12 (PR #41) ; recettée par Richard (fiche EXP-1, 20/12) |
 | 2.0.0-beta.3 | Correctif A-v200b2-01, 02 | Ambrea relit les albums en ligne quand on y revient (fenêtre ou onglet) et toutes les minutes tant qu'il est affiché ; l'éditeur ouvert prend la version plus récente arrivée d'un autre appareil au lieu de l'écraser | Correctif du 21/12 |
 | 2.0.0-beta.4 | Lot « compte » (D-55, D-57 à D-60) | Un seul « Se connecter » (EV-75 ; code par e-mail développé mais masqué, D-61) ; bibliothèque à l'ouverture, plus d'« Accueil » (EV-76) ; nuage de sauvegarde à la place de « Mettre à jour maintenant » (EV-77, 78) ; copie des albums dans « Mon compte » (EV-79) ; ✓ des légendes (EV-81) ; avis simplifié (EV-83) | En développement (21/12) ; recette groupée avec 2.0.0-beta.5 (D-57) |
+| 2.0.0-beta.5 | Lot « stockage » (D-54, D-57, D-62 à D-65) | Photos des albums gardées chez Ambrea en fichier d'origine avec leur miniature, envoyées dès l'entrée dans un album, récupérées sur les autres appareils (« Photos de vos albums »), retirées quand plus aucun album ne les utilise (EV-85) ; jauge d'espace dans « Mon compte » ; politique de confidentialité et textes de l'accueil (EV-88) | En développement (21/12) ; recette groupée avec 2.0.0-beta.4 (D-57) |
 
 ## Registre des évolutions
 
@@ -155,6 +156,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-74 | Domaine Ambrea : écran de consentement Google sans « supabase.co » (connexion Google faite par Ambrea avec `signInWithIdToken`, marque validée par Google) et service d'envoi d'e-mails | Fiche EXP-1 (21/12) ; D-56 | Avant ouverture publique | Reportée |
 | EV-75 | Un seul bouton « Se connecter » : Google et code à 6 chiffres par e-mail | Fiche EXP-1 ; D-55, D-58, D-61 | MVP 2.0 | Développée en 2.0.0-beta.4 (code e-mail masqué, EV-90) |
 | EV-90 | Activer la connexion par code e-mail : envoi d'e-mails à Ambrea (SMTP), modèles « Magic Link » et « Confirm signup » en FR/EN avec le code, réglage `VITE_EMAIL_CODE` au déploiement | D-61 | Avec EV-74 | Planifiée |
+| EV-91 | Quota réel par compte dans le stockage (contrôle relié à la taille des objets du seau), miniatures comptées dans la jauge, lecture paginée au-delà de 1 000 lignes, renvoi d'une miniature manquante | Relecture de la PR #50 | Avant l'ouverture au-delà de la famille | Planifiée |
 | EV-76 | Accueil masqué une fois connecté : arrivée directe sur la bibliothèque | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-77 | Retirer « Mettre à jour maintenant » (sauvegarde automatique seule) | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-78 | État de la sauvegarde visible : petit symbole discret dans la barre (sauvegardé, en cours, hors ligne), explication au toucher ; reprend la partie « erreur visible » d'EV-73 | Fiche EXP-1 | MVP 2.0 | Développée en 2.0.0-beta.4 |
@@ -164,10 +166,10 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-82 | Ouvrir l'album exporté tout de suite après le téléchargement | Fiche EXP-1 ; brainstorming export à organiser | MVP 2.0 | Proposée |
 | EV-83 | Avis : sans prénom si connecté, une seule forme (étoiles + commentaire), « mission de test » supprimée | Fiche EXP-1 ; EV-53 | MVP 2.0 | Développée en 2.0.0-beta.4 |
 | EV-84 | Avis : capture d'écran jointe (image vérifiée, 5 Mo, métadonnées retirées, stockage privé, limite par compte) | Fiche EXP-1 | MVP 2.0 | Proposée |
-| EV-85 | Stockage des photos des albums chez Ambrea (D-54) : copie des seules photos d'album et de leurs miniatures, règles d'accès par ligne sur le stockage, copie supprimée quand la photo ne figure plus dans aucun album ; règles 3 et 5 du CLAUDE.md adaptées | Fiche EXP-1 ; D-54 | MVP 2.0 | Décidée |
+| EV-85 | Stockage des photos des albums chez Ambrea (D-54) : copie des seules photos d'album et de leurs miniatures, règles d'accès par ligne sur le stockage, copie supprimée quand la photo ne figure plus dans aucun album ; règles 3 et 5 du CLAUDE.md adaptées | Fiche EXP-1 ; D-54 | MVP 2.0 | Développée en 2.0.0-beta.5 |
 | EV-86 | Google Drive comme source de photos (clé API déjà posée) | D-54 | MVP 2.0 | Planifiée |
 | EV-87 | OneDrive et Dropbox comme sources de photos | D-54 | V1 3.0 | Planifiée |
-| EV-88 | Politique de confidentialité et textes de l'accueil mis à jour pour D-54 (photos d'album hébergées en Europe, droit de suppression ; remplace « Vos photos restent chez vous ») | D-54 ; D-53 | MVP 2.0 | Planifiée |
+| EV-88 | Politique de confidentialité et textes de l'accueil mis à jour pour D-54 (photos d'album hébergées en Europe, droit de suppression ; remplace « Vos photos restent chez vous ») | D-54 ; D-53 | MVP 2.0 | Développée en 2.0.0-beta.5 |
 | EV-89 | Connexion Apple (compte développeur Apple, test sur iPhone) | D-55 | V1 3.0 | Planifiée |
 
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*

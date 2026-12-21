@@ -98,6 +98,30 @@ body {
     animation: none;
   }
 }
+/* D-62: room used by the photos of the albums */
+.account__storage {
+  display: grid;
+  gap: var(--amb-space-2);
+}
+.account__storage p {
+  margin: 0;
+}
+.account__meter {
+  width: 100%;
+  height: 10px;
+}
+/* EV-88: the privacy page */
+.privacy {
+  display: grid;
+  gap: var(--amb-space-3);
+}
+.privacy h3 {
+  margin: 0;
+  font-size: var(--amb-text-md);
+}
+.privacy p {
+  margin: 0;
+}
 /* EV-75, D-58: one window for Google and the e-mail code */
 .signin {
   display: grid;
@@ -2480,4 +2504,18 @@ textarea.page__text--caption:focus {
   .welcome__cta {
     align-self: stretch;
   }
+}
+.account__meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-mist-strong);
+}
+.account__meter::-webkit-meter-optimum-value,
+.account__meter::-webkit-meter-suboptimum-value {
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-resin);
+}
+.account__meter::-webkit-meter-even-less-good-value {
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-danger);
 }

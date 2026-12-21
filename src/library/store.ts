@@ -75,6 +75,13 @@ interface LibraryState {
   importVisibility(entries: Record<string, boolean>): Promise<void>;
   /** Adds favourites from a backup (fingerprints) */
   importFavorites(fingerprints: string[]): Promise<void>;
+  /**
+   * Photos from the account's storage, missing on this device (D-54): added with their thumbnail
+   * under the source « Photos de vos albums ». Nothing is written outside the browser.
+   */
+  putCloudPhotos(entries: { record: PhotoRecord; thumbnail: Blob | null }[]): Promise<void>;
+  /** Forgets photos from the storage on this device (all of them when no fingerprint is given) */
+  removeCloudPhotos(fingerprints?: string[]): Promise<void>;
   setFilter(filter: LibraryFilter): void;
   openViewer(id: string): void;
   closeViewer(): void;
@@ -88,6 +95,9 @@ let indexerFactory: () => Indexer = () => new WorkerIndexer();
 let currentIndexing: { sourceId: string; controller: AbortController } | null = null;
 
 /** Tests only: index on the main thread instead of a Web Worker. */
+/** Same as `CLOUD_SOURCE_ID` in cloud/photos.ts (kept here: the library does not import the cloud) */
+export const CLOUD_SOURCE_ID = 'cloud:albums';
+
 export function setIndexerFactory(factory: () => Indexer): void {
   indexerFactory = factory;
 }
@@ -368,6 +378,49 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       viewerId: null,
     }));
     return true;
+  },
+
+  async putCloudPhotos(entries) {
+    if (entries.length === 0) return;
+    const db = await getDb();
+    const tx = db.transaction(['photos', 'thumbnails'], 'readwrite');
+    for (const { record, thumbnail } of entries) {
+      void tx.objectStore('photos').put(record);
+      if (thumbnail) void tx.objectStore('thumbnails').put({ id: record.id, blob: thumbnail });
+    }
+    await tx.done;
+    evictThumbnails(entries.map((e) => e.record.id));
+    set((s) => ({
+      photos: mergePhotos(
+        s.photos,
+        entries.map((e) => e.record),
+      ),
+    }));
+  },
+
+  async removeCloudPhotos(fingerprints) {
+    const wanted = fingerprints ? new Set(fingerprints) : null;
+    const gone = get().photos.filter(
+      (p) =>
+        p.sourceId === CLOUD_SOURCE_ID && (!wanted || (p.fingerprint && wanted.has(p.fingerprint))),
+    );
+    const db = await getDb();
+    const ids = wanted
+      ? gone.map((p) => p.id)
+      : await db.getAllKeysFromIndex('photos', 'bySource', CLOUD_SOURCE_ID);
+    if (ids.length === 0) return;
+    const tx = db.transaction(['photos', 'thumbnails'], 'readwrite');
+    for (const id of ids) {
+      void tx.objectStore('photos').delete(id);
+      void tx.objectStore('thumbnails').delete(id);
+    }
+    await tx.done;
+    evictThumbnails(ids);
+    const removed = new Set<string>(ids);
+    set((s) => ({
+      photos: s.photos.filter((p) => !removed.has(p.id)),
+      viewerId: s.viewerId && removed.has(s.viewerId) ? null : s.viewerId,
+    }));
   },
 
   async toggleFavorite(id) {

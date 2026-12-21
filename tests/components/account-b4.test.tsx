@@ -26,6 +26,10 @@ describe('Nuage de sauvegarde (EV-78, D-60)', () => {
     // Just signed in, nothing sent yet: « saving », never « saved » too early (review of PR #48)
     expect(shownState('idle', null)).toBe('saving');
     expect(shownState('idle', 1)).toBe('saved');
+    // UT-B5-04 (D-62, D-63): photos still to send read as saving; a full storage, as « to try again »
+    expect(shownState('saved', 1, { left: 3, storage: 'ok' })).toBe('saving');
+    expect(shownState('saved', 1, { left: 0, storage: 'full' })).toBe('error');
+    expect(shownState('offline', 1, { left: 3, storage: 'ok' })).toBe('offline');
     const { container } = render(<CloudStatus />);
     // Signed out: no cloud
     expect(container).toBeEmptyDOMElement();

@@ -6,6 +6,7 @@ import {
 import { create } from 'zustand';
 import { useAlbums } from '../albums/store';
 import { cloud, cloudWanted, SESSION_STORAGE_KEY } from './client';
+import { attachCloudSource, detachCloudSource, StorageFullError, syncPhotos } from './photos';
 import { fitsOnline, knownAfter, planSync, toRow, type RemoteAlbum } from './sync';
 
 /**
@@ -23,6 +24,12 @@ interface AccountState {
   sync: SyncState;
   /** Time of the last successful exchange with the server */
   lastSync: number | null;
+  /** Photos of albums still to send to the storage (D-63) */
+  photosLeft: number;
+  /** The storage: fine, full (free offer, D-62), or the last round failed */
+  storage: 'ok' | 'full' | 'error';
+  /** Bytes kept in the storage for this account, once known (D-62) */
+  usedBytes: number | null;
   start(): Promise<void>;
   resume(): Promise<void>;
   signIn(): Promise<void>;
@@ -97,12 +104,16 @@ let generation = 0;
 /** The page address Google sends the person back to: the app itself, without the hash */
 export const redirectUrl = (): string => `${location.origin}${location.pathname}`;
 
-async function exchange(client: SupabaseClient, userId: string, run: number): Promise<void> {
+async function exchange(
+  client: SupabaseClient,
+  userId: string,
+  run: number,
+): Promise<{ data: unknown }[] | null> {
   const { data, error } = await client
     .from('albums')
     .select('id, data, schema_version, updated_at, deleted');
   if (error) throw error;
-  if (run !== generation) return;
+  if (run !== generation) return null;
   const remote = (data ?? []) as RemoteAlbum[];
   const known = readKnown(userId);
   const albums = useAlbums.getState();
@@ -127,7 +138,7 @@ async function exchange(client: SupabaseClient, userId: string, run: number): Pr
       .upsert(rows.map((row) => ({ ...row, user_id: userId })));
     if (upsertError) throw upsertError;
   }
-  if (run !== generation) return;
+  if (run !== generation) return null;
   const newest = Math.max(
     known.at,
     ...remote.map((r) => r.updated_at),
@@ -135,6 +146,51 @@ async function exchange(client: SupabaseClient, userId: string, run: number): Pr
   );
   writeKnown(userId, { ids: [...knownAfter(remote, plan)], at: Math.min(newest, now) });
   if (tooBig.length > 0) throw new Error(`${tooBig.length} album(s) too big to save online`);
+  // Every album of the account as it stands online now, deleted ones kept included (D-64)
+  const sent = new Map(rows.map((row) => [row.id, row]));
+  return [...remote.filter((r) => !sent.has(r.id)), ...rows];
+}
+
+/** The photos of the albums, sent and fetched in the background (D-63): one round at a time */
+let photosRunning: Promise<void> | null = null;
+let photosAgain = false;
+function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data: unknown }[]) {
+  if (photosRunning) {
+    photosAgain = true;
+    return;
+  }
+  const run = generation;
+  const alive = () => run === generation;
+  photosRunning = (async () => {
+    try {
+      do {
+        photosAgain = false;
+        const { usedBytes } = await syncPhotos({
+          client,
+          userId,
+          localAlbums: useAlbums.getState().albums,
+          remoteAlbums,
+          readRemoteAlbums: async () => {
+            const { data, error } = await client.from('albums').select('data');
+            if (error) throw error;
+            return (data ?? []) as { data: unknown }[];
+          },
+          alive,
+          onLeft: (photosLeft) => alive() && useAccount.setState({ photosLeft }),
+        });
+        if (alive()) useAccount.setState({ usedBytes, storage: 'ok' });
+      } while (photosAgain && alive());
+    } catch (error) {
+      console.error('Ambrea: album photos', error);
+      if (alive())
+        useAccount.setState({
+          photosLeft: 0,
+          storage: error instanceof StorageFullError ? 'full' : 'error',
+        });
+    } finally {
+      photosRunning = null;
+    }
+  })();
 }
 
 /**
@@ -163,6 +219,7 @@ const offline = (error: unknown): boolean =>
 /** Once the session is known: watch the albums and save them online */
 async function attach(syncNow: () => Promise<void>): Promise<void> {
   await useAlbums.getState().load();
+  if (session) attachCloudSource(await cloud(), session.user.id);
   unsubscribeAlbums?.();
   unsubscribeAlbums = useAlbums.subscribe((state, before) => {
     if (state.albums !== before.albums && session) {
@@ -205,6 +262,9 @@ export const useAccount = create<AccountState>()((set, get) => ({
   name: null,
   sync: 'idle',
   lastSync: null,
+  photosLeft: 0,
+  storage: 'ok',
+  usedBytes: null,
 
   async start() {
     if (!cloudWanted() || get().status !== 'off') return;
@@ -317,7 +377,18 @@ export const useAccount = create<AccountState>()((set, get) => ({
     }
     waitingForNetwork = false;
     session = null;
-    set({ status: 'off', email: null, name: null, sync: 'idle', lastSync: null });
+    await photosRunning?.catch(() => undefined);
+    await detachCloudSource().catch((error: unknown) => console.error('Ambrea: sign out', error));
+    set({
+      status: 'off',
+      email: null,
+      name: null,
+      sync: 'idle',
+      lastSync: null,
+      photosLeft: 0,
+      storage: 'ok',
+      usedBytes: null,
+    });
   },
 
   async syncNow() {
@@ -330,10 +401,14 @@ export const useAccount = create<AccountState>()((set, get) => ({
     const run = generation;
     running = (async () => {
       try {
+        let online: { data: unknown }[] | null = null;
         do {
           again = false;
-          await exchange(await cloud(), session!.user.id, run);
+          online = await exchange(await cloud(), session!.user.id, run);
         } while (again && run === generation);
+        // Then the photos of the albums, in the background (D-63)
+        if (online && run === generation && session)
+          photoRound(await cloud(), session.user.id, online);
         if (run === generation) set({ sync: 'saved', lastSync: Date.now() });
       } catch (error) {
         console.error('Ambrea: online save', error);
@@ -374,5 +449,16 @@ export function resetAccountForTests(): void {
   session = null;
   listening = false;
   running = null;
-  useAccount.setState({ status: 'off', email: null, name: null, sync: 'idle', lastSync: null });
+  photosRunning = null;
+  photosAgain = false;
+  useAccount.setState({
+    status: 'off',
+    email: null,
+    name: null,
+    sync: 'idle',
+    lastSync: null,
+    photosLeft: 0,
+    storage: 'ok',
+    usedBytes: null,
+  });
 }

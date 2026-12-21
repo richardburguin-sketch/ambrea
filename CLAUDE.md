@@ -1,6 +1,6 @@
 # CLAUDE.md – Ambrea
 
-Application web de création d'albums photo familiaux, sous la marque **Ambrea** (« Every moment, forever. »). Besoin complet : `docs/cahier-des-charges.md`. Design system : `docs/design-system.md`. Façon de travailler : `docs/harnais-de-pratiques.md`. Phase actuelle : **MVP 2.0 (bêta)** : photos toujours locales, compte Google obligatoire (code par e-mail développé mais masqué, D-58, D-61) pour tout sauf la page d'accueil, albums gardés en ligne (D-52, D-53).
+Application web de création d'albums photo familiaux, sous la marque **Ambrea** (« Every moment, forever. »). Besoin complet : `docs/cahier-des-charges.md`. Design system : `docs/design-system.md`. Façon de travailler : `docs/harnais-de-pratiques.md`. Phase actuelle : **MVP 2.0 (bêta)** : photos sur les appareils, et les photos des albums aussi gardées chez Ambrea (D-54, 2.0.0-beta.5), compte Google obligatoire (code par e-mail développé mais masqué, D-58, D-61) pour tout sauf la page d'accueil, albums gardés en ligne (D-52, D-53).
 
 ## Utilisateurs
 
@@ -30,9 +30,10 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
 
 1. **Photos d'origine en lecture seule.** Jamais de `createWritable`, `move`, `remove` ni de permission `readwrite` sur une source de photos. Les recadrages sont des réglages enregistrés dans l'album. Seules les copies d'Ambrea dans l'OPFS (`src/sources/copyStore.ts`, D-21) sont écrites et supprimées.
 2. **Aucune vraie photo dans le dépôt.** Uniquement des photos synthétiques générées par script. `sample-photos/` (photos réelles pour essais locaux) est dans `.gitignore`.
-3. **Aucune requête réseau vers un tiers** pendant l'utilisation, hors le service du compte (Supabase du projet et connexion Google, D-52, D-53) : pas d'analytics, pas de CDN au moment de l'exécution, polices auto-hébergées. La page d'accueil n'envoie rien pour un visiteur sans compte.
+3. **Aucune requête réseau vers un tiers** pendant l'utilisation, hors le service du compte (Supabase du projet : connexion, albums et stockage des photos d'album ; connexion Google ; D-52 à D-54) : pas d'analytics, pas de CDN au moment de l'exécution, polices auto-hébergées. La page d'accueil n'envoie rien pour un visiteur sans compte.
 4. **Aucun texte écrit en dur dans l'interface** : tout passe par `t('…')`, avec la même clé en FR et en EN (vérifié par un test).
 5. **Une photo est référencée, jamais copiée** dans un album. Elle peut figurer dans plusieurs albums. La légende appartient à l'album, pas à la photo.
+   **Copie chez Ambrea (D-54, D-62 à D-65)** : connecté, chaque photo utilisée dans un album est aussi envoyée, en fichier d'origine avec sa miniature, dans le stockage privé du compte (Supabase, accès réservé au compte). Elle y reste tant qu'un album l'utilise (albums supprimés gardés en ligne compris), et l'album continue de la référencer par empreinte. Sur un autre appareil, elle apparaît comme source « Photos de vos albums ».
    **Exception (D-21)** : les photos choisies sur un téléphone avec « Choisir des photos » sont copiées une fois dans l'espace privé du navigateur (OPFS), parce que le téléphone ne permet pas de les relire après un rechargement. Ces copies ne sont jamais modifiées, sont supprimées avec leur source, et l'album continue de les référencer par empreinte.
 6. **Le POC n'inclut pas** : serveur, Supabase, Google, partage, visages, quasi-doublons (photos ressemblantes, rafales : analyse visuelle prévue en V1). Ne pas les coder sans validation. **HEIC** est pris en charge depuis la 0.8 (D-20, D-48 : libheif en WebAssembly, hébergé dans l'app, chargé à la demande). **Expérimentation D-47** : le MVP (Supabase, connexion Google) est validé par Richard.
    **Photos masquées (D-23)** : les captures d'écran sont masquées par défaut (nom, forme d'écran sans appareil photo) ; toute photo peut être masquée ou réaffichée ; c'est un réglage d'affichage suivi par empreinte, rien n'est touché sur le disque.

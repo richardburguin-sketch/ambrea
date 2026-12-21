@@ -212,3 +212,16 @@ Tests modifiés (comportement changé par décision, aucun supprimé) : CT-04 (l
 | E2E-B4-01 à 09 | E2E (construction de test, `VITE_EMAIL_CODE=1`) | TF-B4-01 à 07, 09 à 12 : fenêtre « Se connecter » (Google, code), limite d'envoi, bibliothèque sans « Accueil », nuage, copie des albums dans « Mon compte », ✓ des légendes, avis simplifié, accessibilité et 360 px |
 
 Tests modifiés (comportement changé par décision, aucun supprimé) : E2E-MVP-01 et E2E-ACC-01, 02, 04 (« Se connecter » ouvre la fenêtre, EV-75), E2E-MVP-03 (plus de « mission de test », EV-83), E2E-J35-02 (copie des albums dans « Mon compte », EV-79), E2E-J35-09 (plus d'« Accueil » une fois les photos là, EV-76), UT de `feedbackRow` (la note accompagne tout avis, EV-83).
+
+## 2.0.0-beta.5 – Lot « stockage » (D-54, D-57, D-62 à D-65)
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B5-01 | Unitaire | TF-B5-01 : ce qu'on envoie, retire, récupère et oublie ; albums supprimés gardés en ligne comptés (D-64) |
+| UT-B5-02 | Unitaire | TF-B5-02, 03, 05 : original, miniature puis ligne ; photos récupérées sous « Photos de vos albums » ; stockage plein signalé, rien de perdu |
+| UT-B5-03 | Unitaire | TF-B5-08 : à la déconnexion, les photos venues du stockage quittent l'appareil |
+| UT-B5-05 | Unitaire | Relecture PR #50 : fichier refusé laissé sur l'appareil sans bloquer la file ; albums relus juste avant toute suppression |
+| UT-B5-04 | Composant | Nuage : envoi des photos en cours, stockage plein |
+| E2E-B5-01 à 06 | E2E | TF-B5-02 à 07, 09 : envoi, deuxième appareil (deux contextes de navigateur), retrait et album supprimé gardé, jauge et alerte à 80 %, accueil et confidentialité (FR, EN, sans requête), accessibilité et 360 px |
+
+Tests modifiés (textes changés par EV-88, aucun supprimé) : E2E-MVP-01 et E2E-J35-09. Les simulations de Supabase des E2E sont dans `tests/e2e/cloud-helpers.ts`.

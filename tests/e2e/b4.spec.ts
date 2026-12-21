@@ -1,97 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { albumWithPhotos, layoutInDb } from './editor-helpers';
+import { answerSupabase, signedOut, signInByCode, SUPABASE, USER } from './cloud-helpers';
 import { choosePhotos, fixturePhotos } from './helpers';
 
 // Lot 2.0.0-beta.4 « compte » (campagne TF-B4, docs/tests/campagne-TF-B4.md).
 // Supabase is answered here: the real e-mail and Google pages go to Richard's recette.
-
-const SUPABASE = 'https://jeshsumywzasvfqavuxd.supabase.co';
-const USER = {
-  id: '00000000-0000-4000-8000-000000000001',
-  aud: 'authenticated',
-  role: 'authenticated',
-  email: 'marie@example.com',
-  user_metadata: {},
-  app_metadata: { provider: 'email' },
-  created_at: '2026-12-21T08:00:00Z',
-};
-
-/** A token the client can read (never checked here: Supabase is answered by the test) */
-function fakeJwt(): string {
-  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  const exp = Math.floor(Date.now() / 1000) + 3600;
-  return `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: USER.id, exp, role: 'authenticated' })}.sig`;
-}
-
-/** The online service, answered: codes, albums and feedback */
-async function answerSupabase(page: Page, options: { otpStatus?: number } = {}) {
-  const sent = { otp: [] as string[], verify: [] as string[], feedback: [] as unknown[] };
-  await page.route(`${SUPABASE}/auth/v1/otp*`, async (route) => {
-    sent.otp.push((route.request().postDataJSON() as { email: string }).email);
-    if (options.otpStatus)
-      await route.fulfill({
-        status: options.otpStatus,
-        contentType: 'application/json',
-        body: JSON.stringify({ code: 'over_email_send_rate_limit', msg: 'rate limit' }),
-      });
-    else await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
-  });
-  await page.route(`${SUPABASE}/auth/v1/verify*`, async (route) => {
-    const { token } = route.request().postDataJSON() as { token: string };
-    sent.verify.push(token);
-    if (token !== '123456')
-      return route.fulfill({
-        status: 403,
-        contentType: 'application/json',
-        body: JSON.stringify({ code: 'otp_expired', msg: 'Token has expired or is invalid' }),
-      });
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        access_token: fakeJwt(),
-        token_type: 'bearer',
-        expires_in: 3600,
-        expires_at: Math.floor(Date.now() / 1000) + 3600,
-        refresh_token: 'refresh',
-        user: USER,
-      }),
-    });
-  });
-  await page.route(`${SUPABASE}/rest/v1/albums*`, (route) =>
-    route.request().method() === 'GET'
-      ? route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
-      : route.fulfill({ status: 201, body: '' }),
-  );
-  await page.route(`${SUPABASE}/rest/v1/feedback*`, async (route) => {
-    sent.feedback.push(route.request().postDataJSON());
-    await route.fulfill({ status: 201, body: '' });
-  });
-  return sent;
-}
-
-/** Signed out (the E2E build otherwise opens as if signed in, src/app/access.ts) */
-async function signedOut(page: Page) {
-  await page.addInitScript(() => {
-    if (!sessionStorage.getItem('b4.started')) {
-      localStorage.setItem('ambrea.e2e.signedOut', '1');
-      sessionStorage.setItem('b4.started', '1');
-    }
-  });
-}
-
-/** From the welcome page: « Se connecter », the address, then the code */
-async function signInByCode(page: Page) {
-  await page.getByTestId('welcome-signin-top').click();
-  const dialog = page.getByRole('dialog', { name: 'Se connecter' });
-  await dialog.getByLabel('Votre adresse e-mail').fill('marie@example.com');
-  await dialog.getByRole('button', { name: 'Recevoir un code par e-mail' }).click();
-  await dialog.getByLabel('Code reçu par e-mail').fill('123456');
-  await dialog.getByRole('button', { name: 'Valider' }).click();
-  await expect(dialog).toHaveCount(0);
-}
 
 test.describe('Lot « compte » (2.0.0-beta.4)', () => {
   test('E2E-B4-01 « Se connecter » opens one window: Google or a code by e-mail; Back closes it (TF-B4-01, 02)', async ({
