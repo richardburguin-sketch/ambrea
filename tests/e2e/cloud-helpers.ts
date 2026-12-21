@@ -13,11 +13,35 @@ export const USER = {
   created_at: '2026-12-21T08:00:00Z',
 };
 
+/** A second account on the same device (A-B-04) */
+export const USER2 = {
+  ...USER,
+  id: '00000000-0000-4000-8000-000000000002',
+  email: 'paul@example.com',
+};
+
 /** A token the client can read (never checked here: Supabase is answered by the test) */
-export function fakeJwt(): string {
+export function fakeJwt(id = USER.id): string {
   const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const exp = Math.floor(Date.now() / 1000) + 3600;
-  return `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: USER.id, exp, role: 'authenticated' })}.sig`;
+  return `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: id, exp, role: 'authenticated' })}.sig`;
+}
+
+/** Row-level security, answered: an account only reads its own rows (rows without owner: all) */
+function ownRows<T>(rows: T[], authorization: string | undefined): T[] {
+  const token = authorization?.replace(/^Bearer /, '').split('.')[1];
+  let sub: string | undefined;
+  try {
+    sub = token
+      ? (JSON.parse(Buffer.from(token, 'base64url').toString()) as { sub?: string }).sub
+      : undefined;
+  } catch {
+    sub = undefined;
+  }
+  return rows.filter((row) => {
+    const owner = (row as { user_id?: string }).user_id;
+    return !owner || !sub || owner === sub;
+  });
 }
 
 /** The file part of an upload (the client sends a Blob as multipart form data) */
@@ -85,7 +109,7 @@ export async function answerSupabase(
     else await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
   });
   await page.route(`${SUPABASE}/auth/v1/verify*`, async (route) => {
-    const { token } = route.request().postDataJSON() as { token: string };
+    const { token, email } = route.request().postDataJSON() as { token: string; email?: string };
     sent.verify.push(token);
     if (token !== '123456')
       return route.fulfill({
@@ -97,12 +121,12 @@ export async function answerSupabase(
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        access_token: fakeJwt(),
+        access_token: fakeJwt(email === USER2.email ? USER2.id : USER.id),
         token_type: 'bearer',
         expires_in: 3600,
         expires_at: Math.floor(Date.now() / 1000) + 3600,
         refresh_token: 'refresh',
-        user: USER,
+        user: email === USER2.email ? USER2 : USER,
       }),
     });
   });
@@ -111,7 +135,7 @@ export async function answerSupabase(
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(albums),
+        body: JSON.stringify(ownRows(albums, route.request().headers()['authorization'])),
       });
     if (route.request().method() === 'PATCH') {
       // PATCH …?id=eq.<id>&deleted=eq.true (« Supprimer définitivement »): an empty trace
@@ -142,7 +166,7 @@ export async function answerSupabase(
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(photos),
+        body: JSON.stringify(ownRows(photos, request.headers()['authorization'])),
       });
     if (request.method() === 'POST') {
       photos.push(request.postDataJSON() as Record<string, unknown>);
@@ -210,10 +234,10 @@ export async function signedOut(page: Page) {
 }
 
 /** From the welcome page: « Se connecter », the address, then the code */
-export async function signInByCode(page: Page) {
+export async function signInByCode(page: Page, email = 'marie@example.com') {
   await page.getByTestId('welcome-signin-top').click();
   const dialog = page.getByRole('dialog', { name: 'Se connecter' });
-  await dialog.getByLabel('Votre adresse e-mail').fill('marie@example.com');
+  await dialog.getByLabel('Votre adresse e-mail').fill(email);
   await dialog.getByRole('button', { name: 'Recevoir un code par e-mail' }).click();
   await dialog.getByLabel('Code reçu par e-mail').fill('123456');
   await dialog.getByRole('button', { name: 'Valider' }).click();

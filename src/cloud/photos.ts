@@ -4,7 +4,7 @@ import { CLOUD_SOURCE_ID, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import type { PhotoSource, SourceEntry } from '../sources/PhotoSource';
 import { liveSource, registerSource, unregisterSource } from '../sources/registry';
-import { getDb } from '../storage/db';
+import { dataBelongsTo, getDb } from '../storage/db';
 
 /**
  * The photos used in albums, kept in the account's private storage (D-54, D-57, D-62 à D-65):
@@ -223,9 +223,51 @@ export async function detachCloudSource(): Promise<void> {
   await useLibrary.getState().removeCloudPhotos();
 }
 
+/** Photos of the albums that are not online (A-B-01), and what could change that */
+export interface MissingPhotos {
+  total: number;
+  /** Their folder is known here but its access must be given again (one button per folder) */
+  access: { sourceId: string; label: string; count: number }[];
+  /** Not readable here (no longer on this device, refused by the storage): nothing to press */
+  other: number;
+}
+
+export function missingPhotos(input: {
+  wanted: Set<string>;
+  online: Set<string>;
+  photos: PhotoRecord[];
+  sourceLabel(sourceId: string): string;
+}): MissingPhotos {
+  const access = new Map<string, number>();
+  let other = 0;
+  let total = 0;
+  for (const fp of input.wanted) {
+    if (input.online.has(fp)) continue;
+    total++;
+    const known = input.photos.filter(
+      (p) => p.fingerprint === fp && p.status === 'ok' && p.sourceId !== CLOUD_SOURCE_ID,
+    );
+    if (known.length > 0 && !known.some((p) => liveSource(p.sourceId))) {
+      const id = known[0]!.sourceId;
+      access.set(id, (access.get(id) ?? 0) + 1);
+    } else other++;
+  }
+  return {
+    total,
+    access: [...access].map(([sourceId, count]) => ({
+      sourceId,
+      label: input.sourceLabel(sourceId),
+      count,
+    })),
+    other,
+  };
+}
+
 export interface PhotoSyncResult {
   /** Bytes kept for the account after this round (D-62) */
   usedBytes: number;
+  /** What the albums use that is still not online after this round (A-B-01) */
+  missing: MissingPhotos;
 }
 
 /**
@@ -247,6 +289,8 @@ export async function syncPhotos(options: {
   onLeft(count: number): void;
 }): Promise<PhotoSyncResult> {
   const { client, userId, alive, onLeft } = options;
+  // A-B-04: nothing leaves the device unless the data open is this account's
+  if (!dataBelongsTo(userId)) throw new Error('data of another account');
   const storage = client.storage.from(BUCKET);
   const { data, error } = await client
     .from('album_photos')
@@ -312,7 +356,7 @@ export async function syncPhotos(options: {
   let left = plan.upload.length;
   onLeft(left);
   for (const fp of plan.upload) {
-    if (!alive()) break;
+    if (!alive() || !dataBelongsTo(userId)) break;
     const photo = local.get(fp)!;
     const file = await liveSource(photo.sourceId)?.getFile(photo.path);
     if (file && !sendable(file))
@@ -349,5 +393,14 @@ export async function syncPhotos(options: {
     onLeft(--left);
   }
   onLeft(0);
-  return { usedBytes: stored.reduce((sum, row) => sum + row.size, 0) };
+  const labels = new Map(useLibrary.getState().sources.map((s) => [s.id, s.label]));
+  return {
+    usedBytes: stored.reduce((sum, row) => sum + row.size, 0),
+    missing: missingPhotos({
+      wanted: active,
+      online: new Set(stored.map((row) => row.fingerprint)),
+      photos: useLibrary.getState().photos,
+      sourceLabel: (id) => labels.get(id) ?? id,
+    }),
+  };
 }

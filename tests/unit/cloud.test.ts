@@ -259,7 +259,10 @@ describe('Compte et synchronisation (EV-54)', () => {
 
     await useAccount.getState().start();
     const sent = upserts.flat() as { data: Album }[];
-    expect(sent.map((r) => r.data.title)).toEqual(['Album de Stéphanie']);
+    // A-B-04: the old database belongs to the account that saved from it (u1); u2 opens its own,
+    // empty one, so nothing of the device reaches u2 at all (UT-B9-03)
+    expect(sent).toEqual([]);
+    expect(useAlbums.getState().albums).toEqual([]);
   });
 });
 

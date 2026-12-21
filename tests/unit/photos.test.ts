@@ -8,11 +8,13 @@ import {
   CLOUD_SOURCE_ID,
   cloudRecord,
   detachCloudSource,
+  missingPhotos,
   planPhotos,
   StorageFullError,
   syncPhotos,
   type RemotePhoto,
 } from '../../src/cloud/photos';
+import { shownState } from '../../src/cloud/CloudStatus';
 import { resetLibraryForTests, useLibrary } from '../../src/library/store';
 import type { PhotoRecord } from '../../src/library/types';
 import type { PhotoSource } from '../../src/sources/PhotoSource';
@@ -232,5 +234,41 @@ describe('Envoi et récupération (UT-B5-02)', () => {
     expect(liveSource(CLOUD_SOURCE_ID)).toBeUndefined();
     expect(useLibrary.getState().photos.map((p) => p.fingerprint)).toEqual([mine]);
     expect(await (await getDb()).get('thumbnails', `${CLOUD_SOURCE_ID}|${theirs}`)).toBeUndefined();
+  });
+});
+
+describe('Photos à compléter (A-B-01)', () => {
+  it('UT-B9-06 counts the photos of the albums that are not online, and why', () => {
+    const [a, b, c, d] = [FP(1), FP(2), FP(3), FP(4)];
+    registerSource({ id: 'folder:live' } as PhotoSource);
+    const missing = missingPhotos({
+      wanted: new Set([a, b, c, d]),
+      online: new Set([a]),
+      photos: [
+        localPhoto(b, 'folder:lab'), // folder known, access to give again
+        localPhoto(c, 'folder:live'), // readable but refused (too big, not a photo)
+      ],
+      sourceLabel: (id) => (id === 'folder:lab' ? 'Lab' : id),
+    });
+    expect(missing).toEqual({
+      total: 3,
+      access: [{ sourceId: 'folder:lab', label: 'Lab', count: 1 }],
+      other: 2, // c (kept here only) and d (no longer on this device)
+    });
+    // Everything online: nothing to complete
+    expect(
+      missingPhotos({ wanted: new Set([a]), online: new Set([a]), photos: [], sourceLabel: String })
+        .total,
+    ).toBe(0);
+  });
+
+  it('UT-B9-07 the cloud only says « saved » when nothing is missing', () => {
+    const none = { total: 0, access: [], other: 0 };
+    const some = { total: 2, access: [], other: 2 };
+    expect(shownState('saved', 1, { left: 0, storage: 'ok', missing: none })).toBe('saved');
+    expect(shownState('saved', 1, { left: 0, storage: 'ok', missing: some })).toBe('incomplete');
+    // Sending in progress or offline still show first
+    expect(shownState('saved', 1, { left: 3, storage: 'ok', missing: some })).toBe('saving');
+    expect(shownState('offline', 1, { left: 0, storage: 'ok', missing: some })).toBe('offline');
   });
 });

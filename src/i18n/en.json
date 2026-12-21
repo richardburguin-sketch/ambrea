@@ -609,7 +609,15 @@
       "saved": "Albums saved",
       "saving": "Saving",
       "offline": "Offline",
-      "error": "Save to try again"
+      "error": "Save to try again",
+      "incomplete": "Save to complete"
+    },
+    "action": {
+      "reauthorize": "Allow the {{name}} folder again",
+      "reauthorizeCount_one": "{{count}} photo to send",
+      "reauthorizeCount_other": "{{count}} photos to send",
+      "notFound_one": "{{count}} photo not found on this device: open Ambrea on the device that has it.",
+      "notFound_other": "{{count}} photos not found on this device: open Ambrea on the device that has them."
     },
     "title": "Saving your albums",
     "explain": {
@@ -620,6 +628,8 @@
       "error": "The last online save did not work. Your albums are safe on this device; Ambrea will try again by itself.",
       "photos_one": "Ambrea is sending {{count}} photo of your albums, so you find it on all your devices.",
       "photos_other": "Ambrea is sending {{count}} photos of your albums, so you find them on all your devices.",
+      "incomplete_one": "Your albums are saved, but {{count}} photo is not online yet.",
+      "incomplete_other": "Your albums are saved, but {{count}} photos are not online yet.",
       "full": "The storage is full: the latest photos of your albums are not kept online. They stay on this device, nothing is lost."
     },
     "close": "Close"

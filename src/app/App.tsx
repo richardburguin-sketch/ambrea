@@ -71,9 +71,11 @@ export function App() {
     document.title = appName;
   }, [appName]);
 
-  const chromeHidden = useAutoHideChrome(
+  const folded = useAutoHideChrome(
     view.name === 'album' || view.name === 'editor' ? `${view.name}:${view.id}` : view.name,
   );
+  // A-B-02: in the editor the top bar (account, feedback) stays reachable
+  const chromeHidden = folded && view.name !== 'editor';
 
   // D-53: without a Google account, the welcome page only
   if (!allowed) {
@@ -107,6 +109,7 @@ export function App() {
       className={[
         'shell',
         view.name === 'library' ? 'shell--app' : '',
+        view.name === 'editor' ? 'shell--editor' : '',
         chromeHidden ? 'shell--chrome-hidden' : '',
       ]
         .filter(Boolean)

@@ -609,7 +609,15 @@
       "saved": "Albums sauvegardés",
       "saving": "Sauvegarde en cours",
       "offline": "Hors ligne",
-      "error": "Sauvegarde à reprendre"
+      "error": "Sauvegarde à reprendre",
+      "incomplete": "Sauvegarde à compléter"
+    },
+    "action": {
+      "reauthorize": "Réautoriser le dossier {{name}}",
+      "reauthorizeCount_one": "{{count}} photo à envoyer",
+      "reauthorizeCount_other": "{{count}} photos à envoyer",
+      "notFound_one": "{{count}} photo introuvable sur cet appareil : ouvrez Ambrea sur l'appareil où elle se trouve.",
+      "notFound_other": "{{count}} photos introuvables sur cet appareil : ouvrez Ambrea sur l'appareil où elles se trouvent."
     },
     "title": "Sauvegarde de vos albums",
     "explain": {
@@ -620,6 +628,8 @@
       "error": "La dernière sauvegarde en ligne n'a pas abouti. Vos albums sont bien sur cet appareil ; Ambrea réessaiera tout seul.",
       "photos_one": "Ambrea envoie {{count}} photo de vos albums, pour les retrouver sur tous vos appareils.",
       "photos_other": "Ambrea envoie {{count}} photos de vos albums, pour les retrouver sur tous vos appareils.",
+      "incomplete_one": "Vos albums sont sauvegardés, mais {{count}} photo n'est pas encore en ligne.",
+      "incomplete_other": "Vos albums sont sauvegardés, mais {{count}} photos ne sont pas encore en ligne.",
       "full": "L'espace de stockage est plein : les dernières photos de vos albums ne sont pas gardées en ligne. Elles restent sur cet appareil, rien n'est perdu."
     },
     "close": "Fermer"
