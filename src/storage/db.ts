@@ -15,7 +15,18 @@ export const DB_NAME = 'albums-photo';
  * v3 (J3.5): copies of the photos chosen on a phone when OPFS is missing (D-21), and photos
  * hidden or shown again by hand, keyed by fingerprint (D-23).
  */
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
+
+/**
+ * v4 (2.0.0-beta.10, A-B9-01): the sync memory lives IN the database it describes, so a new or
+ * recreated database never inherits the memory of another one. One record per account.
+ */
+export interface SyncMemoryRecord {
+  userId: string;
+  ids: string[];
+  /** Server time of the last sync (the newest date seen online) */
+  at: number;
+}
 
 /** A photo chosen with « Choisir des photos », kept in the browser (fallback of OPFS, D-21). */
 export interface CopyRecord {
@@ -40,6 +51,7 @@ export interface AlbumsDB extends DBSchema {
   favorites: { key: string; value: FavoriteRecord };
   copies: { key: string; value: CopyRecord; indexes: { bySource: string } };
   visibility: { key: string; value: VisibilityRecord };
+  syncMemory: { key: string; value: SyncMemoryRecord };
 }
 
 export type Database = IDBPDatabase<AlbumsDB>;
@@ -97,6 +109,15 @@ export function nameFor(userId: string | null): string {
   if (!userId) return owner ? GUEST_DB : DB_NAME;
   return owner === userId ? DB_NAME : `${DB_NAME}-${userId}`;
 }
+
+/** True when the database open is the one from before accounts (A-B9-01) */
+export function isOriginalDb(): boolean {
+  resolveScope();
+  return dbName === DB_NAME;
+}
+
+/** The account that owns the database from before accounts, if one was decided (A-B9-01) */
+export const originalDbOwner = legacyOwner;
 
 /** The account kept in this browser (session stored by the online service), read without it */
 function storedUserId(): string | null {
@@ -174,6 +195,7 @@ export function getDb(): Promise<Database> {
         copies.createIndex('bySource', 'sourceId');
         db.createObjectStore('visibility', { keyPath: 'fingerprint' });
       }
+      if (oldVersion < 4) db.createObjectStore('syncMemory', { keyPath: 'userId' });
     },
   });
   return dbPromise;

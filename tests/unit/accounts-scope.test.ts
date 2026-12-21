@@ -1,7 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Album } from '../../src/albums/types';
 import { syncPhotos } from '../../src/cloud/photos';
-import { dataBelongsTo, getDb, OWNER_KEY, openAccountData } from '../../src/storage/db';
+import { readKnown, writeKnown } from '../../src/cloud/account';
+import { planSync, type RemoteAlbum } from '../../src/cloud/sync';
+import {
+  closeDbForTests,
+  dataBelongsTo,
+  getDb,
+  OWNER_KEY,
+  openAccountData,
+} from '../../src/storage/db';
 
 // Correctif 2.0.0-beta.9, A-B-04: the local data is kept per account (confidentiality)
 
@@ -89,5 +97,78 @@ describe('Données locales par compte (A-B-04)', () => {
       }),
     ).rejects.toThrow(/another account/);
     expect(calls).toEqual([]);
+  });
+});
+
+// Correctif 2.0.0-beta.10, A-B9-01: the sync memory belongs to the local database, not the account
+describe('Mémoire de synchronisation par base locale (A-B9-01)', () => {
+  const remoteRow = (id: string, updatedAt: number): RemoteAlbum => ({
+    id,
+    data: album(id, id),
+    schema_version: 2,
+    updated_at: updatedAt,
+    deleted: false,
+  });
+
+  it('UT-B10-01 the original database keeps its owner’s memory, any other database starts empty', async () => {
+    localStorage.setItem(
+      'ambrea.cloud.known',
+      JSON.stringify({ marie: { ids: ['album:1'], at: 5 } }),
+    );
+    await openAccountData('marie');
+    expect(await readKnown('marie')).toEqual({ ids: ['album:1'], at: 5 });
+    await openAccountData('paul');
+    expect(await readKnown('paul')).toEqual({ ids: [], at: 0 });
+  });
+
+  it('UT-B10-05 a recreated original database has no memory once the first sync moved it into the database', async () => {
+    localStorage.setItem(
+      'ambrea.cloud.known',
+      JSON.stringify({ marie: { ids: ['album:1'], at: 5 } }),
+    );
+    await openAccountData('marie');
+    await writeKnown('marie', { ids: ['album:1', 'album:2'], at: 8 });
+    expect(await readKnown('marie')).toEqual({ ids: ['album:1', 'album:2'], at: 8 });
+    // The browser loses the database (memory included): nothing of the old memory comes back
+    await closeDbForTests();
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.deleteDatabase('albums-photo');
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+    localStorage.setItem(OWNER_KEY, 'marie');
+    await openAccountData('marie');
+    expect(await readKnown('marie')).toEqual({ ids: [], at: 0 });
+  });
+
+  it('UT-B10-02 an account that had synced, now on a brand new database, remembers nothing', async () => {
+    // The case of 21/12: recette had synced, Marie owns the old database, recette has a new one
+    localStorage.setItem(
+      'ambrea.cloud.known',
+      JSON.stringify({
+        marie: { ids: ['album:1'], at: 5 },
+        recette: { ids: ['album:recette'], at: 7 },
+      }),
+    );
+    localStorage.setItem(OWNER_KEY, 'marie');
+    await openAccountData('recette');
+    expect(await readKnown('recette')).toEqual({ ids: [], at: 0 });
+    await writeKnown('recette', { ids: ['album:recette'], at: 9 });
+    expect((await readKnown('recette')).at).toBe(9);
+    // Marie's memory is untouched by what recette writes
+    await openAccountData('marie');
+    expect(await readKnown('marie')).toEqual({ ids: ['album:1'], at: 5 });
+  });
+
+  it('UT-B10-03 planSync: an empty memory deletes nothing online and downloads everything', () => {
+    const plan = planSync([], [remoteRow('album:x', 10), remoteRow('album:y', 20)], new Set(), 0);
+    expect(plan.markDeleted).toEqual([]);
+    expect(plan.pull.map((a) => a.id).sort()).toEqual(['album:x', 'album:y']);
+  });
+
+  it('UT-B10-04 planSync: without a sync date, no album is ever marked deleted', () => {
+    const plan = planSync([], [remoteRow('album:x', 0)], new Set(['album:x']), 0);
+    expect(plan.markDeleted).toEqual([]);
+    expect(plan.pull.map((a) => a.id)).toEqual(['album:x']);
   });
 });
