@@ -4,6 +4,8 @@ import {
   type SupabaseClient,
 } from '@supabase/supabase-js';
 import { create } from 'zustand';
+import { inOneTab } from './oneTab';
+import { readAll } from './readAll';
 import { resetAlbumsForTests as forgetAlbums, useAlbums } from '../albums/store';
 import { resetLibraryForTests as forgetLibrary, useLibrary } from '../library/store';
 import { clearLiveSourcesForTests as forgetSources } from '../sources/registry';
@@ -87,6 +89,8 @@ export interface Known {
   ids: string[];
   /** Server time of the last sync (the newest date seen online) */
   at: number;
+  /** Albums deleted online at the last sync, with the date of their row (A-B12-02) */
+  gone?: [string, number][];
 }
 
 /**
@@ -97,7 +101,7 @@ export interface Known {
  */
 export async function readKnown(userId: string): Promise<Known> {
   const mine = await (await getDb()).get('syncMemory', userId);
-  if (mine && Array.isArray(mine.ids)) return { ids: mine.ids, at: mine.at };
+  if (mine && Array.isArray(mine.ids)) return { ids: mine.ids, at: mine.at, gone: mine.gone };
   if (isOriginalDb() && originalDbOwner() === userId) {
     try {
       const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, Known>;
@@ -129,7 +133,14 @@ function knownByOthers(userId: string): Set<string> {
 
 export async function writeKnown(userId: string, known: Known): Promise<void> {
   try {
-    await (await getDb()).put('syncMemory', { userId, ids: known.ids, at: known.at });
+    await (
+      await getDb()
+    ).put('syncMemory', {
+      userId,
+      ids: known.ids,
+      at: known.at,
+      gone: known.gone,
+    });
     // The old per-account memory now lives in the database: it is never read again
     const all = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? '{}') as Record<string, Known>;
     if (userId in all) {
@@ -149,6 +160,27 @@ let running: Promise<void> | null = null;
 let again = false;
 /** Changes at each sign-in and sign-out: a sync started before never writes after it */
 let generation = 0;
+/** Aborted when signing out: this tab stops waiting for its turn (EV-73) */
+let leaving = new AbortController();
+/** How long a tab waits for another one before going on by itself */
+const ALBUMS_PATIENCE_MS = 10 * 1000;
+const PHOTOS_PATIENCE_MS = 2 * 60 * 1000;
+/** Noted at each photo, so that the other tabs know the sending is still going on */
+const BEAT_KEY = 'ambrea.cloud.sending';
+const beat = () => {
+  try {
+    localStorage.setItem(BEAT_KEY, String(Date.now()));
+  } catch {
+    // Storage refused: the other tabs just wait less
+  }
+};
+const sending = () => {
+  try {
+    return Date.now() - Number(localStorage.getItem(BEAT_KEY)) < PHOTOS_PATIENCE_MS;
+  } catch {
+    return false;
+  }
+};
 
 /** The page address Google sends the person back to: the app itself, without the hash */
 export const redirectUrl = (): string => `${location.origin}${location.pathname}`;
@@ -160,17 +192,22 @@ async function exchange(
 ): Promise<{ data: unknown }[] | null> {
   // A-B-04: never read or send albums that are not this account's
   if (!dataBelongsTo(userId)) throw new Error('data of another account');
-  const { data, error } = await client
-    .from('albums')
-    .select('id, data, schema_version, updated_at, deleted, erased');
-  if (error) throw error;
+  const remote = await readAll<RemoteAlbum>(
+    () => client.from('albums').select('id, data, schema_version, updated_at, deleted, erased'),
+    'id',
+  );
   if (run !== generation) return null;
-  const remote = (data ?? []) as RemoteAlbum[];
   const known = await readKnown(userId);
   // What the other tabs of this browser did is read first (A-B10-02)
   const removed = await useAlbums.getState().refresh();
   if (run !== generation) return null;
-  await useAlbums.getState().settleRestored(remote, readRemoteAlbum);
+  await useAlbums.getState().settleRestored(
+    remote,
+    readRemoteAlbum,
+    // Already deleted online at the last sync, so before the copy was put back, whatever the
+    // clock of the device that deleted it says (A-B12-02)
+    new Map(known.gone),
+  );
   if (run !== generation) return null;
   const albums = useAlbums.getState();
   const plan = planSync(albums.albums, remote, removed, known.at);
@@ -217,11 +254,16 @@ async function exchange(
     ...remote.map((r) => r.updated_at),
     ...rows.map((r) => r.updated_at),
   );
-  await writeKnown(userId, { ids: [...knownAfter(remote, plan)], at: Math.min(newest, now) });
-  if (tooBig.length > 0) throw new Error(`${tooBig.length} album(s) too big to save online`);
-  // Every album of the account as it stands online now, deleted ones kept included (D-64)
   const sent = new Map(rows.map((row) => [row.id, row]));
-  return [...remote.filter((r) => !sent.has(r.id)), ...rows];
+  /** Every album of the account as it stands online now, deleted ones kept included (D-64) */
+  const online = [...remote.filter((r) => !sent.has(r.id)), ...rows];
+  await writeKnown(userId, {
+    ids: [...knownAfter(remote, plan)],
+    at: Math.min(newest, now),
+    gone: online.filter((r) => r.deleted).map((r) => [r.id, r.updated_at]),
+  });
+  if (tooBig.length > 0) throw new Error(`${tooBig.length} album(s) too big to save online`);
+  return online;
 }
 
 /** The photos of the albums, sent and fetched in the background (D-63): one round at a time */
@@ -238,20 +280,33 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
     try {
       do {
         photosAgain = false;
-        const { usedBytes, missing } = await syncPhotos({
-          client,
-          userId,
-          localAlbums: useAlbums.getState().albums,
-          remoteAlbums,
-          readRemoteAlbums: async () => {
-            const { data, error } = await client.from('albums').select('data');
-            if (error) throw error;
-            return (data ?? []) as { data: unknown }[];
-          },
-          alive,
-          onLeft: (photosLeft) => alive() && useAccount.setState({ photosLeft }),
-        });
-        if (alive()) useAccount.setState({ usedBytes, storage: 'ok', missing });
+        const result = await inOneTab(
+          `ambrea-photos-${userId}`,
+          () =>
+            syncPhotos({
+              client,
+              userId,
+              localAlbums: useAlbums.getState().albums,
+              remoteAlbums,
+              readRemoteAlbums: () =>
+                readAll<{ id: string; data: unknown }>(
+                  () => client.from('albums').select('id, data'),
+                  'id',
+                ),
+              alive,
+              onLeft: (photosLeft) => {
+                beat();
+                if (alive()) useAccount.setState({ photosLeft });
+              },
+            }),
+          { patience: PHOTOS_PATIENCE_MS, signal: leaving.signal, busy: sending },
+        );
+        if (result && alive())
+          useAccount.setState({
+            usedBytes: result.usedBytes,
+            storage: 'ok',
+            missing: result.missing,
+          });
       } while (photosAgain && alive());
     } catch (error) {
       console.error('Ambrea: album photos', error);
@@ -450,12 +505,15 @@ export const useAccount = create<AccountState>()((set, get) => ({
   async deletedAlbums() {
     if (!session) return [];
     const client = await cloud();
-    const { data, error } = await client
-      .from('albums')
-      .select('id, data, schema_version, updated_at, deleted, erased')
-      .eq('deleted', true);
-    if (error) throw error;
-    return ((data ?? []) as RemoteAlbum[])
+    const rows = await readAll<RemoteAlbum>(
+      () =>
+        client
+          .from('albums')
+          .select('id, data, schema_version, updated_at, deleted, erased')
+          .eq('deleted', true),
+      'id',
+    );
+    return rows
       .filter((row) => row.deleted && !row.erased)
       .flatMap((row) => {
         const album = readRemoteAlbum(row);
@@ -520,6 +578,9 @@ export const useAccount = create<AccountState>()((set, get) => ({
     clearInterval(refreshTimer);
     // A sync under way ends before signing out, and writes nothing after (review of PR #39)
     generation++;
+    // Nor does it wait for another tab
+    leaving.abort();
+    leaving = new AbortController();
     await running?.catch(() => undefined);
     waitingForNetwork = false;
     session = null;
@@ -567,7 +628,12 @@ export const useAccount = create<AccountState>()((set, get) => ({
         let online: { data: unknown }[] | null = null;
         do {
           again = false;
-          online = await exchange(await cloud(), session!.user.id, run);
+          const client = await cloud();
+          const { id } = session!.user;
+          online = await inOneTab(`ambrea-albums-${id}`, () => exchange(client, id, run), {
+            patience: ALBUMS_PATIENCE_MS,
+            signal: leaving.signal,
+          });
         } while (again && run === generation);
         // Then the photos of the albums, in the background (D-63)
         if (online && run === generation && session)

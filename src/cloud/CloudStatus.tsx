@@ -47,14 +47,15 @@ export function CloudStatus() {
   const missing = useAccount((s) => s.missing);
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  // The list stays while « Réessayer » works, and goes once the photos leave
-  const listed = left === 0 && (missing?.total ?? 0) > 0;
+  const state = shownState(sync, lastSync, { left, storage, missing });
+  // The list stays while « Réessayer » works, and goes once the photos leave, or offline
+  const listed =
+    left === 0 && (missing?.total ?? 0) > 0 && (state === 'incomplete' || state === 'saving');
   useEffect(() => {
     // Its button had the focus: it goes to « Fermer », not out of the window
     if (open && !listed && document.activeElement === document.body) closeRef.current?.focus();
   }, [open, listed]);
   if (!signedIn) return null;
-  const state = shownState(sync, lastSync, { left, storage, missing });
   const time = lastSync
     ? new Intl.DateTimeFormat(currentLanguage(), { timeStyle: 'short' }).format(lastSync)
     : '';
@@ -131,7 +132,7 @@ export function CloudStatus() {
           }
         >
           <p role="status">{explain}</p>
-          {listed && missing && (state === 'incomplete' || state === 'saving') && (
+          {listed && missing && (
             <ul className="cloud__missing" data-testid="cloud-missing">
               {missing.access.map((folder) => (
                 <li key={folder.sourceId}>

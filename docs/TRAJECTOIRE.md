@@ -56,6 +56,7 @@
 | 2.0.0-beta.12 | Suites de la fiche B11 | Nuage : disque débranché nommé, avec « Réessayer » (A-B11-02) ; « Remettre une copie » garde un album supprimé (A-B11-01) ; avis : capture avant le message, nouveau remerciement (EV-117, 118) ; accueil sans « Simple, vraiment » (EV-119) | Développée le 22/12, à intégrer |
 | 2.0.0-beta.13 | Page « Mon compte » et clés USB | Page « Mon compte » (piste C, D-90) : Mon profil, Sauvegardes, Aide (EV-120) ; « Enregistrer une copie », « Restaurer une copie » (EV-121) ; jamais la photo d'une autre clé (A-B12-04) ; même photo dans deux dossiers (A-B12-01) | Développée le 22/12 ; recette groupée avec beta.14 et beta.15 (D-91) |
 | 2.0.0-beta.14 | Créer et composer | Création d'album réduite au nom, format modifiable sur la page de l'album (EV-50) ; « Mes coups de cœur par date » dans « Ajouter des photos » (EV-51) ; monter ou descendre une double page sur téléphone (EV-28) | Développée le 22/12 ; recette groupée (D-91) |
+| 2.0.0-beta.15 | Solidité de la sauvegarde | Lecture en ligne par paquets, au-delà de 1 000 albums ou photos, et un seul onglet qui enregistre à la fois (EV-73, EV-15) ; A-B12-02, A-B12-03 | Développée le 22/12 ; recette groupée (D-91) |
 
 ## Registre des évolutions
 
@@ -78,7 +79,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-13 | Arrêter l'analyse ; gérer et retirer ses dossiers | Recette J2 | 0.4.1 | Livrée |
 | EV-14 | Dédoublonnage natif (D-10 puis D-13) et alerte dossier imbriqué | Recette J2 | 0.4.2 | Livrée |
 | A-J3-01 | Smartphone : en-tête trop grand ; barres repliables au défilement | Richard (téléphone) | 0.5.0 | Livrée |
-| EV-15 | Plusieurs onglets ouverts : synchroniser les albums entre onglets | Relecture PR #9 | MVP 2.0 | Planifiée |
+| EV-15 | Plusieurs onglets ouverts : synchroniser les albums entre onglets | Relecture PR #9 | 2.0.0-beta.15 | Développée (E2E-B15-01 ; les albums sont relus d'un onglet à l'autre depuis la beta.11) |
 | A-v041-03 | Alerte dossier imbriqué non affichée sur `D:\` (diagnostic ajouté en 0.4.2) ; TF-J2-30 à 32 jamais joués | Re-recette 0.4.1, clôture J2 | Recette J4.5 (banc) | Planifiée |
 | EV-16 | Jeu de test local tiré de `D:\Photos` (`sample-photos/`, hors Git) pour les E2E sur PC local | Harnais v1.3 | Avant recette J3 | Planifiée |
 | EV-17 | Automatiser en E2E les cas TF automatisables ; la recette Chrome garde les gestes humains et le ressenti | Harnais v1.3 | Dès J3 | En cours (E2E-J3-03, E2E-J4-01 à 03) |
@@ -163,7 +164,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-70 | Profils imprimeurs français : vérifier l'import PDF chez Flexilivre (prix) et Rosemood (beau livre), puis prendre contact avec Rosemood | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
 | EV-71 | Calendrier, premier produit dérivé (même moteur de pages) | Analyse concurrentielle 17/12 | Après V1 | Planifiée |
 | EV-72 | Retrouver un album supprimé gardé en ligne (corbeille ou « Restaurer » dans « Mon compte ») | Relecture PR #39, D-52 | MVP 2.0 | Développée en 2.0.0-beta.6 |
-| EV-73 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | MVP 2.0 | Planifiée |
+| EV-73 | Synchronisation : lecture paginée au-delà de 1 000 albums, verrou entre onglets (`navigator.locks`), erreur de synchro visible hors de « Mon compte » | Relecture PR #39, D-52 | 2.0.0-beta.15 | Développée (UT-B15-01 à 05, E2E-B15-01) |
 | EV-74 | Domaine Ambrea : écran de consentement Google sans « supabase.co » (connexion Google faite par Ambrea avec `signInWithIdToken`, marque validée par Google) et service d'envoi d'e-mails | Fiche EXP-1 (21/12) ; D-56 | MVP 3 2.5 | Planifiée |
 | EV-75 | Un seul bouton « Se connecter » : Google et code à 6 chiffres par e-mail | Fiche EXP-1 ; D-55, D-58, D-61 | MVP 2.0 | Développée en 2.0.0-beta.4 (code e-mail masqué, EV-90) |
 | EV-90 | Activer la connexion par code e-mail : envoi d'e-mails à Ambrea (SMTP), modèles « Magic Link » et « Confirm signup » en FR/EN avec le code, réglage `VITE_EMAIL_CODE` au déploiement | D-61 | MVP 3 2.5, avec EV-74 | Planifiée |
@@ -226,17 +227,18 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-118 | Avis : remplacer « Merci ! Votre avis est bien arrivé. » par « Merci d'avoir partagé votre avis ! » (FR et EN) | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-03) |
 | EV-119 | Accueil : retirer « Simple, vraiment » de la section « Pensé pour toute la famille » | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-04) |
 | A-B12-01 | Mineure – même photo dans deux dossiers dont le premier est débranché : elle n'est pas envoyée depuis le second et le nuage la dit « introuvable » (antérieur à la beta.12) | Relecture de la PR #63 (22/12) | 2.0.0-beta.13 | Développée (UT-B13-03) |
-| A-B12-02 | Mineure – copie remise juste après une suppression faite par un appareil dont l'horloge avance de plusieurs minutes : l'album repart dans « Albums supprimés » | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
-| A-B12-03 | Mineure – nuage : disque débranché pendant un envoi (« introuvables » pendant une minute) ; dossier vidé volontairement annoncé « pas accessible » ; focus clavier non replacé si « Réessayer » finit hors ligne ou en erreur | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
+| A-B12-02 | Mineure – copie remise juste après une suppression faite par un appareil dont l'horloge avance de plusieurs minutes : l'album repart dans « Albums supprimés » | Relecture de la PR #63 (22/12) | 2.0.0-beta.15 | Développée (UT-B15-06) |
+| A-B12-03 | Mineure – nuage : disque débranché pendant un envoi (« introuvables » pendant une minute) ; dossier vidé volontairement annoncé « pas accessible » ; focus clavier non replacé si « Réessayer » finit hors ligne ou en erreur | Relecture de la PR #63 (22/12) | 2.0.0-beta.15 | Développée (UT-B15-07, E2E-B15-02) ; reste accepté : un dossier vidé volontairement est annoncé « pas accessible », car un disque débranché peut laisser un dossier vide |
 | A-B12-04 | **Majeure** – une autre clé USB (ou un autre disque) au même emplacement contient un autre fichier au même chemin : la photo étrangère était envoyée en ligne à la place de la bonne, et pouvait être imprimée | Question de Richard (22/12, fiche B12), reproduite par un test | 2.0.0-beta.13 | Développée (UT-B13-01, 02) : le contenu est vérifié avant l'envoi, l'export et l'affichage en grand |
 | EV-120 | « Mon compte » devient une page : Mon profil, Sauvegardes, Aide (avis, confidentialité) | Richard (22/12, fiche B12) ; D-90 | 2.0.0-beta.13 | Développée (E2E-B13-02, 03) |
 | EV-121 | Libellés de la copie : « Enregistrer une copie », « Restaurer une copie », et une phrase qui dit ce que contient la copie | Richard (22/12, fiche B12) | 2.0.0-beta.13 | Développée (E2E-B4-06, E2E-B12-02) |
+| A-B13-01 | Mineure – ouvrir « Mon compte » depuis l'éditeur puis revenir : les pages sont gardées, mais « Annuler » est vide et la position dans le livre est perdue | Relecture de la PR #65 (22/12) | À arbitrer | À arbitrer |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
 
-1. **2.0.0-beta.12** : intégration, recette TF-B12.
+1. **2.0.0-beta.13 à beta.15** : relecture, fusion, recette groupée (TF-B13 à B15, et TF-B12-07, 08 restants).
 2. **Séance de travail « export »** (D-67), puis EV-93.
-3. Fin du MVP 2.0 : cadrage de D-75 sur Google Drive (EV-98 : originaux dans le Drive, reprise des copies de la beta.5) avec EV-86, puis EV-73, EV-102 (Google, e-mail) et 0.9.1 (EV-19, 28, 50, 51).
+3. Fin du MVP 2.0 : cadrage de Google Drive (EV-98 avec EV-86, selon D-92 à D-96), puis EV-102 (Google, e-mail) et EV-19.
 4. **MVP 3 (2.5)**, seulement après la clôture du MVP 2.0 : EV-74, EV-90, connexions ensemble (EV-89, EV-100, EV-101, EV-103), OneDrive et Dropbox (EV-87, EV-98).
 5. V1 (famille élargie), V2 (IA, doublons), puis **V3 « Ambrea entreprise »** ; d'ici là, sans développement : EV-104 et EV-109.

@@ -171,6 +171,14 @@ export function FavoritesDialog({
       .sort();
     return months.length > 0 ? { from: months[0]!, to: months[months.length - 1]! } : null;
   }, [photos]);
+  // Favourites without a sure date belong to no period: said, never left out in silence
+  const undated = useMemo(
+    () =>
+      dedupePhotos(photos).filter(
+        (p) => p.favorite && p.status === 'ok' && p.dateEstimated && !isHidden(p, visibility),
+      ).length,
+    [photos, visibility],
+  );
   const [period, setPeriod] = useState<Period | null>(null);
   const chosen = period ?? range;
   const found = useMemo(
@@ -221,7 +229,12 @@ export function FavoritesDialog({
           </p>
         </div>
       ) : (
-        <p>{t('albums.favorites.none')}</p>
+        undated === 0 && <p>{t('albums.favorites.none')}</p>
+      )}
+      {undated > 0 && (
+        <p className="field__help" data-testid="favorites-undated">
+          {t('albums.favorites.undated', { count: undated })}
+        </p>
       )}
     </Dialog>
   );

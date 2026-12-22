@@ -1,3 +1,4 @@
+import { pages } from '../service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   CaptureError,
@@ -57,7 +58,7 @@ describe('Restaurer un album (EV-72, D-70)', () => {
     const upserts: unknown[] = [];
     const fake = {
       from: () => ({
-        select: () => ({ eq: async () => ({ data: rows, error: null }) }),
+        select: () => ({ eq: () => pages(rows) }),
         upsert: async (row: unknown) => {
           upserts.push(row);
           return { error: null };
@@ -98,7 +99,7 @@ describe('Supprimer définitivement (EV-97, D-73)', () => {
             }),
           }),
         }),
-        select: async () => ({ data: [], error: null }),
+        select: () => pages([]),
         upsert: async () => ({ error: null }),
       }),
     } as unknown as SupabaseClient;

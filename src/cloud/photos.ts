@@ -4,6 +4,7 @@ import { CLOUD_SOURCE_ID, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import type { PhotoSource, SourceEntry } from '../sources/PhotoSource';
 import { readPhoto } from '../sources/readPhoto';
+import { readAll } from './readAll';
 import { liveSource, registerSource, unregisterSource } from '../sources/registry';
 import { dataBelongsTo, getDb } from '../storage/db';
 
@@ -283,6 +284,9 @@ export function missingPhotos(input: {
   };
 }
 
+/** Photos removed from the storage in one request */
+export const REMOVE_AT_ONCE = 50;
+
 export interface PhotoSyncResult {
   /** Bytes kept for the account after this round (D-62) */
   usedBytes: number;
@@ -312,12 +316,17 @@ export async function syncPhotos(options: {
   // A-B-04: nothing leaves the device unless the data open is this account's
   if (!dataBelongsTo(userId)) throw new Error('data of another account');
   const storage = client.storage.from(BUCKET);
-  const { data, error } = await client
-    .from('album_photos')
-    .select('fingerprint, size, name, mime, width, height, orientation, taken_at, date_estimated');
-  if (error) throw error;
+  const rows = await readAll<RemotePhoto>(
+    () =>
+      client
+        .from('album_photos')
+        .select(
+          'fingerprint, size, name, mime, width, height, orientation, taken_at, date_estimated',
+        ),
+    'fingerprint',
+  );
   // Rows read again defensively: their fingerprints make paths (review of PR #50)
-  let stored = ((data ?? []) as RemotePhoto[]).filter((row) => FINGERPRINT.test(row.fingerprint));
+  let stored = rows.filter((row) => FINGERPRINT.test(row.fingerprint));
   const active = albumFingerprints(options.localAlbums);
   const referenced = new Set([
     ...active,
@@ -349,17 +358,19 @@ export async function syncPhotos(options: {
     plan.remove = plan.remove.filter((fp) => !fresh.has(fp) && !active.has(fp));
   }
   if (plan.remove.length > 0 && alive()) {
-    const paths = plan.remove.flatMap((fp) => [
-      originalPath(userId, fp),
-      thumbnailPath(userId, fp),
-    ]);
-    const { error: removeError } = await storage.remove(paths);
-    if (removeError) throw removeError;
-    const { error: deleteError } = await client
-      .from('album_photos')
-      .delete()
-      .in('fingerprint', plan.remove);
-    if (deleteError) throw deleteError;
+    // A few at a time: a big album erased would make one request too long for the service
+    for (let i = 0; i < plan.remove.length && alive(); i += REMOVE_AT_ONCE) {
+      const some = plan.remove.slice(i, i + REMOVE_AT_ONCE);
+      const { error: removeError } = await storage.remove(
+        some.flatMap((fp) => [originalPath(userId, fp), thumbnailPath(userId, fp)]),
+      );
+      if (removeError) throw removeError;
+      const { error: deleteError } = await client
+        .from('album_photos')
+        .delete()
+        .in('fingerprint', some);
+      if (deleteError) throw deleteError;
+    }
     stored = stored.filter((row) => !plan.remove.includes(row.fingerprint));
   }
   if (plan.forget.length > 0 && alive()) await library.removeCloudPhotos(plan.forget);
@@ -394,6 +405,9 @@ export async function syncPhotos(options: {
     for (photo of readable(fp)) {
       file = await readPhoto(photo);
       if (file) break;
+      // Unplugged since the check above (A-B12-03): told as such, not as a photo gone
+      const source = liveSource(photo.sourceId);
+      if (source?.reachable && !(await source.reachable())) unreadable.add(photo.sourceId);
     }
     if (file && !sendable(file))
       console.warn('Ambrea: album photo kept on this device only (size or type)', photo.name);

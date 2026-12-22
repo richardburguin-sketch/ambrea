@@ -1,3 +1,4 @@
+import { pages } from '../service';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -78,7 +79,7 @@ describe('Connexion par code (EV-75, D-58)', () => {
         },
       },
       from: () => ({
-        select: async () => ({ data: [], error: null }),
+        select: () => pages([]),
         upsert: async (rows: unknown[]) => {
           pushed += rows.length;
           return { error: null };

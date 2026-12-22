@@ -89,6 +89,9 @@ test.describe('Téléphone (360 px)', () => {
     await page.evaluate(() => (document.documentElement.style.fontSize = ''));
     await page.getByRole('button', { name: 'Ajouter 2 photos' }).tap();
     await expect(page.getByTestId('album-photo')).toHaveCount(2);
+    // The library shows everything again
+    await page.getByRole('navigation').getByRole('button', { name: 'Ma bibliothèque' }).tap();
+    await expect(page.getByRole('radio', { name: 'Toutes' })).toBeChecked();
   });
 
   test('E2E-B14-03 on a phone, a pair of pages goes up and down, stays on screen, and undo brings it back (EV-28)', async ({

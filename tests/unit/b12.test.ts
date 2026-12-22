@@ -1,3 +1,4 @@
+import { pages } from '../service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Album } from '../../src/albums/types';
 import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
@@ -62,13 +63,9 @@ describe('Remettre une copie (A-B11-01)', () => {
 
   beforeEach(() => {
     rows = [];
-    const empty = Promise.resolve({ data: [], error: null });
     setCloudForTests({
       from: (table: string) => ({
-        select: () =>
-          table === 'albums'
-            ? Promise.resolve({ data: structuredClone(rows), error: null })
-            : empty,
+        select: () => pages<unknown>(table === 'albums' ? structuredClone(rows) : []),
         upsert: async (sent: RemoteAlbum[]) => {
           for (const r of sent) rows = [...rows.filter((x) => x.id !== r.id), structuredClone(r)];
           return { error: null };

@@ -128,6 +128,17 @@ test.describe('Éditeur et avis sur téléphone (A-B-02)', () => {
     await page.getByTestId('page').nth(1).getByTestId('slot').first().tap();
     await page.getByRole('button', { name: 'Changer la photo' }).tap();
     await expect(page.locator('.panel--choosing')).toBeVisible();
+    // …a window opens above it (the cloud, « Mon compte » being a page since EV-120)…
+    await page.getByTestId('cloud-status').tap();
+    const cloud = page.getByRole('dialog', { name: 'Sauvegarde de vos albums' });
+    const close = (await cloud.getByRole('button', { name: 'Fermer' }).boundingBox())!;
+    expect(
+      await page.evaluate(
+        ([x, y]) => document.elementFromPoint(x!, y!)?.closest('[role="dialog"]') != null,
+        [close.x + close.width / 2, close.y + close.height / 2],
+      ),
+    ).toBe(true);
+    await cloud.getByRole('button', { name: 'Fermer' }).tap();
     // …and « Mon compte » (a page since EV-120) takes its place, with « Donner mon avis » reachable
     await page.getByTestId('account-button').tap();
     const dialog = page.getByTestId('account-view');
