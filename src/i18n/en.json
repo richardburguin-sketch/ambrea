@@ -529,7 +529,7 @@
     "sending": "Sending…",
     "cancel": "Cancel",
     "close": "Close",
-    "thanks": "Thank you! Your opinion has arrived.",
+    "thanks": "Thank you for sharing your feedback!",
     "error": "Sending did not go through. Check your Internet connection and try again.",
     "captureLabel": "Join a screen capture (optional)",
     "captureHelp": "An image of 5 MB at most. Ambrea shrinks it and removes its details (place, device) before sending.",
@@ -565,10 +565,6 @@
       "phone": {
         "title": "Wherever you are",
         "text": "Start an album on your phone, finish it on your computer. Everything follows you, with nothing to do."
-      },
-      "simple": {
-        "title": "Simple, really",
-        "text": "Large text, clear words, nothing technical: grandparents find their way."
       },
       "together": {
         "title": "A book that lasts",
@@ -606,6 +602,8 @@
       "incomplete": "Save to complete"
     },
     "action": {
+      "unplugged": "The {{name}} folder cannot be reached. If it is on an external drive, plug it in and open it on the computer, then try again.",
+      "retry": "Try again",
       "reauthorize": "Allow the {{name}} folder again",
       "reauthorizeCount_one": "{{count}} photo to send",
       "reauthorizeCount_other": "{{count}} photos to send",

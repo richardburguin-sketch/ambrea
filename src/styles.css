@@ -88,6 +88,20 @@ body {
 .cloud--error {
   color: var(--amb-stone);
 }
+/* What is not online yet, folder by folder, each with its action (A-B-01, A-B11-02) */
+.cloud__missing {
+  display: grid;
+  gap: var(--amb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cloud__missing li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--amb-space-2) var(--amb-space-3);
+}
 .cloud:hover,
 .cloud:focus-visible {
   background: var(--amb-mist);
@@ -210,6 +224,9 @@ body {
   border: 0;
   padding: 0;
   margin: 0 0 var(--amb-space-3);
+}
+.feedback .field + .field {
+  margin-top: var(--amb-space-4);
 }
 .feedback__message {
   min-height: 6em;

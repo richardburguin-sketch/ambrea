@@ -26,7 +26,7 @@ export function BackupControls() {
       // Checked before reading, so a huge file is never loaded into memory
       if (file.size > MAX_BACKUP_BYTES) throw new BackupError('too large');
       const backup = parseBackup(await file.text());
-      await useAlbums.getState().importAlbums(backup.albums);
+      await useAlbums.getState().restoreFromCopy(backup.albums);
       await useLibrary.getState().importFavorites(backup.favorites);
       await useLibrary.getState().importVisibility(backup.visibility ?? {});
       show('backup.imported', { albums: backup.albums.length, favorites: backup.favorites.length });

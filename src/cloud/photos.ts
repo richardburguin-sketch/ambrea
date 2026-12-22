@@ -223,11 +223,19 @@ export async function detachCloudSource(): Promise<void> {
   await useLibrary.getState().removeCloudPhotos();
 }
 
+export interface MissingFolder {
+  sourceId: string;
+  label: string;
+  count: number;
+}
+
 /** Photos of the albums that are not online (A-B-01), and what could change that */
 export interface MissingPhotos {
   total: number;
   /** Their folder is known here but its access must be given again (one button per folder) */
-  access: { sourceId: string; label: string; count: number }[];
+  access: MissingFolder[];
+  /** Access given, but the folder cannot be read: drive unplugged or not opened (A-B11-02) */
+  unplugged: MissingFolder[];
   /** Not readable here (no longer on this device, refused by the storage): nothing to press */
   other: number;
 }
@@ -236,9 +244,13 @@ export function missingPhotos(input: {
   wanted: Set<string>;
   online: Set<string>;
   photos: PhotoRecord[];
+  /** Folders with their access given that cannot be read right now */
+  unreadable?: ReadonlySet<string>;
   sourceLabel(sourceId: string): string;
 }): MissingPhotos {
   const access = new Map<string, number>();
+  const unplugged = new Map<string, number>();
+  const unreadable = input.unreadable ?? new Set<string>();
   let other = 0;
   let total = 0;
   for (const fp of input.wanted) {
@@ -247,18 +259,25 @@ export function missingPhotos(input: {
     const known = input.photos.filter(
       (p) => p.fingerprint === fp && p.status === 'ok' && p.sourceId !== CLOUD_SOURCE_ID,
     );
-    if (known.length > 0 && !known.some((p) => liveSource(p.sourceId))) {
+    const live = known.filter((p) => liveSource(p.sourceId));
+    if (known.length > 0 && live.length === 0) {
       const id = known[0]!.sourceId;
       access.set(id, (access.get(id) ?? 0) + 1);
+    } else if (live.length > 0 && live.every((p) => unreadable.has(p.sourceId))) {
+      const id = live[0]!.sourceId;
+      unplugged.set(id, (unplugged.get(id) ?? 0) + 1);
     } else other++;
   }
-  return {
-    total,
-    access: [...access].map(([sourceId, count]) => ({
+  const folders = (counts: Map<string, number>): MissingFolder[] =>
+    [...counts].map(([sourceId, count]) => ({
       sourceId,
       label: input.sourceLabel(sourceId),
       count,
-    })),
+    }));
+  return {
+    total,
+    access: folders(access),
+    unplugged: folders(unplugged),
     other,
   };
 }
@@ -355,10 +374,15 @@ export async function syncPhotos(options: {
   const db = await getDb();
   let left = plan.upload.length;
   onLeft(left);
+  // Asked once per folder and per round, only when a file of it could not be read
+  const reachable = new Map<string, boolean>();
   for (const fp of plan.upload) {
     if (!alive() || !dataBelongsTo(userId)) break;
     const photo = local.get(fp)!;
-    const file = await liveSource(photo.sourceId)?.getFile(photo.path);
+    const source = liveSource(photo.sourceId);
+    const file = reachable.get(photo.sourceId) === false ? null : await source?.getFile(photo.path);
+    if (!file && source?.reachable && !reachable.has(photo.sourceId))
+      reachable.set(photo.sourceId, await source.reachable());
     if (file && !sendable(file))
       console.warn('Ambrea: album photo kept on this device only (size or type)', photo.name);
     else if (file) {
@@ -400,6 +424,7 @@ export async function syncPhotos(options: {
       wanted: active,
       online: new Set(stored.map((row) => row.fingerprint)),
       photos: useLibrary.getState().photos,
+      unreadable: new Set([...reachable].filter(([, ok]) => !ok).map(([id]) => id)),
       sourceLabel: (id) => labels.get(id) ?? id,
     }),
   };

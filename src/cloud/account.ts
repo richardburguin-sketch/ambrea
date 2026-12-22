@@ -170,6 +170,8 @@ async function exchange(
   // What the other tabs of this browser did is read first (A-B10-02)
   const removed = await useAlbums.getState().refresh();
   if (run !== generation) return null;
+  await useAlbums.getState().settleRestored(remote);
+  if (run !== generation) return null;
   const albums = useAlbums.getState();
   const plan = planSync(albums.albums, remote, removed, known.at);
   const others = knownByOthers(userId);

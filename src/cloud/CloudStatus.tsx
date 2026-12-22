@@ -141,6 +141,19 @@ export function CloudStatus() {
                   <span>{t('cloud.action.reauthorizeCount', { count: folder.count })}</span>
                 </li>
               ))}
+              {missing.unplugged.map((folder) => (
+                <li key={folder.sourceId} data-testid="cloud-unplugged">
+                  <span>{t('cloud.action.unplugged', { name: folder.label })}</span>
+                  <button
+                    type="button"
+                    className="button button--secondary"
+                    onClick={() => void useAccount.getState().syncNow()}
+                  >
+                    {t('cloud.action.retry')}
+                  </button>
+                  <span>{t('cloud.action.reauthorizeCount', { count: folder.count })}</span>
+                </li>
+              ))}
               {missing.other > 0 && <li>{t('cloud.action.notFound', { count: missing.other })}</li>}
             </ul>
           )}

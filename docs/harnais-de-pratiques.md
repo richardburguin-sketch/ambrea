@@ -2,7 +2,7 @@
 
 *v2 (19/12/2026, EV-46) : la liste de contrôle d'une page par étape est dans `harnais-liste-de-controle.md` ; ce document garde le détail et les raisons.*
 
-*v1.8 – 15/12/2026 – Richard Burguin et Claude (v1.8 : recette utilisatrice d'abord, D-26 ; fiche cliquable et relève des retours, EV-49 ; téléphone dédié au banc, D-36 ; boîte de recette dédiée, D-37. refonte compacte faite en v2, EV-46)*
+*v1.9 – 15/12/2026 – Richard Burguin et Claude (v1.8 : recette utilisatrice d'abord, D-26 ; fiche cliquable et relève des retours, EV-49 ; téléphone dédié au banc, D-36 ; boîte de recette dédiée, D-37. refonte compacte faite en v2, EV-46)*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
@@ -46,6 +46,7 @@ Bonnes pratiques de recette :
 - On teste sur **la vraie bibliothèque** (`/media/richard/Lab/Photos`, l'ancien `D:\Photos`), toujours **par sa vue en lecture seule** (§ 3 quinquies), en plus des photos synthétiques.
 - **Protection des données de Richard** : la recette se fait dans le **profil Chrome de recette**, jamais dans le Chrome de tous les jours ; avant tout test destructif (vider la base, couper une analyse, supprimer un album), Claude sauvegarde ce profil (`profil-chrome.sh sauver`) et le restaure ensuite. Le bouton « Exporter une sauvegarde » reste la règle sur un téléphone. Jamais de suppression de ses données sans son accord explicite. Les favoris et les albums doivent survivre à une réanalyse ou au rajout d'un dossier (testé automatiquement). Ces précautions ne s'appliquent pas au téléphone du banc (D-36), qui ne porte aucune donnée personnelle.
 - On ne laisse **aucune trace** dans la bibliothèque de Richard après un test : on nettoie les sources ou données ajoutées pour l'essai, et on le dit dans le rapport.
+- **Nettoyage du compte de test** (`ambrea.recette`, v1.9) : à la fin de **chaque** campagne, une fois la fiche traitée, Claude supprime les albums créés pour l'essai (par Ambrea sur le banc, sinon dans Supabase), vérifie qu'il ne reste ni photo orpheline ni album de test affiché, et le note dans le rapport. Accord permanent de Richard (22/12/2026), limité à ce compte et à la suppression récupérable (« Albums supprimés »). « Supprimer définitivement », les avis reçus et le compte personnel de Richard demandent toujours son accord. L'album de référence « Recette B8 » (11 photos du S20) est gardé pour les campagnes suivantes.
 - Toute action irréversible ou sensible (suppression, réglage de compte, partage) est **annoncée et confirmée** par Richard avant d'être faite.
 - **Gestes demandés à Richard** (sur un PC Windows ou sur le téléphone de la testeuse, hors banc) : toujours le chemin exact **et** la manière de le faire dans la fenêtre (par exemple « ouvrir `D:`, cliquer une fois sur « Photos », puis « Sélectionner le dossier » »). La sauvegarde est faite **au début** de chaque campagne.
 - **Contrôle « grands-parents »** à chaque recette : zoom à 150 %, parcours au clavier, texte lisible, boutons assez grands.
@@ -165,6 +166,7 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 15/12/2026 | J3 (clôture) | Les versions « à recetter » se sont empilées (0.4.2, 0.5.1, 0.6.1, 0.7.1 à 0.7.5) ; 4 défauts clavier vus en recette, pas par les E2E | Tout correctif est re-recetté sur le banc juste après sa mise en ligne (§ 10.1) | v1.7 |
 | 15/12/2026 | J4 (clôture) | Blurb non conforme découvert à la recette RM-04 (D-25), après le développement | Au cadrage, les exigences publiées d'un tiers sont vérifiées et écrites dans la campagne TF avant le code (§ 1, étape 1) | v1.7 |
 | 15/12/2026 | Bilan | Recette utilisatrice en retard sur les livraisons (une fiche, 3,3/5, pour 7 versions) ; anomalies majeures vues seulement sur un vrai appareil ; harnais qui s'allonge | Recette d'abord et sans réserve (D-26), fiche cliquable et relève des retours (EV-49), téléphone dédié au banc (D-36), boîte de recette dédiée (D-37) ; puis harnais v2 compact (EV-46), E2E conditions réelles (EV-43), jeux de recette (EV-44), indicateurs téléphone (EV-45) | v1.8 |
+| 22/12/2026 | 2.0.0-beta.11 | Perte d'albums avec deux onglets ouverts, couverte par aucun test ni aucune campagne ; albums de test qui s'accumulent dans le compte de recette | Cas « deux onglets » dans la recette de toute version qui touche à la sauvegarde ; nettoyage du compte de test à la fin de chaque campagne (§ 3) | v1.9 |
 
 ## 10. Mode économe (v1.3)
 

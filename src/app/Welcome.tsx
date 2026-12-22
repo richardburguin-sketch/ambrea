@@ -7,7 +7,7 @@ import { AmbreaSymbol } from '../ui/brand/Logo';
 
 /** The three reasons to use Ambrea (brand values: preserve, pass on, simplicity) */
 const REASONS = ['gather', 'tell', 'pass'] as const;
-const FAMILY = ['phone', 'simple', 'together'] as const;
+const FAMILY = ['phone', 'together'] as const;
 
 /**
  * Welcome page (D-53, 2.0.0-beta.2): the first page of Ambrea, there to say why it exists and make

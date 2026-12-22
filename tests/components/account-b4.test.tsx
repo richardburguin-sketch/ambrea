@@ -44,7 +44,7 @@ describe('Nuage de sauvegarde (EV-78, D-60)', () => {
         sync: 'saved',
         lastSync: new Date(2026, 11, 21, 9, 5).getTime(),
         // A-B-01: « saved » once the photos of the albums are counted, none missing
-        missing: { total: 0, access: [], other: 0 },
+        missing: { total: 0, access: [], unplugged: [], other: 0 },
       }),
     );
     expect(cloud).toHaveAccessibleName('Albums sauvegardés');

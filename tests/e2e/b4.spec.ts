@@ -197,7 +197,7 @@ test.describe('Lot « compte » (2.0.0-beta.4)', () => {
     await dialog.getByRole('radio', { name: '5 étoiles' }).check();
     await dialog.getByLabel('Votre message').fill('La connexion par code est simple');
     await dialog.getByRole('button', { name: 'Envoyer' }).click();
-    await expect(dialog.getByRole('status')).toHaveText('Merci ! Votre avis est bien arrivé.');
+    await expect(dialog.getByRole('status')).toHaveText("Merci d'avoir partagé votre avis !");
     expect(sent.feedback).toEqual([
       expect.objectContaining({
         mode: 'free',
