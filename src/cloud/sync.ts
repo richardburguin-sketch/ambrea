@@ -134,3 +134,18 @@ export function toRow(album: Album): Omit<RemoteAlbum, 'deleted'> & { deleted: f
     deleted: false,
   };
 }
+
+/**
+ * The same row, marked deleted. Same columns as `toRow`, no more: rows sent together are all given
+ * every column of any of them, and `erased`, empty on the others, is refused by the service. The
+ * whole sending then failed, every time (A-B18-01).
+ */
+export function toDeletedRow(row: RemoteAlbum, when: number) {
+  return {
+    id: row.id,
+    data: row.data,
+    schema_version: row.schema_version,
+    updated_at: Math.max(when, row.updated_at + 1),
+    deleted: true,
+  };
+}

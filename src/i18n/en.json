@@ -117,7 +117,8 @@
       "favoritesChosen_other": "{{count}} favourites chosen",
       "import": "Get other photos",
       "line": "From {{from}} to {{to}}",
-      "change": "Change"
+      "change": "Change",
+      "nothing": "No photos to add here: your hidden photos and screenshots are not offered."
     }
   },
   "gallery": {

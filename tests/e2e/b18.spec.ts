@@ -52,7 +52,7 @@ test('E2E-B18-01 computer: back, spine and front lie flat; a photo and a text on
   const back = page.getByTestId('back-cover');
   const front = page.getByTestId('page');
   await expect(front).toHaveCount(1);
-  await expect(page.getByTestId('spine')).toHaveText('Été');
+  await expect(page.locator('.spine__title')).toHaveText('Été');
   const [b, s, f] = [
     (await back.boundingBox())!,
     (await page.getByTestId('spine').boundingBox())!,
@@ -74,7 +74,7 @@ test('E2E-B18-01 computer: back, spine and front lie flat; a photo and a text on
   // The title of the cover is the one of the spine
   await page.getByRole('textbox', { name: "Titre de l'album" }).fill('Été en Bretagne');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('spine')).toHaveText('Été en Bretagne');
+  await expect(page.locator('.spine__title')).toHaveText('Été en Bretagne');
 
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'Texte au dos du livre' })).toHaveValue(

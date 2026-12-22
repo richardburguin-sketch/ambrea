@@ -13,3 +13,4 @@
 | TF-B18-07 | Claude `[auto]` E2E-B18-03 | PDF pour la famille, images JPG | Le dos rempli est la dernière page, avec « Made with Ambrea » ; un dos vide n'ajoute rien |
 | TF-B18-08 | Claude, banc PC et S20 | TF-B18-01 à 03 en conditions réelles, dos présent sur l'autre appareil | Tout OK |
 | TF-B18-09 | 👤 Richard (fiche) | Mettre une photo et une phrase au dos d'un album | Sans hésiter |
+| TF-B18-10 | Claude, banc | Sans réseau : supprimer un album, en modifier un autre, puis remettre le réseau | Les deux sont enregistrés en ligne, le nuage passe à « enregistré » (A-B18-01) |

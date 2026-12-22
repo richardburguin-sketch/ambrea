@@ -117,7 +117,8 @@
       "favoritesChosen_other": "{{count}} coups de cœur choisis",
       "import": "Prendre d'autres photos",
       "line": "De {{from}} à {{to}}",
-      "change": "Modifier"
+      "change": "Modifier",
+      "nothing": "Aucune photo à ajouter ici : vos photos masquées et vos captures d’écran ne sont pas proposées."
     }
   },
   "gallery": {

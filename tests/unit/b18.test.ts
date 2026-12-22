@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Album } from '../../src/albums/types';
 import { BackupError, buildBackup, parseBackup } from '../../src/albums/backup';
 import { albumFingerprints } from '../../src/cloud/photos';
+import { toDeletedRow, toRow } from '../../src/cloud/sync';
 import {
   addSpread,
   appendPages,
@@ -116,5 +117,15 @@ describe('Dos du livre (EV-125, D-102)', () => {
       expect(p.backX).toBeGreaterThanOrEqual(sheet.bleedX - 1e-9);
       expect(p.y).toBeGreaterThanOrEqual(sheet.bleedY);
     }
+  });
+});
+
+describe('Synchronisation (A-B18-01)', () => {
+  it('UT-B18-05 an album changed and an album deleted leave together: the same columns, never « erased »', () => {
+    const changed = toRow({ id: 'album:1', schemaVersion: 2, updatedAt: 5 } as Album);
+    const deleted = toDeletedRow({ ...changed, deleted: false, erased: false }, 3);
+    expect(Object.keys(deleted).sort()).toEqual(Object.keys(changed).sort());
+    // Always after the row online, even with a late clock
+    expect(deleted).toMatchObject({ deleted: true, updated_at: 6 });
   });
 });

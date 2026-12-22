@@ -141,7 +141,10 @@ test.describe('Export (J4)', () => {
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     await openExport(page);
     await page.getByLabel(/Made with Ambrea/).uncheck();
-    await page.waitForTimeout(500);
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^(Annuler|Retour)$/ })
+      .click();
     await page.reload();
     await page.getByRole('navigation').getByRole('button', { name: 'Mention' }).click();
     await page.getByRole('button', { name: 'Mettre en page' }).click();

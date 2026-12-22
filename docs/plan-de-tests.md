@@ -373,6 +373,7 @@ Tests modifiés (aucun supprimé) : `b14`, `b16`, `j35`, `j35-recette`, `b9` et 
 | UT-B18-02 | Unitaire | Titre de la tranche : celui de la couverture, sinon le nom de l'album |
 | UT-B18-03 | Unitaire | Copie enregistrée puis restaurée avec le dos ; ancienne copie sans dos ; dos mal formé refusé |
 | UT-B18-04 | Unitaire | Mesures publiées par Saal pour le 19 × 19, de 26 à 74 pages |
+| UT-B18-05 | Unitaire | A-B18-01 : un album modifié et un album supprimé partent ensemble, avec les mêmes colonnes |
 | E2E-B18-01 | E2E (PC) | Dos, tranche et devant à plat ; photo et texte gardés, annulés ; accessibilité |
 | E2E-B18-02 | E2E (360 px) | Dos à la fin du livre, FR et EN, texte à 150 %, accessibilité |
 | E2E-B18-03 | E2E | Couverture d'un seul tenant (PDF), devant et dos à part (JPG), dernière page du PDF pour la famille |

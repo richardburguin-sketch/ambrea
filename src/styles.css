@@ -1774,7 +1774,7 @@ button:focus-visible {
   color: var(--amb-ink);
   font-size: var(--amb-text-sm);
 }
-.spine span {
+.spine__title {
   max-height: 90%;
   overflow: hidden;
   text-overflow: ellipsis;

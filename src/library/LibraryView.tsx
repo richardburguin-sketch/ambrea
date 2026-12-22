@@ -282,7 +282,11 @@ export function LibraryView() {
             }}
             onFavorites={chooseFavorites}
             onCancel={cancelPicking}
-            onImport={pickPhotos}
+            onImport={() => {
+              // The photos to come may be of any month: they must be seen
+              setChosenPeriod(null);
+              pickPhotos();
+            }}
           />
         )}
         {/* What is chosen, always within reach of the thumb */}
@@ -386,13 +390,15 @@ export function LibraryView() {
           {visible.length === 0 ? (
             <p className="library__empty">
               {t(
-                filter === 'favorites'
-                  ? 'library.filters.noFavorites'
-                  : filter === 'hidden'
-                    ? 'library.filters.noHidden'
-                    : filter === 'unused'
-                      ? 'library.filters.noUnused'
-                      : 'library.filters.noVisible',
+                pickAlbum
+                  ? 'library.pick.nothing'
+                  : filter === 'favorites'
+                    ? 'library.filters.noFavorites'
+                    : filter === 'hidden'
+                      ? 'library.filters.noHidden'
+                      : filter === 'unused'
+                        ? 'library.filters.noUnused'
+                        : 'library.filters.noVisible',
               )}
             </p>
           ) : (

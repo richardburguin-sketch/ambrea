@@ -921,8 +921,13 @@ export function EditorView({ id }: { id: string }) {
                       )}
                     </PageView>
                     {isBack && !phone && (
-                      <div className="spine" data-testid="spine" aria-hidden="true">
-                        <span>{spine}</span>
+                      <div className="spine" data-testid="spine">
+                        <span className="visually-hidden">
+                          {t('editor.page.spine', { title: spine })}
+                        </span>
+                        <span className="spine__title" aria-hidden="true">
+                          {spine}
+                        </span>
                       </div>
                     )}
                     {/* Slot actions come right after the chosen page in the tab order (A-J3-04) */}

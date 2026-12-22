@@ -182,7 +182,8 @@ function plan(album: Album, kind: ExportKind, profile: PrintProfileId): PlannedP
       page,
       trim: spec.trim,
       bleed: { top: spec.bleed.top, bottom: spec.bleed.bottom, left, right },
-      colophon: !back && i === inside.length - 1,
+      // On the back cover instead, but only when it is printed for sure: in one piece with the front
+      colophon: i === inside.length - 1 && !(back && printCoverSheet(album, profile)),
     };
   });
 }
