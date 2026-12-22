@@ -60,6 +60,18 @@ export function Dialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A-B10-05: when the phone keyboard shrinks the window, the field being filled stays in view
+  // above the buttons (`scroll-padding` of .dialog)
+  useEffect(() => {
+    const keepInView = () => {
+      const field = document.activeElement;
+      if (field?.matches('input, textarea') && ref.current?.contains(field))
+        field.scrollIntoView({ block: 'nearest' });
+    };
+    window.addEventListener('resize', keepInView);
+    return () => window.removeEventListener('resize', keepInView);
+  }, []);
+
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();

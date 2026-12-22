@@ -167,14 +167,17 @@ async function exchange(
   if (run !== generation) return null;
   const remote = (data ?? []) as RemoteAlbum[];
   const known = await readKnown(userId);
+  // What the other tabs of this browser did is read first (A-B10-02)
+  const removed = await useAlbums.getState().refresh();
+  if (run !== generation) return null;
   const albums = useAlbums.getState();
-  const plan = planSync(albums.albums, remote, new Set(known.ids), known.at);
+  const plan = planSync(albums.albums, remote, removed, known.at);
   const others = knownByOthers(userId);
   plan.push = plan.push.filter((album) => !others.has(album.id));
   const tooBig = plan.push.filter((album) => !fitsOnline(album));
   plan.push = plan.push.filter(fitsOnline);
   if (plan.pull.length > 0) await albums.importAlbums(plan.pull);
-  for (const id of plan.removeHere) await useAlbums.getState().remove(id);
+  for (const id of plan.removeHere) await useAlbums.getState().drop(id);
   const now = Date.now();
   const rows = [
     ...plan.push.map(toRow),
@@ -190,6 +193,10 @@ async function exchange(
     if (upsertError) throw upsertError;
   }
   if (run !== generation) return null;
+  // Deleted online now: the note is done with. Kept, it could undo a later « Restaurer »
+  await useAlbums
+    .getState()
+    .forgetRemovals([...plan.markDeleted, ...remote.filter((r) => r.deleted).map((r) => r.id)]);
   const newest = Math.max(
     known.at,
     ...remote.map((r) => r.updated_at),

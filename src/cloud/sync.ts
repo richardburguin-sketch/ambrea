@@ -19,7 +19,7 @@ export interface SyncPlan {
   push: Album[];
   /** Deleted on another device after their last change here: removed here too */
   removeHere: string[];
-  /** Deleted here since the last sync: marked deleted online (never erased, D-41) */
+  /** Deleted here by the person (A-B10-02): marked deleted online (never erased, D-41) */
   markDeleted: string[];
 }
 
@@ -45,18 +45,19 @@ export function readRemoteAlbum(row: RemoteAlbum): Album | null {
   }
 }
 
-/**
- * What to exchange with the server (MVP, plusieurs postes). The most recent change wins, album by
- * album, as for a backup. `known` holds the ids that were online at the previous sync: an album
- * known there but missing here was deleted here.
- */
 /** A date from the server more than 10 minutes ahead (wrong clock, forged row) counts as now + 10 min */
 const FUTURE_MS = 10 * 60 * 1000;
 
+/**
+ * What to exchange with the server (MVP, plusieurs postes). The most recent change wins, album by
+ * album, as for a backup. `removed` holds the albums deleted by the person on this device, with
+ * the date of the version deleted. An album online, absent here and not in `removed` is always
+ * downloaded: an absence never counts as a deletion (A-B9-01, A-B10-02).
+ */
 export function planSync(
   local: Album[],
   remote: RemoteAlbum[],
-  known: Set<string>,
+  removed: ReadonlyMap<string, number>,
   lastSync = 0,
   now = Date.now(),
 ): SyncPlan {
@@ -79,8 +80,8 @@ export function planSync(
     if (!mine) {
       // Deleted here, unless another device changed it since the last sync: then it comes back
       // (review of PR #39: a change made elsewhere is never lost to a deletion made here)
-      // A-B9-01: never without the date of a real previous sync of THIS database (no memory = none)
-      if (lastSync > 0 && known.has(row.id) && row.updated_at <= lastSync)
+      const version = removed.get(row.id);
+      if (version !== undefined && row.updated_at <= Math.max(version, lastSync))
         plan.markDeleted.push(row.id);
       else {
         const album = readRemoteAlbum(row);
@@ -90,7 +91,9 @@ export function planSync(
     }
     if (row.updated_at > mine.updatedAt) {
       const album = readRemoteAlbum(row);
-      if (album) plan.pull.push(album);
+      // A-B10-04: a row dated after the album it holds brings nothing new. Pulling it changed
+      // nothing here, so it was pulled again, without end
+      if (album && album.updatedAt > mine.updatedAt) plan.pull.push(album);
     } else if (mine.updatedAt > row.updated_at) plan.push.push(mine);
   }
   for (const album of local) if (!online.has(album.id)) plan.push.push(album);

@@ -545,27 +545,20 @@
     "title": "Donnez à vos plus belles photos la place qu'elles méritent.",
     "lead": "Ambrea transforme vos photos éparpillées en vrais albums de famille : à feuilleter, à imprimer et à transmettre à ceux qui vous sont chers.",
     "signIn": "Se connecter",
-    "note": "Votre compte garde vos albums : vous les retrouvez sur votre téléphone comme sur votre ordinateur.",
     "why": {
       "title": "Des souvenirs qui ne se perdent plus",
       "gather": {
         "title": "Retrouver",
-        "text": "Toutes vos photos réunies au même endroit, celles du téléphone comme celles de l'ordinateur, sans les copies en double ni les captures d'écran."
+        "text": "Toutes vos photos réunies et rangées au même endroit. Vos albums, eux, vous suivent sur tous vos appareils : téléphone, tablette, PC."
       },
       "tell": {
         "title": "Raconter",
-        "text": "Gardez vos coups de cœur : Ambrea met le livre en page pour vous. Il ne vous reste qu'à ajouter vos mots."
+        "text": "Gardez vos coups de cœur : Ambrea met le livre en page pour vous. Il ne vous reste qu'à raconter l'histoire."
       },
       "pass": {
         "title": "Transmettre",
-        "text": "Transformez vos photos en beaux albums imprimés, faits pour durer et passer de main en main."
+        "text": "Transformez vos photos en beaux albums imprimés, faits pour durer et traverser le temps avec vous."
       }
-    },
-    "trust": {
-      "title": "Vos souvenirs, en sécurité",
-      "photos": "Les photos de vos albums sont gardées chez Ambrea, en Europe, dans un espace privé lié à votre compte. Les autres restent sur vos appareils.",
-      "albums": "Vos albums vous suivent sur tous vos écrans : téléphone, tablette et ordinateur.",
-      "never": "Ambrea ne supprime jamais un album sans votre accord."
     },
     "family": {
       "title": "Pensé pour toute la famille",

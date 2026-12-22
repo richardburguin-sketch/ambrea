@@ -161,13 +161,14 @@ describe('Mémoire de synchronisation par base locale (A-B9-01)', () => {
   });
 
   it('UT-B10-03 planSync: an empty memory deletes nothing online and downloads everything', () => {
-    const plan = planSync([], [remoteRow('album:x', 10), remoteRow('album:y', 20)], new Set(), 0);
+    const plan = planSync([], [remoteRow('album:x', 10), remoteRow('album:y', 20)], new Map(), 0);
     expect(plan.markDeleted).toEqual([]);
     expect(plan.pull.map((a) => a.id).sort()).toEqual(['album:x', 'album:y']);
   });
 
-  it('UT-B10-04 planSync: without a sync date, no album is ever marked deleted', () => {
-    const plan = planSync([], [remoteRow('album:x', 0)], new Set(['album:x']), 0);
+  it('UT-B10-04 planSync: without a deletion made by the person, no album is ever marked deleted', () => {
+    // Whatever the date of the last sync: an absence is not a deletion (A-B9-01, A-B10-02)
+    const plan = planSync([], [remoteRow('album:x', 0)], new Map(), 100);
     expect(plan.markDeleted).toEqual([]);
     expect(plan.pull.map((a) => a.id)).toEqual(['album:x']);
   });

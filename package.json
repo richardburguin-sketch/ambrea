@@ -1,7 +1,7 @@
 {
   "name": "ambrea",
   "private": true,
-  "version": "2.0.0-beta.10",
+  "version": "2.0.0-beta.11",
   "description": "Ambrea – application web d'albums photo familiaux (POC)",
   "type": "module",
   "scripts": {
@@ -11,8 +11,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
+    "pretest": "npm run fixtures -- --if-stale",
     "test": "vitest run",
     "test:watch": "vitest",
+    "pree2e": "npm run fixtures -- --if-stale",
     "e2e": "playwright test --project=chromium --project=tablet --project=tablet-portrait --project=phone",
     "fixtures": "node scripts/generate-fixtures.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run e2e",

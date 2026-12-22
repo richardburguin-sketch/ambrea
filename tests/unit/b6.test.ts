@@ -141,7 +141,7 @@ describe('Supprimer définitivement (EV-97, D-73)', () => {
           erased: true,
         },
       ],
-      new Set(['album:x']),
+      new Map(),
       100,
     );
     expect(plan.removeHere).toEqual(['album:x']);

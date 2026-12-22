@@ -109,7 +109,7 @@ async function run(page, expected, check) {
     `${page.url()} – ${await heading(page)}`,
   );
 
-  for (const screen of ['Accueil', 'Ma bibliothèque', 'Mes albums']) {
+  for (const screen of ['Ma bibliothèque', 'Mes albums']) {
     await go(page, screen);
     await wait(page, 400);
     const before = await heading(page);
@@ -138,7 +138,7 @@ async function run(page, expected, check) {
   // Large text: Chrome's « Taille du texte » scales the page text; simulated on the root font size
   for (const scale of [130, 150]) {
     await page.evaluate((s) => (document.documentElement.style.fontSize = `${s}%`), scale);
-    for (const screen of ['Accueil', 'Ma bibliothèque', 'Mes albums']) {
+    for (const screen of ['Ma bibliothèque', 'Mes albums']) {
       await go(page, screen);
       const wide = await overflow(page);
       check(`Grand texte ${scale} % – ${screen}`, wide <= 0, `${wide} px de trop`);

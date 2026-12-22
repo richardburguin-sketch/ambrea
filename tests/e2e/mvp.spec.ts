@@ -104,7 +104,7 @@ test.describe('MVP – compte et avis', () => {
         "Donnez à vos plus belles photos la place qu'elles méritent.",
       );
       await expect(page.getByText('Every moment, forever.')).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Se connecter' })).toHaveCount(2);
+      await expect(page.getByRole('button', { name: 'Se connecter' })).toHaveCount(1);
       // No way to the library, the albums or the feedback without an account
       await expect(page.getByRole('navigation')).toHaveCount(0);
       await expect(page.getByTestId('account-button')).toHaveCount(0);
@@ -166,7 +166,7 @@ test.describe('MVP – compte et avis', () => {
         },
       );
       await page.goto('./');
-      await page.getByTestId('welcome-signin-bottom').click();
+      await page.getByTestId('welcome-signin-top').click();
       // EV-75: « Se connecter » opens one window, Google is one of its ways in
       await page.getByTestId('signin-google').click();
       await expect(page.getByText('Google', { exact: true })).toBeVisible();

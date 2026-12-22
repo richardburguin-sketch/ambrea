@@ -1,6 +1,9 @@
 // Generates SYNTHETIC test photos (never real family photos – CLAUDE.md rule 2).
-// Usage: npm run fixtures [-- --count 300 --out tests/fixtures/photos]
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+// Usage: npm run fixtures [-- --count 300 --out tests/fixtures/photos --if-stale]
+// --if-stale (run before `npm test` and `npm run e2e`): only when this script has changed since the
+// photos were made. They are not in Git: a PC kept old ones, and E2E-14 failed there (A-B10-01)
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import piexif from 'piexifjs';
@@ -164,7 +167,17 @@ if (isMain) {
   };
   const outDir = path.resolve(arg('out', 'tests/fixtures/photos'));
   const count = Number(arg('count', '300'));
+  // Next to the photos, not among them: the tests load the whole folder
+  const stampFile = `${outDir}.stamp`;
+  const stamp = createHash('sha256')
+    .update(await readFile(fileURLToPath(import.meta.url)))
+    .update(String(count))
+    .digest('hex');
+  const made = await readFile(stampFile, 'utf8').catch(() => '');
+  const present = await readFile(path.join(outDir, 'manifest.json')).catch(() => null);
+  if (process.argv.includes('--if-stale') && made === stamp && present) process.exit(0);
   const manifest = await generateFixtures({ outDir, count });
   await generateScreenshots({ outDir: path.join(path.dirname(outDir), 'screenshots') });
+  await writeFile(stampFile, stamp);
   console.log(`Generated ${manifest.length} fixture files in ${outDir}, and screen captures`);
 }
