@@ -54,9 +54,9 @@
 | 2.0.0-beta.10 | Correctif A-B9-01 (régression de la beta.9 : albums marqués supprimés en ligne) | Mémoire de synchronisation rattachée à la base locale (stockée dedans) ; une base neuve ne supprime rien en ligne et télécharge tout | En ligne (PR #59), recettée le 22/12 : correctif OK, mais A-B10-02 majeure |
 | 2.0.0-beta.11 | Petit lot « accueil » (D-86 à D-88) | **Un album n'est supprimé en ligne que si la personne l'a supprimé (A-B10-02)** ; textes de l'accueil FR et EN (EV-116) ; A-B10-01, 03, 04, 05 | En ligne le 22/12 (PR #61), recettée le jour même : 11 cas sur 12 OK, A-B11-02 mineure, fiche 4,0 / 5 (rapport B11) |
 | 2.0.0-beta.12 | Suites de la fiche B11 | Nuage : disque débranché nommé, avec « Réessayer » (A-B11-02) ; « Remettre une copie » garde un album supprimé (A-B11-01) ; avis : capture avant le message, nouveau remerciement (EV-117, 118) ; accueil sans « Simple, vraiment » (EV-119) | En ligne le 22/12 (PR #63), recettée (rapport B12-B15) |
-| 2.0.0-beta.13 | Page « Mon compte » et clés USB | Page « Mon compte » (piste C, D-90) : Mon profil, Sauvegardes, Aide (EV-120) ; « Enregistrer une copie », « Restaurer une copie » (EV-121) ; jamais la photo d'une autre clé (A-B12-04) ; même photo dans deux dossiers (A-B12-01) | En ligne le 22/12 (PR #65), banc OK ; fiche B15 en attente |
-| 2.0.0-beta.14 | Créer et composer | Création d'album réduite au nom, format modifiable sur la page de l'album (EV-50) ; « Mes coups de cœur par date » dans « Ajouter des photos » (EV-51) ; monter ou descendre une double page sur téléphone (EV-28) | En ligne le 22/12 (PR #66), banc OK ; fiche B15 en attente |
-| 2.0.0-beta.15 | Solidité de la sauvegarde | Lecture en ligne par paquets, au-delà de 1 000 albums ou photos, et un seul onglet qui enregistre à la fois (EV-73, EV-15) ; A-B12-02, A-B12-03 | En ligne le 22/12 (PR #67), banc OK ; fiche B15 en attente |
+| 2.0.0-beta.13 | Page « Mon compte » et clés USB | Page « Mon compte » (piste C, D-90) : Mon profil, Sauvegardes, Aide (EV-120) ; « Enregistrer une copie », « Restaurer une copie » (EV-121) ; jamais la photo d'une autre clé (A-B12-04) ; même photo dans deux dossiers (A-B12-01) | En ligne le 22/12 (PR #65), recettée (rapport B12-B15) |
+| 2.0.0-beta.14 | Créer et composer | Création d'album réduite au nom, format modifiable sur la page de l'album (EV-50) ; « Mes coups de cœur par date » dans « Ajouter des photos » (EV-51) ; monter ou descendre une double page sur téléphone (EV-28) | En ligne le 22/12 (PR #66), recettée (rapport B12-B15) |
+| 2.0.0-beta.15 | Solidité de la sauvegarde | Lecture en ligne par paquets, au-delà de 1 000 albums ou photos, et un seul onglet qui enregistre à la fois (EV-73, EV-15) ; A-B12-02, A-B12-03 | En ligne le 22/12 (PR #67), recettée (rapport B12-B15) |
 
 ## Registre des évolutions
 
@@ -233,12 +233,18 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-120 | « Mon compte » devient une page : Mon profil, Sauvegardes, Aide (avis, confidentialité) | Richard (22/12, fiche B12) ; D-90 | 2.0.0-beta.13 | Développée (E2E-B13-02, 03) |
 | EV-121 | Libellés de la copie : « Enregistrer une copie », « Restaurer une copie », et une phrase qui dit ce que contient la copie | Richard (22/12, fiche B12) | 2.0.0-beta.13 | Développée (E2E-B4-06, E2E-B12-02) |
 | A-B13-01 | Mineure – ouvrir « Mon compte » depuis l'éditeur puis revenir : les pages sont gardées, mais « Annuler » est vide et la position dans le livre est perdue | Relecture de la PR #65 (22/12) | À arbitrer | À arbitrer |
+| A-B15-01 | Mineure – « Mes coups de cœur par date » sur téléphone : le mois est coupé (« décembre 202 ») | Richard (22/12, fiche B15) | 2.0.0-beta.16 | Planifiée |
+| EV-122 | « Albums supprimés » : « Tout restaurer » et « Tout supprimer définitivement » ; dire combien de temps un album supprimé est gardé (aujourd'hui : sans limite, D-41) | Richard (22/12, fiche B15) | 2.0.0-beta.16 | Maquette faite ; durée à arbitrer |
+| EV-123 | « Ajouter des photos » : annuler, filtrer du… au…, coups de cœur de la période seulement, menu qui se réduit en descendant | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Deux maquettes, à choisir |
+| EV-124 | Déplacer les pages sur téléphone : voir la double page, ou déplacer page par page (hésitation TF-B14-06) | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Deux maquettes, à choisir |
+| EV-125 | Quatrième de couverture : une photo et un texte facultatifs, titre sur la tranche | Richard (22/12, fiche B15) | À arbitrer | Maquette faite |
+| EV-126 | Logo Google sur le bouton de connexion, selon les règles de marque de Google | Richard (22/12, fiche B15) | 2.0.0-beta.16 | Planifiée |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
 
-1. **2.0.0-beta.13 à beta.15** : fiche B15, puis clôture.
-2. **Export** (D-67, D-97) : choix d'une piste sur les maquettes, puis EV-93.
+1. **2.0.0-beta.16** : export en pas à pas, A-B15-01, EV-122, EV-126.
+2. **2.0.0-beta.17** : EV-123 et EV-124, selon les maquettes choisies.
 3. Fin du MVP 2.0 : cadrage de Google Drive (EV-98 avec EV-86, selon D-92 à D-96), puis EV-102 (Google, e-mail) et EV-19.
 4. **MVP 3 (2.5)**, seulement après la clôture du MVP 2.0 : EV-74, EV-90, connexions ensemble (EV-89, EV-100, EV-101, EV-103), OneDrive et Dropbox (EV-87, EV-98).
 5. V1 (famille élargie), V2 (IA, doublons), puis **V3 « Ambrea entreprise »** ; d'ici là, sans développement : EV-104 et EV-109.

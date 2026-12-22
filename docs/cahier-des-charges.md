@@ -341,6 +341,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-95 | 22/12/2026 | Parcours complet du cloud (droit Google restreint) avec des comptes déclarés testeurs pendant la phase familiale, tout dans le navigateur ; vérification par Google avant l'ouverture au public ; règles exactes à confirmer au cadrage | Richard le 22/12 (option A) |
 | D-96 | 22/12/2026 | Cloud plein : Ambrea continue de fonctionner, la photo nouvelle reste sur l'appareil et c'est signalé. Accès refusé : miniatures seules, « Mon compte » dit comment débloquer. Les copies déjà chez Ambrea sont effacées au passage à Google Drive, sans reprise | Richard le 22/12 ; annule la reprise prévue par EV-98 |
 | D-97 | 22/12/2026 | Avant l'export, un avertissement qui montre uniquement les photos concernées | Richard le 22/12 ; EV-93 |
+| D-98 | 22/12/2026 | Export en pas à pas (piste C) : vérifier les photos concernées, choisir livre ou PDF, puis récupérer le fichier avec la marche à suivre chez l'imprimeur | Choix de Richard le 22/12 ; pourra accueillir d'autres options d'impression ; EV-93, D-67 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

@@ -1,8 +1,8 @@
 # Rapport – Recette groupée des 2.0.0-beta.12 à beta.15 (TF-B12 à TF-B15)
 
-*22/12/2026, version en ligne 2.0.0-beta.15 (PR #63, #65, #66, #67). Claude : PC (Chrome 159, deux onglets) et S20 du banc (360 px), compte `ambrea.recette`, contrôles dans Supabase. Richard : fiche B12 reçue le 22/12 à 12 h 55 environ ; fiche groupée B15 à remplir.*
+*22/12/2026, version en ligne 2.0.0-beta.15 (PR #63, #65, #66, #67). Claude : PC (Chrome 159, deux onglets) et S20 du banc (360 px), compte `ambrea.recette`, contrôles dans Supabase. Richard : fiche B12 reçue le 22/12 à 12 h 55 environ ; fiche groupée B15 reçue à 15 h 47.*
 
-**Verdict provisoire : tous les cas du banc sont OK, aucune anomalie nouvelle. Il reste la fiche B15 de Richard.**
+**Verdict : aucune anomalie majeure, 1 mineure (A-B15-01), 1 hésitation (déplacer les pages sur téléphone).** Un cas de la fiche est resté sans réponse : changer le format, vérifié sur le banc seulement.
 
 | ID | Statut | Constat |
 |---|---|---|
@@ -17,17 +17,23 @@
 | TF-B14-05 gestes sur le S20 | OK | Un seul champ à la création ; 3 coups de cœur retrouvés par date et ajoutés ; bibliothèque entière ensuite ; double page descendue ; format paysage, photos gardées |
 | TF-B15-01 à 05 | OK | `[auto]` |
 | Journal réseau | OK | Deux hôtes seulement : le site et Supabase |
-| TF-B13-08, TF-B14-06, clé USB | À faire | Fiche B15 (Richard) |
+| TF-B13-08 « Mon compte » (Richard) | OK | Tout trouvé sans chercher, libellés compris ; 4 / 5 |
+| TF-B14-06 créer un album sur téléphone (Richard) | OK avec réserves | Coups de cœur : OK, mais mois coupé (A-B15-01). « Monter / Descendre » : hésitation (EV-124). Format : sans réponse. 3 / 5 |
+| TF-B13-01 clé USB (Richard) | OK | Photo ajoutée, ✓ du nuage, bonne photo une fois la clé débranchée ; 5 / 5 |
 
 ## Anomalies
 
-Aucune nouvelle en recette. A-B12-04 (majeure, photo d'une autre clé) avait été trouvée par une question de Richard sur la fiche B12 et corrigée en beta.13. A-B13-01 (mineure, retour dans l'éditeur) reste à arbitrer.
+A-B15-01, mineure : sur téléphone, le champ du mois est coupé (« décembre 202 »). A-B12-04 (majeure, photo d'une autre clé) avait été trouvée par une question de Richard sur la fiche B12 et corrigée en beta.13. A-B13-01 (mineure, retour dans l'éditeur) reste à arbitrer.
 
 ## Indicateurs
 
-- Anomalies trouvées en recette par le banc : 0.
+- Anomalies trouvées en recette : 1, dont 0 majeure.
 - Tests automatiques : 227 unitaires et composants, plus les E2E (188 cas répertoriés sur 4 formats).
-- Note de la fiche B12 : 5 / 5 (cible ≥ 4). Fiche B15 : en attente.
+- Note de la fiche B12 : 5 / 5 (cible ≥ 4). Fiche B15 : 4,0 / 5 (4, 3, 5) ; la création d'album, à 3 / 5, est sous la cible.
+
+## Demandes de Richard (au registre)
+
+EV-122 (tout restaurer, tout supprimer, durée de garde), EV-123 (écran d'ajout de photos), EV-124 (déplacer les pages), EV-125 (4e de couverture), EV-126 (logo Google).
 
 ## Nettoyage
 
