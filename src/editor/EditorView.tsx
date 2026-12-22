@@ -335,7 +335,7 @@ export function EditorView({ id }: { id: string }) {
   const phone = useIsPhone();
 
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
-  // Trim size of the pages: the album format chosen at creation (EV-05)
+  // Trim size of the pages: the album format (EV-05, EV-50)
   const size = FORMAT_MM[album?.format ?? 'square-30'] ?? FORMAT_MM['square-30'];
   const items = album?.items;
   const fingerprints = useMemo(() => items?.map((i) => i.fingerprint) ?? [], [items]);
@@ -558,6 +558,21 @@ export function EditorView({ id }: { id: string }) {
         ?.querySelector(`[data-page-index="${added}"]`)
         ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
     );
+  };
+
+  /** « Monter » / « Descendre » (phone, EV-28): the pair moves and stays on screen, focus kept */
+  const movePagesOnPhone = (from: number, to: number) => {
+    if (!layout) return;
+    editor.apply(moveSpread(layout, from, to));
+    setSelected(null);
+    setMode('idle');
+    requestAnimationFrame(() => {
+      const target = pagesRef.current?.querySelector<HTMLElement>(
+        `[data-page-index="${2 * to - 1}"]`,
+      );
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'start' });
+    });
   };
 
   /** « Ajouter des pages » of the « … » menu: at the end of the book */
@@ -892,6 +907,27 @@ export function EditorView({ id }: { id: string }) {
                         >
                           {t('editor.page.addTwo', { number: index + 1 })}
                         </button>
+                        {count > 2 &&
+                          ([-1, 1] as const).map((step) => {
+                            const from = spreadOfPage(index);
+                            const way = step < 0 ? 'moveUp' : 'moveDown';
+                            return (
+                              <button
+                                key={way}
+                                type="button"
+                                className="button button--quiet"
+                                aria-label={t(`editor.page.${way}Label`, {
+                                  first: index,
+                                  last: index + 1,
+                                })}
+                                disabled={from + step < 1 || from + step > count - 1}
+                                onClick={() => movePagesOnPhone(from, from + step)}
+                              >
+                                <span aria-hidden="true">{step < 0 ? '↑' : '↓'}</span>{' '}
+                                {t(`editor.page.${way}`)}
+                              </button>
+                            );
+                          })}
                         <button
                           type="button"
                           className="button button--quiet"

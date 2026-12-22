@@ -371,13 +371,18 @@ test.describe('Coups de cœur (D-19, EV-25)', () => {
     await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
     await page.getByRole('button', { name: 'Créer un album' }).click();
     await page.getByLabel("Nom de l'album").fill('Été');
-    await page.getByLabel('Ajouter mes coups de cœur de cette période').check();
+    await page.getByRole('button', { name: 'Créer', exact: true }).click();
+    // D-31: the favourites of a period are now offered in « Ajouter des photos »
+    await page.getByRole('button', { name: /Ouvrir l'album Été/ }).click();
+    await page.getByRole('button', { name: 'Ajouter des photos' }).click();
+    await page.getByRole('button', { name: 'Mes coups de cœur par date' }).click();
     await page.getByLabel('Du mois de').fill('2024-07');
     await page.getByLabel('Au mois de').fill('2024-08');
     await expect(page.getByTestId('favorites-count')).toHaveText(
       '2 coups de cœur sur cette période',
     );
-    await page.getByRole('button', { name: 'Créer', exact: true }).click();
+    await page.getByRole('button', { name: 'Choisir ces 2 photos' }).click();
+    await page.getByRole('button', { name: 'Ajouter 2 photos' }).click();
     await expect(page.getByTestId('album-photo')).toHaveCount(2);
     for (const name of summer)
       await expect(

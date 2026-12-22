@@ -95,7 +95,7 @@ test.describe('Lot « stockage » (2.0.0-beta.5)', () => {
     await page
       .getByTestId('album-photo')
       .first()
-      .getByRole('button', { name: /Retirer .* de l'album/ })
+      .getByRole('button', { name: /Retirer de l'album/ })
       .click();
     await expect.poll(() => service.photos.length, { timeout: 20_000 }).toBe(1);
     expect(sent.removed.sort()).toEqual(

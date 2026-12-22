@@ -22,8 +22,8 @@ export function AddToAlbumDialog({ count, onChoose, onClose }: AddToAlbumDialogP
       <AlbumNameDialog
         mode="create"
         onClose={() => setCreating(false)}
-        onSubmit={async (title, format) => {
-          const album = await create(title, format);
+        onSubmit={async (title) => {
+          const album = await create(title);
           if (album) await onChoose(album.id);
         }}
       />
