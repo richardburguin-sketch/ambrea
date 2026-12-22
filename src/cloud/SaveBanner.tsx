@@ -60,7 +60,7 @@ export function SaveBanner({ album }: { album: Album }) {
     <div className="save-banner" role="status" data-testid="save-banner">
       {here.length > 0 &&
         (left > 0 ? (
-          <p>{t('saveBanner.sending', { count: left })}</p>
+          <p>{t('saveBanner.sending', { count: here.length })}</p>
         ) : (
           <>
             <p>{t('saveBanner.here', { count: here.length })}</p>

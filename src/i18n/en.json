@@ -290,7 +290,7 @@
       "back": "Back cover: the photo may look blurry",
       "missing": {
         "title": "Page {{page}}: photo not on this device",
-        "help": "Its slot will stay white. Finish saving on the device where you added it."
+        "help": "Its slot will stay white. If Ambrea has just opened, wait a moment. Otherwise, finish saving on the device where you added it."
       },
       "backMissing": "Back cover: photo not on this device"
     }

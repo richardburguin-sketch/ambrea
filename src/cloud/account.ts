@@ -307,7 +307,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
               client,
               userId,
               localAlbums: useAlbums.getState().albums,
-              currentAlbums: () => useAlbums.getState().albums,
+              currentAlbums: async () => (await getDb()).getAll('albums'),
               remoteAlbums,
               readRemoteAlbums: () =>
                 readAll<{ id: string; data: unknown }>(
@@ -349,11 +349,19 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
  * The account kept on this device, when the service cannot be reached (no network, expired
  * access renewed later): Ambrea stays open offline once signed in (D-53, TF-ACC-10).
  */
-function storedUser(): { email: string | null; name: string | null } | null {
+function storedAccount(): Session['user'] | null {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     const user = raw ? (JSON.parse(raw) as { user?: Session['user'] }).user : undefined;
-    if (!user?.id) return null;
+    return user?.id ? user : null;
+  } catch {
+    return null;
+  }
+}
+function storedUser(): { email: string | null; name: string | null } | null {
+  try {
+    const user = storedAccount();
+    if (!user) return null;
     const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string };
     return { email: user.email ?? null, name: meta.full_name ?? meta.name ?? null };
   } catch {
@@ -730,10 +738,15 @@ export function resetAccountForTests(): void {
  * screen.
  */
 export async function keepUntilSent(photos: PhotoRecord[]): Promise<void> {
-  const userId = session?.user.id;
-  if (!userId) return;
-  const run = generation;
-  const alive = () => run === generation && session?.user.id === userId;
+  // Opened without network, the session may be asleep: the account kept here is the one that adds
+  // the photos (review of the beta.20)
+  const userId = session?.user.id ?? (waitingForNetwork ? storedAccount()?.id : undefined);
+  if (!userId || !dataBelongsTo(userId)) return;
+  // The session waking up in the middle changes nothing; another account or signing out stops it
+  const alive = () =>
+    dataBelongsTo(userId) &&
+    useAccount.getState().status === 'signedIn' &&
+    (!session || session.user.id === userId);
   try {
     // Photos chosen one by one already have their own copy (D-21)
     await keepCopies(

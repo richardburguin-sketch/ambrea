@@ -397,5 +397,6 @@ Test modifié (aucun supprimé) : UT-J3-01 compte sept modèles, dos compris.
 | E2E-B20-02 | E2E (360 px) | D-103 : ajout sans réseau puis accès perdu ; les copies partent, puis sont effacées ; dossier intact |
 | E2E-B20-03 | E2E (360 px) | D-104 : accès refusé, bandeau de l'album et « Terminer la sauvegarde », accessibilité, texte à 150 % |
 | E2E-B20-04 | E2E (360 px) | D-104 : album ouvert sur un autre appareil, et export |
+| E2E-B20-05 | E2E (360 px) | Relecture : Ambrea ouvert sans réseau, connexion en sommeil, les photos ajoutées sont aussi copiées puis envoyées |
 
 La perte d'accès d'Android est simulée : à prouver sur un vrai téléphone (TF-B20-08).

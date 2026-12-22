@@ -312,8 +312,8 @@ export async function syncPhotos(options: {
    * put the photo in an album (review of PR #50). Without it, `remoteAlbums` is used.
    */
   readRemoteAlbums?(): Promise<{ data: unknown }[]>;
-  /** The albums of this device right now: a photo added during the round keeps its copy */
-  currentAlbums?(): Album[];
+  /** The albums of this device right now, other tabs included: a photo added meanwhile keeps its copy */
+  currentAlbums?(): Promise<Album[]>;
   alive(): boolean;
   onLeft(count: number): void;
 }): Promise<PhotoSyncResult> {
@@ -464,7 +464,7 @@ export async function syncPhotos(options: {
   onLeft(0);
   // Online now, or in no album any more: the copy has done its work (D-103)
   const onlineNow = new Set(stored.map((row) => row.fingerprint));
-  const used = albumFingerprints(options.currentAlbums?.() ?? options.localAlbums);
+  const used = albumFingerprints((await options.currentAlbums?.()) ?? options.localAlbums);
   for (const [fp, path] of waiting)
     if (alive() && (onlineNow.has(fp) || (!referenced.has(fp) && !used.has(fp))))
       await dropCopy(userId, path);

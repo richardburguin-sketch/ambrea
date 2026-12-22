@@ -1333,9 +1333,9 @@ button:focus-visible {
   gap: var(--amb-space-3);
   margin: var(--amb-space-4) 0;
   padding: var(--amb-space-4);
-  border: 1px solid var(--amb-amber);
+  border: 1px solid var(--amb-border);
   border-radius: var(--amb-radius-md);
-  background: var(--amb-amber-soft);
+  background: var(--amb-mist);
 }
 .save-banner p {
   flex: 1 1 16rem;

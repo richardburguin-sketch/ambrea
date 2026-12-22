@@ -148,6 +148,35 @@ test('E2E-B20-02 added without network, then the access is lost: the waiting cop
   ).toBe(3);
 });
 
+test('E2E-B20-05 Ambrea opened without network and the session asleep: the photos added are copied too (review)', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const kept = service();
+  await start(page, kept);
+  await addFolder(page);
+  await createAlbum(page, 'Avion');
+  await expect.poll(() => kept.albums.length).toBe(1);
+  const session = (left: number) =>
+    page.evaluate((seconds) => {
+      const key = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))!;
+      const value = JSON.parse(localStorage.getItem(key)!) as Record<string, unknown>;
+      value.expires_at = Math.floor(Date.now() / 1000) + seconds;
+      localStorage.setItem(key, JSON.stringify(value));
+    }, left);
+  await page.route(/\/(rest|auth)\/v1\//, cut);
+  await session(-3600);
+  await page.reload();
+  await addAll(page);
+  await expect.poll(() => copies(page), { timeout: 15_000 }).toBe(3);
+  // The network is back, the folder is out of reach
+  await lapse(page, 'denied');
+  await session(3600);
+  await page.unroute(/\/(rest|auth)\/v1\//, cut);
+  await page.reload();
+  await expect.poll(() => kept.photos.length, { timeout: 30_000 }).toBe(3);
+});
+
 test('E2E-B20-03 access refused: the album says it, and « Terminer la sauvegarde » finishes the job (D-104)', async ({
   page,
 }) => {

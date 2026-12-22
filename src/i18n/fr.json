@@ -290,7 +290,7 @@
       "back": "Dos du livre : photo peut-être floue",
       "missing": {
         "title": "Page {{page}} : photo absente de cet appareil",
-        "help": "Sa case restera blanche. Terminez la sauvegarde sur l'appareil où vous l'avez ajoutée."
+        "help": "Sa case restera blanche. Si Ambrea vient de s'ouvrir, attendez un instant. Sinon, terminez la sauvegarde sur l'appareil où vous l'avez ajoutée."
       },
       "backMissing": "Dos du livre : photo absente de cet appareil"
     }
