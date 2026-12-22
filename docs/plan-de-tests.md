@@ -411,3 +411,9 @@ La perte d'accès d'Android est simulée : à prouver sur un vrai téléphone (T
 | E2E-B21-03 | E2E (360 px) | EV-131 : le dos est rempli ; vidé à la main, il le reste quand on replace les photos |
 
 Tests adaptés, aucun supprimé : le parcours « créer un album » passe par l'ajout de photos ; les tests du dos (B18) le vident d'abord ; les exports comptent une page de plus (le dos).
+
+## 2.0.0-beta.22 – écran d'ajout sur un écran court
+
+| ID | Type | Vérifie |
+|---|---|---|
+| E2E-B22-01 | E2E (360 × 610) | A-B21-01 à 03 : seule la liste défile et sa fin reste au-dessus du bandeau ; coups de cœur choisis sur une ligne ; mois sur une ligne à 150 % |

@@ -60,6 +60,10 @@
 | 2.0.0-beta.16 | Export en pas à pas | « Imprimer ou partager » en trois étapes : vérifier les photos concernées, choisir, récupérer le fichier (EV-93, D-98) ; « Tout restaurer », « Tout supprimer définitivement », effacement après 30 jours (EV-122, D-99) ; A-B15-01 | En ligne le 22/12 (PR #69), recettée (rapport B16-B18, fiche 4,0 / 5) |
 | 2.0.0-beta.17 | Ajouter et déplacer | « Ajouter des photos » : période par mois sur une ligne, coups de cœur de la période, haut qui se réduit, bouton d'ajout toujours visible (EV-123) ; pages vues et déplacées par deux sur téléphone (EV-124) (D-101) | En ligne le 22/12 (PR #70), recettée (rapport B16-B18, fiche 4,0 / 5) |
 | 2.0.0-beta.18 | Dos du livre et tranche | Photo et texte facultatifs au dos, titre sur la tranche, vus à plat dans l'éditeur (EV-125, D-102) ; couverture d'un seul tenant aux mesures de Saal pour le 19 × 19 | En ligne le 22/12 (PR #71), recettée (rapport B16-B18, fiche 4,0 / 5) |
+| 2.0.0-beta.19 | Logo Google | Logo officiel (EV-126), espacement « Tout restaurer » (A-B18-04) | En ligne le 22/12 (PR #72) |
+| 2.0.0-beta.20 | Photos d'un dossier du téléphone | A-B19-01, D-103, D-104 | En ligne le 22/12 (PR #73) ; essai sur le téléphone de Richard à venir |
+| 2.0.0-beta.21 | Écran d'ajout retouché, ajout direct, dos automatique | EV-129 à EV-131, D-105 | En ligne le 22/12 (PR #74), recettée sur le S20 |
+| 2.0.0-beta.22 | Correctif : écran d'ajout sur un écran court | A-B21-01 à A-B21-03 | Développée |
 
 ## Registre des évolutions
 
@@ -257,6 +261,9 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-B20-01 | Mineure – photo de plus de 50 Mo, ou effacée du téléphone : le bandeau de l'album reste, et « Terminer la sauvegarde » n'y change rien ; photo retirée de cet appareil : dite « sur l'appareil où vous l'avez ajoutée » | Relecture du lot (22/12) | À planifier | Ouverte |
 | A-B20-02 | Mineure – dossier retiré d'Ambrea avant l'envoi : ses copies en attente ne partent plus et occupent la place réservée | Relecture du lot (22/12) | À planifier | Ouverte |
 | A-B20-03 | Mineure – Ambrea ouvert sans réseau après une longue pause : environ 25 s d'attente avant l'affichage (la connexion réessaie), défaut antérieur au lot | E2E-B20-05 (22/12) | À planifier | Ouverte |
+| A-B21-01 | Mineure – « Prendre d'autres photos » à moitié caché par le bandeau sur un écran court (S20) : la page défilait en plus de la liste | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
+| A-B21-02 | Mineure – « 3 coups de cœur choisis » sur deux lignes (S20) | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
+| A-B21-03 | Mineure – texte à 150 % : le mois chevauche l'année dans la bibliothèque, défaut antérieur | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes

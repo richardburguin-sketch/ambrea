@@ -671,6 +671,19 @@ button:focus-visible {
     height: 85vh;
   }
 }
+/* Except when adding photos on a phone: the list fills the screen, its end stays above the band
+   (A-B21-01) */
+@media (max-width: 900px) and (min-height: 480px) and (max-height: 640px) {
+  body:has(.pick) .shell--app {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  body:has(.pick) .shell--app .gallery {
+    flex: 1 1 0;
+    height: auto;
+  }
+}
 .library {
   flex: 1;
   min-height: 0;
@@ -872,7 +885,19 @@ button:focus-visible {
   font-weight: var(--amb-weight-bold);
   text-transform: capitalize;
 }
+/* Rows have a fixed height: with large text, one line each, the count gives way (A-B21-03) */
+.gallery__year,
+.gallery__month {
+  max-width: 100%;
+}
+.gallery__year > span,
+.gallery__month > span {
+  white-space: nowrap;
+}
 .gallery__count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--amb-font-ui);
   font-size: var(--amb-text-sm);
   font-weight: 400;
@@ -1069,9 +1094,14 @@ button:focus-visible {
   justify-content: space-between;
   gap: var(--amb-space-2);
   min-height: 48px;
-  padding-inline: var(--amb-space-4) var(--amb-space-1);
+  padding-inline: var(--amb-space-3) 0;
   border-radius: var(--amb-radius-pill);
   background: var(--amb-mist);
+}
+/* On one line on a 360 px phone (A-B21-02) */
+.pick__chosen .button {
+  flex: none;
+  padding-inline: var(--amb-space-3);
 }
 .pick__check {
   color: var(--amb-success);

@@ -103,6 +103,51 @@ test('E2E-B21-01 adding photos: one line for the hearts, a full band at the bott
   await shot(page, 'fin');
 });
 
+test('E2E-B22-01 on a short phone screen: the end of the list above the band, the chosen hearts on one line (A-B21-01 to 03)', async ({
+  page,
+}) => {
+  // The S20 of the bench, with the address bar of the browser
+  await page.setViewportSize({ width: 360, height: 610 });
+  await page.goto('./');
+  await choosePhotos(page, fixturePhotos(11));
+  await favourites(page, 3);
+  await create(page, 'Court');
+  await page.getByRole('button', { name: 'Ajouter mes coups de cœur (3)' }).tap();
+  const chosen = page.getByTestId('pick-favorites');
+  await expect(chosen).toContainText('3 coups de cœur choisis');
+  expect((await chosen.boundingBox())!.height).toBeLessThan(52);
+
+  // Only the list scrolls, not the whole page with it
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+  ).toBeLessThanOrEqual(0);
+  // Large text: the months stay on their own line
+  await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
+  const month = page.locator('.gallery__month').first();
+  await expect(month).toBeVisible();
+  const lines = await month.evaluate((el) => {
+    const span = el.querySelector('span')!;
+    return span.getBoundingClientRect().height / parseFloat(getComputedStyle(span).lineHeight);
+  });
+  expect(Math.round(lines)).toBe(1);
+  await shot(page, 'court-150');
+  await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+
+  const gallery = page.locator('.gallery');
+  for (let i = 0; i < 4; i++) {
+    await gallery.evaluate((el) => el.scrollBy(0, 90));
+    await page.waitForTimeout(150);
+  }
+  await expect(page.getByTestId('pick-line')).toBeVisible();
+  await page.waitForTimeout(400);
+  await gallery.evaluate((el) => el.scrollTo(0, 1e6));
+  await page.waitForTimeout(600);
+  await shot(page, 'court');
+  const link = (await page.getByRole('button', { name: "Prendre d'autres photos" }).boundingBox())!;
+  const band = (await page.locator('.selection-bar--add').boundingBox())!;
+  expect(link.y + link.height).toBeLessThanOrEqual(band.y);
+});
+
 test('E2E-B21-02 a new album opens on its photos; « Annuler » leads to it, and so does the back button (EV-130)', async ({
   page,
 }) => {
