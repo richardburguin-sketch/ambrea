@@ -26,6 +26,8 @@ test('E2E-B19-01 the Google button: its official logo, from the app itself, and 
     borderTopColor: 'rgb(116, 119, 117)',
     color: 'rgb(31, 31, 31)',
   });
+  // On one line, even on a narrow phone
+  expect((await button.boundingBox())!.height).toBeLessThan(64);
   const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
   expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([]);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/b19.png` });

@@ -155,6 +155,8 @@ body {
   justify-content: center;
   gap: 10px;
   width: 100%;
+  padding-inline: 12px;
+  font-size: var(--amb-text-md);
   background: var(--google-button-bg);
   border: 1px solid var(--google-button-border);
   color: var(--google-button-text);
