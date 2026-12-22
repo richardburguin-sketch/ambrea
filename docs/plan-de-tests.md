@@ -333,6 +333,8 @@ Tests modifiés (aucun supprimé) : E2E-J4-01 (format choisi sur la page de l'al
 | UT-B15-03 à 05 | Unitaire | EV-73, EV-15 : un onglet à la fois ; un onglet bloqué n'arrête pas les autres ; se déconnecter met fin à l'attente |
 | UT-B15-06 | Unitaire | A-B12-02 : copie restaurée après une suppression faite par un appareil dont l'horloge avance |
 | UT-B15-07 | Unitaire | A-B12-03 : disque débranché pendant l'envoi, nommé aussitôt |
+| UT-B15-08, 09 | Unitaire | Relecture de la PR #67 : on attend tant que l'autre onglet envoie ; photos retirées du stockage par lots de 50 |
+| CT-B14-02 | Composant | Relecture de la PR #66 : coups de cœur sans date sûre annoncés |
 | E2E-B15-01 | E2E, deux onglets | Chaque photo part une seule fois (sans le verrou, le test échoue : 11 envois au lieu de 6) |
 | E2E-B15-02 | E2E | A-B12-03 : focus au clavier quand « Réessayer » finit hors ligne |
 

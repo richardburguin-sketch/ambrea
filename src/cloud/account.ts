@@ -164,7 +164,23 @@ let generation = 0;
 let leaving = new AbortController();
 /** How long a tab waits for another one before going on by itself */
 const ALBUMS_PATIENCE_MS = 10 * 1000;
-const PHOTOS_PATIENCE_MS = 60 * 1000;
+const PHOTOS_PATIENCE_MS = 2 * 60 * 1000;
+/** Noted at each photo, so that the other tabs know the sending is still going on */
+const BEAT_KEY = 'ambrea.cloud.sending';
+const beat = () => {
+  try {
+    localStorage.setItem(BEAT_KEY, String(Date.now()));
+  } catch {
+    // Storage refused: the other tabs just wait less
+  }
+};
+const sending = () => {
+  try {
+    return Date.now() - Number(localStorage.getItem(BEAT_KEY)) < PHOTOS_PATIENCE_MS;
+  } catch {
+    return false;
+  }
+};
 
 /** The page address Google sends the person back to: the app itself, without the hash */
 export const redirectUrl = (): string => `${location.origin}${location.pathname}`;
@@ -278,9 +294,12 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
                   'id',
                 ),
               alive,
-              onLeft: (photosLeft) => alive() && useAccount.setState({ photosLeft }),
+              onLeft: (photosLeft) => {
+                beat();
+                if (alive()) useAccount.setState({ photosLeft });
+              },
             }),
-          { patience: PHOTOS_PATIENCE_MS, signal: leaving.signal },
+          { patience: PHOTOS_PATIENCE_MS, signal: leaving.signal, busy: sending },
         );
         if (result && alive())
           useAccount.setState({

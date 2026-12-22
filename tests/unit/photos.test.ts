@@ -19,7 +19,7 @@ import { shownState } from '../../src/cloud/CloudStatus';
 import { fingerprint } from '../../src/indexing/fingerprint';
 import { resetLibraryForTests, useLibrary } from '../../src/library/store';
 import type { PhotoRecord } from '../../src/library/types';
-import { readPhoto } from '../../src/sources/readPhoto';
+import { readAnyCopy, readPhoto } from '../../src/sources/readPhoto';
 import type { PhotoSource } from '../../src/sources/PhotoSource';
 import { clearLiveSourcesForTests, liveSource, registerSource } from '../../src/sources/registry';
 import { getDb } from '../../src/storage/db';
@@ -226,6 +226,20 @@ describe('Envoi et récupération (UT-B5-02)', () => {
     expect(service.calls).toEqual([]);
   });
 
+  it('UT-B15-09 many photos are removed a few at a time (review of PR #67)', async () => {
+    const service = fakeService(Array.from({ length: 120 }, (_, i) => remote(FP(i + 1))));
+    await syncPhotos({
+      client: service.client,
+      userId: 'u1',
+      localAlbums: [],
+      remoteAlbums: [],
+      alive: () => true,
+      onLeft: () => {},
+    });
+    const deleted = service.calls.filter((c) => c.startsWith('delete:'));
+    expect(deleted.map((c) => c.split(',').length)).toEqual([50, 50, 20]);
+  });
+
   it('UT-B5-03 signed out, the photos from the storage and their thumbnails leave the device; the others stay', async () => {
     const mine = FP(1);
     const theirs = FP(2);
@@ -358,6 +372,14 @@ describe('Photos à compléter (A-B-01)', () => {
     expect(await (await readPhoto(localPhoto(mine), source))!.text()).toBe('original bytes');
     expect(await readPhoto(localPhoto(FP(9)), source)).toBeNull();
     expect(await readPhoto(localPhoto(mine), undefined)).toBeNull();
+    // Unplugged while being read: no file, never an error (review of PR #65)
+    const cut = { ...source, getFile: () => Promise.reject(new Error('unplugged')) };
+    expect(await readPhoto(localPhoto(mine), cut)).toBeNull();
+    // Printing takes any other place where the right photo is
+    registerSource({ ...cut, id: 'folder:1' });
+    registerSource({ ...source, id: 'folder:2' });
+    const copies = [localPhoto(mine), localPhoto(mine, 'folder:2')];
+    expect(await (await readAnyCopy(copies[0]!, copies))!.text()).toBe('original bytes');
   });
 
   it('UT-B15-07 a drive unplugged while its photos are being sent is named at once (A-B12-03)', async () => {

@@ -308,6 +308,8 @@
       "count_other": "{{count}} favourites in this period",
       "choose_one": "Choose this photo",
       "choose_other": "Choose these {{count}} photos",
+      "undated_one": "{{count}} favourite without a sure date is not offered here: tick it yourself in the list.",
+      "undated_other": "{{count}} favourites without a sure date are not offered here: tick them yourself in the list.",
       "none": "You have no favourite yet. In your library, touch a photo then « Favourite »."
     },
     "missing": {
@@ -418,9 +420,9 @@
       "addTwo": "Add 2 pages after page {{number}}",
       "deleteTwo": "Delete pages {{first}} and {{last}}",
       "moveUp": "Move up",
-      "moveUpLabel": "Move pages {{first}} and {{last}} up",
+      "moveUpLabel": "Move up: pages {{first}} and {{last}}",
       "moveDown": "Move down",
-      "moveDownLabel": "Move pages {{first}} and {{last}} down"
+      "moveDownLabel": "Move down: pages {{first}} and {{last}}"
     },
     "templates": {
       "title": "Choose a page layout",

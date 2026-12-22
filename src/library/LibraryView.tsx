@@ -42,6 +42,7 @@ export function LibraryView() {
   const show = useToast((s) => s.show);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [choosingAlbum, setChoosingAlbum] = useState(false);
+  const filterBefore = useRef<LibraryFilter | null>(null);
   const [choosingFavorites, setChoosingFavorites] = useState(false);
   // D-18: touching a photo selects it, so many can be chosen in a row; a long press (double-click
   // with a mouse, Entrée with the keyboard) opens it large
@@ -145,9 +146,16 @@ export function LibraryView() {
     show(hide ? 'library.hiddenToast' : 'library.unhiddenToast', { count: ids.length });
   };
 
+  /** The library shows again what it showed before « Mes coups de cœur par date » */
+  const restoreFilter = () => {
+    if (filterBefore.current) setFilter(filterBefore.current);
+    filterBefore.current = null;
+  };
+
   const finishPicking = async () => {
     if (!pickAlbum) return;
     await addTo(pickAlbum.id);
+    restoreFilter();
     endSelection();
     go({ name: 'album', id: pickAlbum.id });
   };
@@ -156,13 +164,17 @@ export function LibraryView() {
   const chooseFavorites = (favorites: PhotoRecord[]) => {
     setChoosingFavorites(false);
     // On screen, so that what is ticked can be seen; photos ticked before stay in view too
-    if (selected.size === 0) setFilter('favorites');
-    else if (filter !== 'favorites') setFilter('all');
+    const next = selected.size === 0 ? 'favorites' : filter === 'favorites' ? filter : 'all';
+    if (next !== filter) {
+      filterBefore.current ??= filter;
+      setFilter(next);
+    }
     setSelected(new Set([...selected, ...favorites.map((p) => p.id)]));
   };
 
   const cancelPicking = () => {
     const id = pickAlbum?.id;
+    restoreFilter();
     endSelection();
     if (id) go({ name: 'album', id });
   };

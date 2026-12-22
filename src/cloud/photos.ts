@@ -284,6 +284,9 @@ export function missingPhotos(input: {
   };
 }
 
+/** Photos removed from the storage in one request */
+export const REMOVE_AT_ONCE = 50;
+
 export interface PhotoSyncResult {
   /** Bytes kept for the account after this round (D-62) */
   usedBytes: number;
@@ -355,17 +358,19 @@ export async function syncPhotos(options: {
     plan.remove = plan.remove.filter((fp) => !fresh.has(fp) && !active.has(fp));
   }
   if (plan.remove.length > 0 && alive()) {
-    const paths = plan.remove.flatMap((fp) => [
-      originalPath(userId, fp),
-      thumbnailPath(userId, fp),
-    ]);
-    const { error: removeError } = await storage.remove(paths);
-    if (removeError) throw removeError;
-    const { error: deleteError } = await client
-      .from('album_photos')
-      .delete()
-      .in('fingerprint', plan.remove);
-    if (deleteError) throw deleteError;
+    // A few at a time: a big album erased would make one request too long for the service
+    for (let i = 0; i < plan.remove.length && alive(); i += REMOVE_AT_ONCE) {
+      const some = plan.remove.slice(i, i + REMOVE_AT_ONCE);
+      const { error: removeError } = await storage.remove(
+        some.flatMap((fp) => [originalPath(userId, fp), thumbnailPath(userId, fp)]),
+      );
+      if (removeError) throw removeError;
+      const { error: deleteError } = await client
+        .from('album_photos')
+        .delete()
+        .in('fingerprint', some);
+      if (deleteError) throw deleteError;
+    }
     stored = stored.filter((row) => !plan.remove.includes(row.fingerprint));
   }
   if (plan.forget.length > 0 && alive()) await library.removeCloudPhotos(plan.forget);

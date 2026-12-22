@@ -97,6 +97,23 @@ describe('Un onglet à la fois (EV-73, EV-15)', () => {
     expect(await inOneTab('x', async () => 'done', { patience: 30, signal: still() })).toBe('done');
   });
 
+  it('UT-B15-08 while the other tab is still sending, this one keeps waiting (review of PR #67)', async () => {
+    let end = () => undefined as void;
+    let busy = true;
+    void inOneTab('x', () => new Promise<void>((r) => (end = r)), {
+      patience: 5000,
+      signal: still(),
+    });
+    const job = vi.fn(async () => 'done');
+    const waiting = inOneTab('x', job, { patience: 20, signal: still(), busy: () => busy });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(job).not.toHaveBeenCalled();
+    busy = false;
+    end();
+    expect(await waiting).toBe('done');
+    expect(job).toHaveBeenCalledTimes(1);
+  });
+
   it('UT-B15-05 signing out ends the wait, without running the job', async () => {
     void inOneTab('x', () => new Promise(() => undefined), { patience: 5000, signal: still() });
     const leaving = new AbortController();

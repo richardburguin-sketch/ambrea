@@ -308,6 +308,8 @@
       "count_other": "{{count}} coups de cœur sur cette période",
       "choose_one": "Choisir cette photo",
       "choose_other": "Choisir ces {{count}} photos",
+      "undated_one": "{{count}} coup de cœur sans date sûre n'est pas proposé ici : cochez-le vous-même dans la liste.",
+      "undated_other": "{{count}} coups de cœur sans date sûre ne sont pas proposés ici : cochez-les vous-même dans la liste.",
       "none": "Vous n'avez pas encore de coup de cœur. Dans votre bibliothèque, touchez une photo puis « Coup de cœur »."
     },
     "missing": {
