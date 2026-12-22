@@ -223,6 +223,9 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-117 | Avis : placer « Joindre une capture d'écran » avant le message | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-03) |
 | EV-118 | Avis : remplacer « Merci ! Votre avis est bien arrivé. » par « Merci d'avoir partagé votre avis ! » (FR et EN) | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-03) |
 | EV-119 | Accueil : retirer « Simple, vraiment » de la section « Pensé pour toute la famille » | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-04) |
+| A-B12-01 | Mineure – même photo dans deux dossiers dont le premier est débranché : elle n'est pas envoyée depuis le second et le nuage la dit « introuvable » (antérieur à la beta.12) | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
+| A-B12-02 | Mineure – copie remise juste après une suppression faite par un appareil dont l'horloge avance de plusieurs minutes : l'album repart dans « Albums supprimés » | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
+| A-B12-03 | Mineure – nuage : disque débranché pendant un envoi (« introuvables » pendant une minute) ; dossier vidé volontairement annoncé « pas accessible » ; focus clavier non replacé si « Réessayer » finit hors ligne ou en erreur | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes

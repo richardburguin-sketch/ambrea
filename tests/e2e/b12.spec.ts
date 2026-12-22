@@ -58,7 +58,12 @@ test('E2E-B12-01 drive unplugged: the cloud names the folder and says what to do
   await expect(dialog).toContainText('2 photos à envoyer');
   await expect(dialog).not.toContainText('introuvables');
   // Still unplugged: said again, nothing lost
+  const tried = page.waitForResponse((r) => r.url().includes('/rest/v1/album_photos'));
   await dialog.getByRole('button', { name: 'Réessayer' }).click();
+  // This try is over before the drive is plugged in: otherwise it would send the photos itself
+  await tried;
+  await page.waitForTimeout(1000);
+  await expect(cloud).toHaveAttribute('data-state', 'incomplete');
   await expect(dialog.getByTestId('cloud-unplugged')).toBeVisible();
   // The keyboard stays in the window
   await expect(dialog.getByRole('button', { name: 'Réessayer' })).toBeFocused();
