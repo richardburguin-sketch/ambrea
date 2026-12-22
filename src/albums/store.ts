@@ -64,7 +64,12 @@ interface AlbumsState {
    * The most recent of the copy and of the version deleted (given by `read`) comes back. Erased
    * for good, an album comes back under a new id: its empty trace online stays empty (D-73).
    */
-  settleRestored(online: RemoteAlbum[], read: (row: RemoteAlbum) => Album | null): Promise<void>;
+  settleRestored(
+    online: RemoteAlbum[],
+    read: (row: RemoteAlbum) => Album | null,
+    /** Deletions already online at the last sync (date of the row); without it, only dates tell */
+    goneBefore?: ReadonlyMap<string, number>,
+  ): Promise<void>;
 }
 
 /** Trims, collapses spaces and caps the length. Returns '' for a blank title. */
@@ -320,7 +325,7 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
       return written;
     },
 
-    async settleRestored(online, read) {
+    async settleRestored(online, read, goneBefore) {
       const tx = (await getDb()).transaction(['albums', 'syncMemory'], 'readwrite');
       const stored = tx.objectStore('albums');
       const notes = tx.objectStore('syncMemory');
@@ -332,7 +337,9 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
         await notes.delete(restoredKey(row.id));
         const mine = await stored.get(row.id);
         // Deleted after the copy was put back: that deletion counts
-        if (!mine || !row.deleted || row.updated_at > (note.when ?? 0)) continue;
+        const deletedBefore = goneBefore?.get(row.id) === row.updated_at;
+        if (!mine || !row.deleted) continue;
+        if (!deletedBefore && row.updated_at > (note.when ?? 0)) continue;
         // The version deleted may be more recent than the copy: it is the one that comes back
         const theirs = row.erased ? null : read(row);
         const best = theirs && theirs.updatedAt > mine.updatedAt ? theirs : mine;

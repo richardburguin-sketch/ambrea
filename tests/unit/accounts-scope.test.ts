@@ -1,3 +1,4 @@
+import { pages } from '../service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Album } from '../../src/albums/types';
 import { syncPhotos } from '../../src/cloud/photos';
@@ -83,7 +84,7 @@ describe('Données locales par compte (A-B-04)', () => {
     await openAccountData('marie');
     const calls: string[] = [];
     const client = {
-      from: () => ({ select: async () => (calls.push('select'), { data: [], error: null }) }),
+      from: () => ({ select: () => (calls.push('select'), pages([])) }),
       storage: { from: () => ({ upload: async () => (calls.push('upload'), { error: null }) }) },
     } as unknown as SupabaseClient;
     await expect(

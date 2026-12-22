@@ -1,3 +1,4 @@
+import { pages } from '../service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Album } from '../../src/albums/types';
 import {
@@ -105,7 +106,7 @@ function fakeService(stored: RemotePhoto[], options: { full?: boolean } = {}) {
   const files = new Map<string, Blob>();
   const client = {
     from: () => ({
-      select: async () => ({ data: stored, error: null }),
+      select: () => pages(stored),
       insert: async (row: RemotePhoto) => {
         calls.push(`insert:${row.fingerprint}`);
         return { error: null };
@@ -357,6 +358,34 @@ describe('Photos à compléter (A-B-01)', () => {
     expect(await (await readPhoto(localPhoto(mine), source))!.text()).toBe('original bytes');
     expect(await readPhoto(localPhoto(FP(9)), source)).toBeNull();
     expect(await readPhoto(localPhoto(mine), undefined)).toBeNull();
+  });
+
+  it('UT-B15-07 a drive unplugged while its photos are being sent is named at once (A-B12-03)', async () => {
+    const [a, b] = [await fingerprint(new Blob(['a'])), await fingerprint(new Blob(['b']))];
+    let plugged = true;
+    registerSource({
+      ...folderSource(a),
+      id: 'folder:lab',
+      getFile: async (path: string) => {
+        if (!plugged) return null;
+        plugged = false;
+        return new File([path.startsWith(a) ? 'a' : 'b'], path, { type: 'image/jpeg' });
+      },
+      reachable: async () => plugged,
+    });
+    useLibrary.setState({
+      photos: [localPhoto(a, 'folder:lab'), localPhoto(b, 'folder:lab')],
+      sources: [{ id: 'folder:lab', kind: 'local-folder', label: 'Lab', createdAt: 1 }],
+    });
+    const { missing } = await syncPhotos({
+      client: fakeService([]).client,
+      userId: 'u1',
+      localAlbums: [album([a, b])],
+      remoteAlbums: [],
+      alive: () => true,
+      onLeft: () => undefined,
+    });
+    expect(missing).toMatchObject({ total: 1, unplugged: [{ label: 'Lab', count: 1 }], other: 0 });
   });
 
   it('UT-B12-11 access lapsed meanwhile: « Réautoriser », not « branchez-le »', async () => {

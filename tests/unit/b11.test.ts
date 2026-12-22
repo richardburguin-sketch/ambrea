@@ -1,3 +1,4 @@
+import { pages } from '../service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Album } from '../../src/albums/types';
 import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
@@ -113,13 +114,9 @@ describe('Suppressions et synchronisation (relecture de la PR #61)', () => {
   beforeEach(() => {
     rows = [];
     onSend = null;
-    const empty = Promise.resolve({ data: [], error: null });
     setCloudForTests({
       from: (table: string) => ({
-        select: () =>
-          table === 'albums'
-            ? Promise.resolve({ data: structuredClone(rows), error: null })
-            : empty,
+        select: () => pages<unknown>(table === 'albums' ? structuredClone(rows) : []),
         upsert: async (sent: RemoteAlbum[]) => {
           const during = onSend;
           onSend = null;

@@ -324,3 +324,16 @@ Tests modifiés (aucun supprimé) : E2E-B4-06, E2E-B9-03, E2E-B12-02, E2E-MVP-01
 | E2E-B14-03 | E2E (360 px) | EV-28 : monter, descendre, annuler |
 
 Tests modifiés (aucun supprimé) : E2E-J4-01 (format choisi sur la page de l'album, D-30), E2E-J35 des coups de cœur par période (dans « Ajouter des photos », D-31), E2E-B5-03 et un test de composant (nom lu « Retirer de l'album : … », qui contient le texte affiché).
+
+## 2.0.0-beta.15 – solidité de la sauvegarde
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B15-01, 02 | Unitaire | EV-73 : lecture par paquets de 500 ; au-delà de 1 000 albums, une version plus récente en ligne n'est jamais écrasée |
+| UT-B15-03 à 05 | Unitaire | EV-73, EV-15 : un onglet à la fois ; un onglet bloqué n'arrête pas les autres ; se déconnecter met fin à l'attente |
+| UT-B15-06 | Unitaire | A-B12-02 : copie restaurée après une suppression faite par un appareil dont l'horloge avance |
+| UT-B15-07 | Unitaire | A-B12-03 : disque débranché pendant l'envoi, nommé aussitôt |
+| E2E-B15-01 | E2E, deux onglets | Chaque photo part une seule fois (sans le verrou, le test échoue : 11 envois au lieu de 6) |
+| E2E-B15-02 | E2E | A-B12-03 : focus au clavier quand « Réessayer » finit hors ligne |
+
+Aucun test modifié sur le fond : le service simulé répond maintenant par paquets (`tests/service.ts`).

@@ -4,6 +4,7 @@ import { CLOUD_SOURCE_ID, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import type { PhotoSource, SourceEntry } from '../sources/PhotoSource';
 import { readPhoto } from '../sources/readPhoto';
+import { readAll } from './readAll';
 import { liveSource, registerSource, unregisterSource } from '../sources/registry';
 import { dataBelongsTo, getDb } from '../storage/db';
 
@@ -312,12 +313,17 @@ export async function syncPhotos(options: {
   // A-B-04: nothing leaves the device unless the data open is this account's
   if (!dataBelongsTo(userId)) throw new Error('data of another account');
   const storage = client.storage.from(BUCKET);
-  const { data, error } = await client
-    .from('album_photos')
-    .select('fingerprint, size, name, mime, width, height, orientation, taken_at, date_estimated');
-  if (error) throw error;
+  const rows = await readAll<RemotePhoto>(
+    () =>
+      client
+        .from('album_photos')
+        .select(
+          'fingerprint, size, name, mime, width, height, orientation, taken_at, date_estimated',
+        ),
+    'fingerprint',
+  );
   // Rows read again defensively: their fingerprints make paths (review of PR #50)
-  let stored = ((data ?? []) as RemotePhoto[]).filter((row) => FINGERPRINT.test(row.fingerprint));
+  let stored = rows.filter((row) => FINGERPRINT.test(row.fingerprint));
   const active = albumFingerprints(options.localAlbums);
   const referenced = new Set([
     ...active,
@@ -394,6 +400,9 @@ export async function syncPhotos(options: {
     for (photo of readable(fp)) {
       file = await readPhoto(photo);
       if (file) break;
+      // Unplugged since the check above (A-B12-03): told as such, not as a photo gone
+      const source = liveSource(photo.sourceId);
+      if (source?.reachable && !(await source.reachable())) unreadable.add(photo.sourceId);
     }
     if (file && !sendable(file))
       console.warn('Ambrea: album photo kept on this device only (size or type)', photo.name);

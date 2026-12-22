@@ -29,6 +29,8 @@ export interface SyncMemoryRecord {
   at: number;
   /** Deletions only: when the person made it, which can be long before it is sent */
   when?: number;
+  /** Deletions online at the last sync: album and date of its row (A-B12-02) */
+  gone?: [string, number][];
 }
 
 /**

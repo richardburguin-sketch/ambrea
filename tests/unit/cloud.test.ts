@@ -1,3 +1,4 @@
+import { pages } from '../service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
 import type { Album } from '../../src/albums/types';
@@ -109,7 +110,7 @@ describe('Compte et synchronisation (EV-54)', () => {
         getSession: async () => ({ data: { session: { user } } }),
       },
       from: () => ({
-        select: async () => ({ data: remote, error: null }),
+        select: () => pages(remote),
         upsert: async (rows: unknown[]) => {
           upserts.push(rows);
           return { error: null };
@@ -187,7 +188,7 @@ describe('Compte et synchronisation (EV-54)', () => {
         },
       },
       from: () => ({
-        select: async () => ({ data: [], error: null }),
+        select: () => pages([]),
         upsert: async (rows: unknown[]) => {
           upserts.push(rows);
           return { error: null };
@@ -241,7 +242,7 @@ describe('Compte et synchronisation (EV-54)', () => {
         getSession: async () => ({ data: { session: { user } } }),
       },
       from: () => ({
-        select: async () => ({ data: [], error: null }),
+        select: () => pages([]),
         upsert: async (rows: unknown[]) => {
           upserts.push(rows);
           return { error: null };
@@ -283,7 +284,7 @@ describe('Synchronisation pendant qu’Ambrea est ouvert (A-v200b2-01, 02)', () 
         getSession: async () => ({ data: { session: { user } } }),
       },
       from: () => ({
-        select: async () => ({ data: remote.map((r) => ({ ...r })), error: null }),
+        select: () => pages(remote.map((r) => ({ ...r }))),
         upsert: async () => ({ error: null }),
       }),
     } as unknown as SupabaseClient;
