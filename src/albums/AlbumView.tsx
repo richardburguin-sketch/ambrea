@@ -11,7 +11,7 @@ import { useThumbnailUrl } from '../library/useObjectUrls';
 import { ContextBar } from '../ui/ContextBar';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { useToast } from '../ui/toast';
-import { AlbumNameDialog, DeleteAlbumDialog } from './AlbumDialogs';
+import { AlbumFormatDialog, AlbumNameDialog, DeleteAlbumDialog } from './AlbumDialogs';
 import { resolveAlbumPhotos, useAlbums } from './store';
 import type { AlbumItem } from './types';
 
@@ -67,14 +67,14 @@ function AlbumPhoto({
 export function AlbumView({ id }: { id: string }) {
   const { t } = useTranslation();
   const album = useAlbums((s) => s.albums.find((a) => a.id === id));
-  const { rename, remove, removePhoto } = useAlbums.getState();
+  const { rename, remove, removePhoto, setFormat } = useAlbums.getState();
   const photos = useLibrary((s) => s.photos);
   const sources = useLibrary((s) => s.sources);
   const toggleFavorite = useLibrary((s) => s.toggleFavorite);
   const go = useNav((s) => s.go);
   const startPicking = useNav((s) => s.startPicking);
   const show = useToast((s) => s.show);
-  const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
+  const [dialog, setDialog] = useState<'rename' | 'format' | 'delete' | null>(null);
   /** Photo placed on a page, waiting for the user to confirm its removal (TF-J3-15) */
   const [removing, setRemoving] = useState<string | null>(null);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -113,8 +113,19 @@ export function AlbumView({ id }: { id: string }) {
           <p className="library__summary" data-testid="album-summary">
             {t('albums.count', { count: album.items.length })}
           </p>
-          <p className="library__summary" data-testid="album-format">
-            {t('albums.format.shown', { format: t(`albums.format.${album.format}`) })}
+          <p className="library__summary">
+            <span data-testid="album-format">
+              {t('albums.format.shown', { format: t(`albums.format.${album.format}`) })}
+            </span>
+            {' · '}
+            <button
+              type="button"
+              className="link-button"
+              aria-label={t('albums.format.changeLabel')}
+              onClick={() => setDialog('format')}
+            >
+              {t('albums.format.change')}
+            </button>
           </p>
         </div>
         <div className="album__actions">
@@ -178,6 +189,17 @@ export function AlbumView({ id }: { id: string }) {
           onSubmit={(title) => {
             setDialog(null);
             void rename(album.id, title).then(() => show('toast.saved'));
+          }}
+        />
+      )}
+      {dialog === 'format' && (
+        <AlbumFormatDialog
+          current={album.format}
+          onClose={() => setDialog(null)}
+          onSubmit={(format) => {
+            setDialog(null);
+            if (format !== album.format)
+              void setFormat(album.id, format).then(() => show('toast.saved'));
           }}
         />
       )}

@@ -269,13 +269,13 @@
       "addPhotos": "Ajouter des photos",
       "rename": "Renommer",
       "remove": "Retirer de l'album",
-      "removeLabel": "Retirer {{name}} de l'album",
+      "removeLabel": "Retirer de l'album : {{name}}",
       "missing": "Photo introuvable",
       "missingHint": "Le fichier n'est plus dans votre bibliothèque.",
       "empty": "Cet album est vide. Ajoutez-y des photos depuis votre bibliothèque.",
       "back": "Tous mes albums",
       "photosLabel": "Photos de l'album",
-      "removeMissingLabel": "Retirer la photo introuvable de l'album",
+      "removeMissingLabel": "Retirer de l'album : photo introuvable",
       "usedInLayout": {
         "title": "Retirer cette photo de l'album ?",
         "text": "Cette photo est utilisée dans la mise en page : sa case deviendra vide. La photo reste dans votre bibliothèque.",
@@ -294,18 +294,21 @@
       "square-30": "Carré 30 × 30 cm",
       "landscape-28": "Paysage 28 × 21 cm",
       "square-20": "Carré 20 × 20 cm",
-      "help": "Le format ne peut plus être changé une fois l'album créé.",
-      "shown": "Format : {{format}}"
+      "help": "Vos pages prennent la nouvelle forme. Photos, légendes et ordre des pages sont gardés ; vérifiez seulement les cadrages.",
+      "shown": "Format : {{format}}",
+      "change": "Modifier",
+      "changeLabel": "Modifier le format du livre",
+      "save": "Enregistrer"
     },
     "favorites": {
-      "add": "Ajouter mes coups de cœur de cette période",
+      "title": "Mes coups de cœur par date",
       "from": "Du mois de",
       "to": "Au mois de",
       "count_one": "{{count}} coup de cœur sur cette période",
       "count_other": "{{count}} coups de cœur sur cette période",
-      "added_one": "Album créé avec {{count}} coup de cœur.",
-      "added_other": "Album créé avec {{count}} coups de cœur.",
-      "legend": "Coups de cœur d'une période"
+      "choose_one": "Choisir cette photo",
+      "choose_other": "Choisir ces {{count}} photos",
+      "none": "Vous n'avez pas encore de coup de cœur. Dans votre bibliothèque, touchez une photo puis « Coup de cœur »."
     },
     "missing": {
       "title": "Cet album n'existe plus"
@@ -413,7 +416,11 @@
       "addCaption": "Ajouter une légende",
       "addCaptionLabel": "Ajouter une légende à la page {{number}}",
       "addTwo": "Ajouter 2 pages après la page {{number}}",
-      "deleteTwo": "Supprimer les pages {{first}} et {{last}}"
+      "deleteTwo": "Supprimer les pages {{first}} et {{last}}",
+      "moveUp": "Monter",
+      "moveUpLabel": "Monter les pages {{first}} et {{last}}",
+      "moveDown": "Descendre",
+      "moveDownLabel": "Descendre les pages {{first}} et {{last}}"
     },
     "templates": {
       "title": "Choisir un modèle de page",

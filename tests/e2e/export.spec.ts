@@ -31,17 +31,19 @@ test.describe('Export (J4)', () => {
     await page.getByRole('button', { name: 'OK' }).click();
   });
 
-  test('E2E-J4-01 format chosen at creation; landscape pages; no Saal book of that shape', async ({
+  test('E2E-J4-01 format chosen on the album page (D-30); landscape pages; no Saal book of that shape', async ({
     page,
   }) => {
     await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
     await page.getByRole('button', { name: 'Créer un album' }).click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog.getByRole('radio', { name: 'Carré 30 × 30 cm' })).toBeChecked();
-    await dialog.getByRole('radio', { name: 'Paysage 28 × 21 cm' }).check();
     await page.getByLabel("Nom de l'album").fill('Paysage');
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: /Ouvrir l'album Paysage/ }).click();
+    await page.getByRole('button', { name: 'Modifier le format du livre' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('radio', { name: 'Carré 30 × 30 cm' })).toBeChecked();
+    await dialog.getByRole('radio', { name: 'Paysage 28 × 21 cm' }).check();
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.getByTestId('album-format')).toHaveText('Format : Paysage 28 × 21 cm');
 
     await page.getByRole('button', { name: 'Ajouter des photos' }).click();

@@ -313,3 +313,14 @@ Tests modifiés (aucun supprimé) : UT-B4-01, UT-B9-06, 07 (champ `unplugged` aj
 | E2E-B13-03 | E2E (dans E2E-B9-04) | L'avis garde l'écran d'où l'on vient |
 
 Tests modifiés (aucun supprimé) : E2E-B4-06, E2E-B9-03, E2E-B12-02, E2E-MVP-01, E2E de la copie dans `j35` (page au lieu d'une fenêtre, nouveaux libellés, D-90) ; UT-B5-02 et UT-B12-01 (empreintes réelles des fichiers d'essai).
+
+## 2.0.0-beta.14 – créer et composer
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B14-01 | Unitaire | EV-50 : changer le format garde les pages ; le même format n'écrit rien |
+| E2E-B14-01 | E2E (360 px) | EV-50, EV-51 : création par le nom seul, format changé après la mise en page |
+| E2E-B14-02 | E2E (360 px) | EV-51 : coups de cœur par date, aucun puis trois, choix modifiable, texte à 150 % |
+| E2E-B14-03 | E2E (360 px) | EV-28 : monter, descendre, annuler |
+
+Tests modifiés (aucun supprimé) : E2E-J4-01 (format choisi sur la page de l'album, D-30), E2E-J35 des coups de cœur par période (dans « Ajouter des photos », D-31), E2E-B5-03 et un test de composant (nom lu « Retirer de l'album : … », qui contient le texte affiché).

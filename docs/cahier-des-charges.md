@@ -335,6 +335,12 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-89 | 22/12/2026 | Restaurer une copie fait aussi revenir un album supprimé définitivement, sous une nouvelle identité | Accord de Richard le 22/12 ; la copie est la promesse que rien ne se perd (D-41) |
 | D-90 | 22/12/2026 | « Mon compte » est une page (piste C des maquettes) : Mon profil, Sauvegardes, Aide ; ouverte par l'initiale en haut à droite | Choix de Richard le 22/12 parmi trois pistes |
 | D-91 | 22/12/2026 | Trois jalons développés d'affilée (2.0.0-beta.13 à beta.15), une PR chacun, avec une seule recette et une seule fiche utilisateur | Demande de Richard le 22/12 ; déroge au « un jalon à la fois » du harnais § 1 |
+| D-92 | 22/12/2026 | Clouds : une photo déjà dans le cloud de l'utilisateur est utilisée là où elle est, sans copie ; une photo venue d'un appareil, d'un disque ou d'une clé est copiée dans l'espace principal ; Ambrea ne garde que miniatures et données d'album. **Ambrea ne supprime jamais une photo dans le cloud de l'utilisateur** | Précise D-75 ; Richard le 22/12 |
+| D-93 | 22/12/2026 | Plusieurs clouds reliés en même temps : Ambrea parcourt leurs photos et les présente par année, lieu, etc., sans rien déplacer. L'utilisateur désigne son **espace de stockage principal**, avec une explication de ce que cela implique, modifiable dans « Mon compte » | Richard le 22/12 ; étend EV-80 et EV-86 |
+| D-94 | 22/12/2026 | Ranger les clouds est une fonction à part, activée par l'utilisateur, qui indique ses règles et le dossier cible ; les doublons vont dans un dossier « Doublons » qu'il vide lui-même. **Remplace la corbeille de D-76** | Richard le 22/12 ; EV-99 |
+| D-95 | 22/12/2026 | Parcours complet du cloud (droit Google restreint) avec des comptes déclarés testeurs pendant la phase familiale, tout dans le navigateur ; vérification par Google avant l'ouverture au public ; règles exactes à confirmer au cadrage | Richard le 22/12 (option A) |
+| D-96 | 22/12/2026 | Cloud plein : Ambrea continue de fonctionner, la photo nouvelle reste sur l'appareil et c'est signalé. Accès refusé : miniatures seules, « Mon compte » dit comment débloquer. Les copies déjà chez Ambrea sont effacées au passage à Google Drive, sans reprise | Richard le 22/12 ; annule la reprise prévue par EV-98 |
+| D-97 | 22/12/2026 | Avant l'export, un avertissement qui montre uniquement les photos concernées | Richard le 22/12 ; EV-93 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

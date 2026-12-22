@@ -186,7 +186,7 @@ describe('Albums', () => {
     render(<AlbumView id={id} />);
     expect(screen.getByText('Photo introuvable')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: "Retirer la photo introuvable de l'album" }),
+      screen.getByRole('button', { name: "Retirer de l'album : photo introuvable" }),
     ).toBeInTheDocument();
   });
 

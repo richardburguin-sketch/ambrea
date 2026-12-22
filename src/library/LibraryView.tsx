@@ -1,5 +1,7 @@
+import type { PhotoRecord } from './types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FavoritesDialog } from '../albums/AlbumDialogs';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useAlbums, type AddResult } from '../albums/store';
 import { useNav } from '../app/nav';
@@ -40,6 +42,7 @@ export function LibraryView() {
   const show = useToast((s) => s.show);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [choosingAlbum, setChoosingAlbum] = useState(false);
+  const [choosingFavorites, setChoosingFavorites] = useState(false);
   // D-18: touching a photo selects it, so many can be chosen in a row; a long press (double-click
   // with a mouse, Entrée with the keyboard) opens it large
   const selecting = true;
@@ -147,6 +150,15 @@ export function LibraryView() {
     await addTo(pickAlbum.id);
     endSelection();
     go({ name: 'album', id: pickAlbum.id });
+  };
+
+  /** The favourites of a period are ticked, the person can still change the choice (EV-51) */
+  const chooseFavorites = (favorites: PhotoRecord[]) => {
+    setChoosingFavorites(false);
+    // On screen, so that what is ticked can be seen; photos ticked before stay in view too
+    if (selected.size === 0) setFilter('favorites');
+    else if (filter !== 'favorites') setFilter('all');
+    setSelected(new Set([...selected, ...favorites.map((p) => p.id)]));
   };
 
   const cancelPicking = () => {
@@ -325,6 +337,16 @@ export function LibraryView() {
         </div>
       ) : (
         <>
+          {/* EV-51: out of the bar that stays in view, which would hide the photos on a phone */}
+          {pickAlbum && (
+            <button
+              type="button"
+              className="button button--quiet"
+              onClick={() => setChoosingFavorites(true)}
+            >
+              <span aria-hidden="true">♡</span> {t('albums.favorites.title')}
+            </button>
+          )}
           <div className="library__toolbar">
             <div className="segmented" role="radiogroup" aria-label={t('library.filters.label')}>
               {FILTERS.map((value) => (
@@ -373,6 +395,10 @@ export function LibraryView() {
 
       {managingFolders && (
         <FoldersDialog onClose={() => setManagingFolders(false)} returnFocusTo={manageRef} />
+      )}
+
+      {choosingFavorites && pickAlbum && (
+        <FavoritesDialog onClose={() => setChoosingFavorites(false)} onChoose={chooseFavorites} />
       )}
 
       {choosingAlbum && (

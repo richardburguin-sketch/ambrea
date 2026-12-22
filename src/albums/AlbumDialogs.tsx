@@ -35,55 +35,26 @@ export function favoritesOfPeriod(
 interface NameDialogProps {
   mode: 'create' | 'rename';
   initial?: string;
-  /**
-   * The format is chosen only when the album is created (EV-05); a period is given when
-   * « Ajouter mes coups de cœur de cette période » is ticked (D-19)
-   */
-  onSubmit(title: string, format: AlbumFormat, period?: Period): void;
+  onSubmit(title: string): void;
   onClose(): void;
-  /** Offers « Ajouter mes coups de cœur de cette période » (creation from « Mes albums ») */
-  offerFavorites?: boolean;
 }
 
-/** "Nouvel album" / "Renommer l'album": one field, Entrée validates, Échap cancels (CT-J2-01). */
-export function AlbumNameDialog({
-  mode,
-  initial = '',
-  onSubmit,
-  onClose,
-  offerFavorites = false,
-}: NameDialogProps) {
+/** "Nouvel album" / "Renommer l'album": the name only (D-31), Entrée validates, Échap cancels
+ * (CT-J2-01). */
+export function AlbumNameDialog({ mode, initial = '', onSubmit, onClose }: NameDialogProps) {
   const { t } = useTranslation();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
-  const [format, setFormat] = useState<AlbumFormat>('square-30');
   const valid = cleanTitle(title) !== '';
-  const photos = useLibrary((s) => s.photos);
-  const visibility = useLibrary((s) => s.visibility);
-  // The period starts on the months of the oldest and the newest favourites
-  const range = useMemo(() => {
-    const months = photos
-      .filter((p) => p.favorite && p.status === 'ok' && !p.dateEstimated)
-      .map((p) => monthOf(p.takenAt))
-      .sort();
-    return months.length > 0 ? { from: months[0]!, to: months[months.length - 1]! } : null;
-  }, [photos]);
-  const [withFavorites, setWithFavorites] = useState(false);
-  const [period, setPeriod] = useState<Period | null>(null);
-  const chosen = period ?? range;
-  const count = useMemo(
-    () => (chosen ? favoritesOfPeriod(photos, visibility, chosen).length : 0),
-    [photos, visibility, chosen],
-  );
 
   const submit = (event?: React.FormEvent) => {
     event?.preventDefault();
     // A double Entrée or double click creates one album only
     if (!valid || submitted) return;
     setSubmitted(true);
-    onSubmit(cleanTitle(title), format, withFavorites && chosen ? chosen : undefined);
+    onSubmit(cleanTitle(title));
   };
 
   return (
@@ -123,75 +94,135 @@ export function AlbumNameDialog({
           onChange={(event) => setTitle(event.target.value)}
           onFocus={(event) => event.target.select()}
         />
-        {mode === 'create' && (
-          <fieldset className="format-choice">
-            <legend className="field__label">{t('albums.format.label')}</legend>
-            {ALBUM_FORMATS.map((value) => (
-              <label key={value} className="format-choice__option">
+      </form>
+    </Dialog>
+  );
+}
+
+/** « Format du livre » (EV-50, D-30): changed at any time, the pages take the new shape */
+export function AlbumFormatDialog({
+  current,
+  onSubmit,
+  onClose,
+}: {
+  current: AlbumFormat;
+  onSubmit(format: AlbumFormat): void;
+  onClose(): void;
+}) {
+  const { t } = useTranslation();
+  const name = useId();
+  const [format, setFormat] = useState(current);
+  return (
+    <Dialog
+      title={t('albums.format.label')}
+      onClose={onClose}
+      testId="album-format-dialog"
+      actions={
+        <>
+          <button type="button" className="button button--secondary" onClick={onClose}>
+            {t('albums.dialog.cancel')}
+          </button>
+          <button type="button" className="button" onClick={() => onSubmit(format)}>
+            {t('albums.format.save')}
+          </button>
+        </>
+      }
+    >
+      <fieldset className="format-choice">
+        <legend className="visually-hidden">{t('albums.format.label')}</legend>
+        {ALBUM_FORMATS.map((value) => (
+          <label key={value} className="format-choice__option">
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              checked={format === value}
+              onChange={() => setFormat(value)}
+            />
+            <span
+              className={`format-choice__shape format-choice__shape--${value}`}
+              aria-hidden="true"
+            />
+            <span>{t(`albums.format.${value}`)}</span>
+          </label>
+        ))}
+        <p className="field__help">{t('albums.format.help')}</p>
+      </fieldset>
+    </Dialog>
+  );
+}
+
+/** « Mes coups de cœur par date » (EV-51, D-31): the favourites of a period, ready to be added */
+export function FavoritesDialog({
+  onChoose,
+  onClose,
+}: {
+  onChoose(photos: PhotoRecord[]): void;
+  onClose(): void;
+}) {
+  const { t } = useTranslation();
+  const photos = useLibrary((s) => s.photos);
+  const visibility = useLibrary((s) => s.visibility);
+  // The period starts on the months of the oldest and the newest favourites
+  const range = useMemo(() => {
+    const months = photos
+      .filter((p) => p.favorite && p.status === 'ok' && !p.dateEstimated)
+      .map((p) => monthOf(p.takenAt))
+      .sort();
+    return months.length > 0 ? { from: months[0]!, to: months[months.length - 1]! } : null;
+  }, [photos]);
+  const [period, setPeriod] = useState<Period | null>(null);
+  const chosen = period ?? range;
+  const found = useMemo(
+    () => (chosen ? favoritesOfPeriod(photos, visibility, chosen) : []),
+    [photos, visibility, chosen],
+  );
+  return (
+    <Dialog
+      title={t('albums.favorites.title')}
+      onClose={onClose}
+      testId="favorites-dialog"
+      actions={
+        <>
+          <button type="button" className="button button--secondary" onClick={onClose}>
+            {t('albums.dialog.cancel')}
+          </button>
+          <button
+            type="button"
+            className="button"
+            disabled={found.length === 0}
+            onClick={() => onChoose(found)}
+          >
+            {t('albums.favorites.choose', { count: found.length })}
+          </button>
+        </>
+      }
+    >
+      {chosen ? (
+        <div className="period-choice">
+          <div className="period-choice__months">
+            {(['from', 'to'] as const).map((end) => (
+              <label key={end} className="field">
+                <span className="field__label">{t(`albums.favorites.${end}`)}</span>
                 <input
-                  type="radio"
-                  name={`${inputId}-format`}
-                  value={value}
-                  checked={format === value}
-                  onChange={() => setFormat(value)}
+                  type="month"
+                  className="field__input"
+                  value={chosen[end]}
+                  required
+                  onChange={(event) =>
+                    event.target.value && setPeriod({ ...chosen, [end]: event.target.value })
+                  }
                 />
-                <span
-                  className={`format-choice__shape format-choice__shape--${value}`}
-                  aria-hidden="true"
-                />
-                <span>{t(`albums.format.${value}`)}</span>
               </label>
             ))}
-            <p className="field__help">{t('albums.format.help')}</p>
-          </fieldset>
-        )}
-        {mode === 'create' && offerFavorites && range && chosen && (
-          <fieldset className="period-choice">
-            <legend className="visually-hidden">{t('albums.favorites.legend')}</legend>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={withFavorites}
-                onChange={(event) => setWithFavorites(event.target.checked)}
-              />
-              <span>{t('albums.favorites.add')}</span>
-            </label>
-            {withFavorites && (
-              <>
-                <div className="period-choice__months">
-                  <label className="field">
-                    <span className="field__label">{t('albums.favorites.from')}</span>
-                    <input
-                      type="month"
-                      className="field__input"
-                      value={chosen.from}
-                      required
-                      onChange={(event) =>
-                        event.target.value && setPeriod({ ...chosen, from: event.target.value })
-                      }
-                    />
-                  </label>
-                  <label className="field">
-                    <span className="field__label">{t('albums.favorites.to')}</span>
-                    <input
-                      type="month"
-                      className="field__input"
-                      value={chosen.to}
-                      required
-                      onChange={(event) =>
-                        event.target.value && setPeriod({ ...chosen, to: event.target.value })
-                      }
-                    />
-                  </label>
-                </div>
-                <p className="field__help" aria-live="polite" data-testid="favorites-count">
-                  {t('albums.favorites.count', { count })}
-                </p>
-              </>
-            )}
-          </fieldset>
-        )}
-      </form>
+          </div>
+          <p className="field__help" aria-live="polite" data-testid="favorites-count">
+            {t('albums.favorites.count', { count: found.length })}
+          </p>
+        </div>
+      ) : (
+        <p>{t('albums.favorites.none')}</p>
+      )}
     </Dialog>
   );
 }

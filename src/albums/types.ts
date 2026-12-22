@@ -12,8 +12,7 @@ export interface AlbumItem {
 }
 
 /**
- * Print format, chosen when the album is created and fixed afterwards (EV-05, decision D-16).
- * Albums made before J4 are square 30 × 30 cm.
+ * Print format: square 30 × 30 cm at first, changed at any time on the album page (EV-50, D-30).
  */
 export type AlbumFormat = 'square-30' | 'landscape-28' | 'square-20';
 

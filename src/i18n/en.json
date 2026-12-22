@@ -269,13 +269,13 @@
       "addPhotos": "Add photos",
       "rename": "Rename",
       "remove": "Remove from album",
-      "removeLabel": "Remove {{name}} from the album",
+      "removeLabel": "Remove from album: {{name}}",
       "missing": "Photo not found",
       "missingHint": "The file is no longer in your library.",
       "empty": "This album is empty. Add photos from your library.",
       "back": "All my albums",
       "photosLabel": "Album photos",
-      "removeMissingLabel": "Remove the missing photo from the album",
+      "removeMissingLabel": "Remove from album: missing photo",
       "usedInLayout": {
         "title": "Remove this photo from the album?",
         "text": "This photo is used in the page layout: its slot will become empty. The photo stays in your library.",
@@ -294,18 +294,21 @@
       "square-30": "Square 30 × 30 cm",
       "landscape-28": "Landscape 28 × 21 cm",
       "square-20": "Square 20 × 20 cm",
-      "help": "The format cannot be changed once the album is created.",
-      "shown": "Format: {{format}}"
+      "help": "Your pages take the new shape. Photos, captions and page order are kept; just check the framing.",
+      "shown": "Format: {{format}}",
+      "change": "Change",
+      "changeLabel": "Change the book format",
+      "save": "Save"
     },
     "favorites": {
-      "add": "Add my favourites from this period",
+      "title": "My favourites by date",
       "from": "From",
       "to": "To",
       "count_one": "{{count}} favourite in this period",
       "count_other": "{{count}} favourites in this period",
-      "added_one": "Album created with {{count}} favourite.",
-      "added_other": "Album created with {{count}} favourites.",
-      "legend": "Favourites from a period"
+      "choose_one": "Choose this photo",
+      "choose_other": "Choose these {{count}} photos",
+      "none": "You have no favourite yet. In your library, touch a photo then « Favourite »."
     },
     "missing": {
       "title": "This album no longer exists"
@@ -413,7 +416,11 @@
       "addCaption": "Add a caption",
       "addCaptionLabel": "Add a caption to page {{number}}",
       "addTwo": "Add 2 pages after page {{number}}",
-      "deleteTwo": "Delete pages {{first}} and {{last}}"
+      "deleteTwo": "Delete pages {{first}} and {{last}}",
+      "moveUp": "Move up",
+      "moveUpLabel": "Move pages {{first}} and {{last}} up",
+      "moveDown": "Move down",
+      "moveDownLabel": "Move pages {{first}} and {{last}} down"
     },
     "templates": {
       "title": "Choose a page layout",

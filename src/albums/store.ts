@@ -25,6 +25,8 @@ interface AlbumsState {
   usage: Map<string, number>;
   load(): Promise<void>;
   create(title: string, format?: AlbumFormat): Promise<Album | null>;
+  /** « Format du livre » (EV-50): the pages are in % of the page, so they take the new shape */
+  setFormat(id: string, format: AlbumFormat): Promise<void>;
   rename(id: string, title: string): Promise<void>;
   /** Deleted by the person: noted in the database, so the deletion travels online (A-B10-02) */
   remove(id: string): Promise<void>;
@@ -151,6 +153,10 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
       await update(id, (album) =>
         (album.colophon !== false) === on ? null : { ...album, colophon: on },
       );
+    },
+
+    async setFormat(id, format) {
+      await update(id, (album) => (album.format === format ? null : { ...album, format }));
     },
 
     async rename(id, title) {

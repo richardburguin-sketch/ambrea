@@ -1,4 +1,3 @@
-import type { AlbumFormat } from './types';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNav } from '../app/nav';
@@ -6,7 +5,7 @@ import { photosByFingerprint, useLibrary } from '../library/store';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { useToast } from '../ui/toast';
 import { AlbumCover } from './AlbumCover';
-import { AlbumNameDialog, favoritesOfPeriod, type Period } from './AlbumDialogs';
+import { AlbumNameDialog } from './AlbumDialogs';
 import { useAlbums } from './store';
 import { useAccount } from '../cloud/account';
 
@@ -23,20 +22,9 @@ export function AlbumsView() {
   const [shelf, setShelf] = useState<'mine' | 'shared'>('mine');
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
 
-  const onCreate = async (title: string, format: AlbumFormat, period?: Period) => {
+  const onCreate = async (title: string) => {
     setCreating(false);
-    const album = await create(title, format);
-    if (!album) return;
-    if (!period) {
-      show('toast.saved');
-      return;
-    }
-    // « Ajouter mes coups de cœur de cette période » (D-19): the album opens with them inside
-    const { photos: all, visibility } = useLibrary.getState();
-    const favorites = favoritesOfPeriod(all, visibility, period);
-    if (favorites.length > 0) await useAlbums.getState().addPhotos(album.id, favorites);
-    show('albums.favorites.added', { count: favorites.length });
-    go({ name: 'album', id: album.id });
+    if (await create(title)) show('toast.saved');
   };
 
   return (
@@ -113,8 +101,7 @@ export function AlbumsView() {
       {creating && (
         <AlbumNameDialog
           mode="create"
-          offerFavorites
-          onSubmit={(title, format, period) => void onCreate(title, format, period)}
+          onSubmit={(title) => void onCreate(title)}
           onClose={() => setCreating(false)}
         />
       )}
