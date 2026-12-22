@@ -84,7 +84,6 @@
     "hiddenCopies_one": "{{count}} copie identique masquée",
     "hiddenCopies_other": "{{count}} copies identiques masquées",
     "clearSelection": "Tout désélectionner",
-    "pickWhere": "Vous êtes dans votre bibliothèque",
     "context_one": "Ma bibliothèque · {{count}} photo",
     "context_other": "Ma bibliothèque · {{count}} photos",
     "pickPhotos": "Choisir des photos",
@@ -103,7 +102,23 @@
     "favoriteToast_one": "{{count}} photo ajoutée à vos coups de cœur.",
     "favoriteToast_other": "{{count}} photos ajoutées à vos coups de cœur.",
     "unfavoriteToast_one": "{{count}} photo retirée de vos coups de cœur.",
-    "unfavoriteToast_other": "{{count}} photos retirées de vos coups de cœur."
+    "unfavoriteToast_other": "{{count}} photos retirées de vos coups de cœur.",
+    "pick": {
+      "period": "Période",
+      "from": "Du",
+      "to": "au",
+      "fromLabel": "Du mois de",
+      "toLabel": "Au mois de",
+      "favorites": "Ajouter mes coups de cœur sur la période",
+      "noFavorite": "Aucun coup de cœur sur cette période",
+      "favoritesCount_one": "{{count}} coup de cœur sur cette période",
+      "favoritesCount_other": "{{count}} coups de cœur sur cette période",
+      "favoritesChosen_one": "{{count}} coup de cœur choisi",
+      "favoritesChosen_other": "{{count}} coups de cœur choisis",
+      "import": "Prendre d'autres photos",
+      "line": "De {{from}} à {{to}}",
+      "change": "Modifier"
+    }
   },
   "gallery": {
     "label": "Photos classées par date",
@@ -324,18 +339,6 @@
       "changeLabel": "Modifier le format du livre",
       "save": "Enregistrer"
     },
-    "favorites": {
-      "title": "Mes coups de cœur par date",
-      "from": "Du mois de",
-      "to": "Au mois de",
-      "count_one": "{{count}} coup de cœur sur cette période",
-      "count_other": "{{count}} coups de cœur sur cette période",
-      "choose_one": "Choisir cette photo",
-      "choose_other": "Choisir ces {{count}} photos",
-      "undated_one": "{{count}} coup de cœur sans date sûre n'est pas proposé ici : cochez-le vous-même dans la liste.",
-      "undated_other": "{{count}} coups de cœur sans date sûre ne sont pas proposés ici : cochez-les vous-même dans la liste.",
-      "none": "Vous n'avez pas encore de coup de cœur. Dans votre bibliothèque, touchez une photo puis « Coup de cœur »."
-    },
     "missing": {
       "title": "Cet album n'existe plus"
     },
@@ -443,10 +446,11 @@
       "addCaptionLabel": "Ajouter une légende à la page {{number}}",
       "addTwo": "Ajouter 2 pages après la page {{number}}",
       "deleteTwo": "Supprimer les pages {{first}} et {{last}}",
-      "moveUp": "Monter",
       "moveUpLabel": "Monter les pages {{first}} et {{last}}",
-      "moveDown": "Descendre",
-      "moveDownLabel": "Descendre les pages {{first}} et {{last}}"
+      "moveDownLabel": "Descendre les pages {{first}} et {{last}}",
+      "openLabel": "Ouvrir les pages {{first}} et {{last}}",
+      "pair": "Pages {{first}} et {{last}}",
+      "close": "Voir la double page"
     },
     "templates": {
       "title": "Choisir un modèle de page",

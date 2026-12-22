@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { albumWithPhotos, layoutInDb } from './editor-helpers';
+import { albumWithPhotos, layoutInDb, openPages } from './editor-helpers';
 import { choosePhotos, fixturePhotos } from './helpers';
 
 // Anomalies of the user sheet J3.5 (15/12/2026), with touches, on 412 px and 360 px phones.
@@ -13,6 +13,8 @@ async function laidOutAlbum(page: Page, title: string, count: number, width: num
   await page.setViewportSize({ width, height: width === 360 ? 780 : 915 });
   await page.getByRole('button', { name: 'Mettre en page' }).tap();
   await page.getByRole('button', { name: 'Placer les photos pour moi' }).tap();
+  // Pages are seen two by two since EV-124: the first pair opens to work on it
+  await openPages(page, 2);
 }
 
 /** Chooses the photo of the second page and starts cropping it, then zooms in */
@@ -63,18 +65,20 @@ for (const width of [412, 360]) {
       page,
     }) => {
       await laidOutAlbum(page, 'Pages', 8, width);
-      const pages = page.getByTestId('page');
-      await expect(pages.nth(1)).toBeVisible();
-      const before = await pages.count();
+      const pages = async () => (await layoutInDb(page, 'Pages'))!.pages.length;
+      const pairs = page.getByTestId('pair');
+      const before = await pages();
+      const closed = await pairs.count();
       await page.getByRole('button', { name: 'Ajouter 2 pages après la page 3' }).tap();
-      await expect(pages).toHaveCount(before + 2);
+      // The new pair is open, the first one closed again
+      await expect(pairs).toHaveCount(closed + 1);
+      await expect.poll(pages).toBe(before + 2);
       await page.getByRole('button', { name: 'Supprimer les pages 4 et 5' }).tap();
       await page
         .getByTestId('delete-spread-dialog')
         .getByRole('button', { name: 'Supprimer' })
         .tap();
-      await expect(pages).toHaveCount(before);
-      await expect.poll(async () => (await layoutInDb(page, 'Pages'))?.pages.length).toBe(before);
+      await expect.poll(pages).toBe(before);
     });
 
     test(`E2E-J35-33 photos added after the layout get their pages (A-J3.5-RM-03, D-34, ${width} px)`, async ({
@@ -89,8 +93,10 @@ for (const width of [412, 360]) {
       await page.getByRole('button', { name: /Retour à l'album/ }).tap();
       await page.getByRole('button', { name: 'Ajouter des photos' }).tap();
       // Only the photos used in no album: the picker hides the screen captures (D-23)
-      await page.getByRole('radio', { name: 'Jamais utilisées' }).tap();
-      const tiles = page.locator('.tile__open');
+      const tiles = page
+        .getByTestId('photo-tile')
+        .filter({ hasNot: page.getByTestId('usage-badge') })
+        .locator('.tile__open');
       await expect(tiles.first()).toBeVisible();
       const count = await tiles.count();
       // One tap at a time, as a person would: two quick taps read as a double tap (vue en grand)
@@ -175,6 +181,7 @@ for (const width of [412, 360]) {
       page,
     }) => {
       await laidOutAlbum(page, 'Lecture', 8, width);
+      await openPages(page, 4);
       const remove = page.getByRole('button', { name: 'Supprimer les pages 4 et 5' });
       await remove.scrollIntoViewIfNeeded();
       await remove.tap();
@@ -182,12 +189,14 @@ for (const width of [412, 360]) {
         .getByTestId('delete-spread-dialog')
         .getByRole('button', { name: 'Supprimer' })
         .tap();
-      // The focus is on the page just before the removed pair (page 3), not on the book's title
+      // The focus is on the pair just before the removed one (pages 2 and 3, one button since
+      // EV-124), not on the book's title
       await expect
         .poll(() => page.evaluate(() => (document.activeElement as HTMLElement)?.dataset.pageIndex))
-        .toBe('2');
-      await expect(page.locator('[data-page-index="2"]')).toBeInViewport();
-      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+        .toBe('1');
+      await expect(page.locator('[data-page-index="1"]')).toBeInViewport();
+      // Pages by two take half the height they did (EV-124): the screen left the top all the same
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(50);
     });
 
     test(`E2E-J35-38 writing or changing the template during a crop validates it (A-v079-03, ${width} px)`, async ({

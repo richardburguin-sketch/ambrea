@@ -19,7 +19,7 @@ import { isScreenshot, isScreenshotRecord } from '../../src/library/screenshots'
 import { filterPhotos, isHidden } from '../../src/library/store';
 import type { PhotoRecord } from '../../src/library/types';
 import { buildBackup, parseBackup } from '../../src/albums/backup';
-import { favoritesOfPeriod } from '../../src/albums/AlbumDialogs';
+import { favoritesOfPeriod } from '../../src/library/period';
 import { autoFill } from '../../src/editor/layout';
 
 /** In memory: jsdom's File does not survive fake-indexeddb's cloning with its content */

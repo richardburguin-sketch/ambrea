@@ -328,6 +328,8 @@ export function EditorView({ id }: { id: string }) {
   const [dialog, setDialog] = useState<'template' | 'delete' | 'refill' | 'export' | null>(null);
   const [templatePage, setTemplatePage] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(0);
+  // Phone (EV-124, D-101): pages are seen two by two; the pair touched opens large, to work on it
+  const [openPair, setOpenPair] = useState<number | null>(null);
   // Page whose empty caption is being written (D-33)
   const [captionPage, setCaptionPage] = useState<string | null>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
@@ -373,6 +375,7 @@ export function EditorView({ id }: { id: string }) {
     setSpread(target);
     setSelected(null);
     setMode('idle');
+    setOpenPair(target > 0 ? target : null);
     // On a phone every page is on screen: bring the first page of that spread into view
     if (phone && layout) {
       const page = target === 0 ? 0 : (spreadPages(layout, target)[0] ?? 0);
@@ -552,6 +555,7 @@ export function EditorView({ id }: { id: string }) {
     editor.apply(addSpread(layout, after));
     setSelected(null);
     setMode('idle');
+    setOpenPair(after + 1);
     const added = after <= 0 ? 1 : Math.min(layout.pages.length, 2 * after + 1);
     requestAnimationFrame(() =>
       pagesRef.current
@@ -566,6 +570,7 @@ export function EditorView({ id }: { id: string }) {
     editor.apply(moveSpread(layout, from, to));
     setSelected(null);
     setMode('idle');
+    if (openPair !== null) setOpenPair(openPair === from ? to : null);
     requestAnimationFrame(() => {
       const target = pagesRef.current?.querySelector<HTMLElement>(
         `[data-page-index="${2 * to - 1}"]`,
@@ -652,6 +657,68 @@ export function EditorView({ id }: { id: string }) {
   }
 
   const indexes = spreadPages(layout, current);
+
+  /** ↑ and ↓ of a pair of pages on a phone (EV-28, EV-124) */
+  const moveButtons = (from: number) =>
+    count > 2 &&
+    ([-1, 1] as const).map((step) => (
+      <button
+        key={step}
+        type="button"
+        className="button button--secondary pair__move"
+        aria-label={t(`editor.page.${step < 0 ? 'moveUp' : 'moveDown'}Label`, {
+          first: 2 * from,
+          last: 2 * from + 1,
+        })}
+        disabled={from + step < 1 || from + step > count - 1}
+        onClick={() => movePagesOnPhone(from, from + step)}
+      >
+        <span aria-hidden="true">{step < 0 ? '↑' : '↓'}</span>
+      </button>
+    ));
+  /** A pair of pages as in the open book; touched, it opens large */
+  const pair = (s: number) => {
+    const pages = spreadPages(layout, s);
+    const names = { first: pages[0]! + 1, last: pages[pages.length - 1]! + 1 };
+    return (
+      <div key={`pair:${layout.pages[pages[0]!]!.id}`} className="pair" data-testid="pair">
+        <button
+          type="button"
+          className="pair__pages"
+          data-page-index={pages[0]}
+          aria-label={t('editor.page.openLabel', names)}
+          onClick={() => {
+            setOpenPair(s);
+            setSpread(s);
+            setSelected(null);
+            setMode('idle');
+            requestAnimationFrame(() => {
+              const first = pagesRef.current?.querySelector<HTMLElement>(
+                `[data-page-index="${pages[0]}"]`,
+              );
+              first?.focus({ preventScroll: true });
+              first?.scrollIntoView({ block: 'start' });
+            });
+          }}
+        >
+          {pages.map((index) => (
+            <PageView
+              key={layout.pages[index]!.id}
+              page={layout.pages[index]!}
+              pageIndex={index}
+              albumTitle={album.title}
+              byFingerprint={byFingerprint}
+              size={size}
+            />
+          ))}
+        </button>
+        <div className="pair__bar">
+          <strong>{t('editor.page.pair', names)}</strong>
+          <span className="pair__moves">{moveButtons(s)}</span>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <DndContext
@@ -771,6 +838,8 @@ export function EditorView({ id }: { id: string }) {
               data-testid="spread"
             >
               {(phone ? layout.pages.map((_, i) => i) : indexes).map((index) => {
+                if (phone && index > 0 && spreadOfPage(index) !== openPair)
+                  return index % 2 === 1 ? pair(spreadOfPage(index)) : null;
                 const page = layout.pages[index]!;
                 return (
                   <div
@@ -907,27 +976,7 @@ export function EditorView({ id }: { id: string }) {
                         >
                           {t('editor.page.addTwo', { number: index + 1 })}
                         </button>
-                        {count > 2 &&
-                          ([-1, 1] as const).map((step) => {
-                            const from = spreadOfPage(index);
-                            const way = step < 0 ? 'moveUp' : 'moveDown';
-                            return (
-                              <button
-                                key={way}
-                                type="button"
-                                className="button button--quiet"
-                                aria-label={t(`editor.page.${way}Label`, {
-                                  first: index,
-                                  last: index + 1,
-                                })}
-                                disabled={from + step < 1 || from + step > count - 1}
-                                onClick={() => movePagesOnPhone(from, from + step)}
-                              >
-                                <span aria-hidden="true">{step < 0 ? '↑' : '↓'}</span>{' '}
-                                {t(`editor.page.${way}`)}
-                              </button>
-                            );
-                          })}
+                        {moveButtons(spreadOfPage(index))}
                         <button
                           type="button"
                           className="button button--quiet"
@@ -937,6 +986,25 @@ export function EditorView({ id }: { id: string }) {
                           }}
                         >
                           {t('editor.page.deleteTwo', { first: index, last: index + 1 })}
+                        </button>
+                        <button
+                          type="button"
+                          className="button button--quiet"
+                          onClick={() => {
+                            if (mode === 'crop') finishCrop();
+                            setSelected(null);
+                            setMode('idle');
+                            setOpenPair(null);
+                            requestAnimationFrame(() => {
+                              const closed = pagesRef.current?.querySelector<HTMLElement>(
+                                `[data-page-index="${index - 1}"]`,
+                              );
+                              closed?.focus({ preventScroll: true });
+                              closed?.scrollIntoView({ block: 'center' });
+                            });
+                          }}
+                        >
+                          {t('editor.page.close')}
                         </button>
                       </div>
                     )}
@@ -1143,12 +1211,13 @@ export function EditorView({ id }: { id: string }) {
                     // Never fewer than two inside pages
                     editor.apply(next.pages.length < 3 ? addSpread(next, 0) : next);
                     // On a phone the screen stays where it is: every page is listed, and the
-                    // focus goes to the page just before the removed pair, not back to the top
-                    // of the book (A-v079-01)
+                    // focus goes to the pair just before the removed one, not back to the top
+                    // of the book (A-v079-01), closed since EV-124
                     if (phone) {
                       setSelected(null);
                       setMode('idle');
-                      const before = Math.max(0, 2 * deleteTarget - 2);
+                      setOpenPair(null);
+                      const before = Math.max(0, 2 * deleteTarget - 3);
                       requestAnimationFrame(() => {
                         const target = pagesRef.current?.querySelector<HTMLElement>(
                           `[data-page-index="${before}"]`,

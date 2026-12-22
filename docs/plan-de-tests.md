@@ -353,3 +353,14 @@ Aucun test modifié sur le fond : le service simulé répond maintenant par paqu
 La règle des 30 jours (migration `20261222160000`) a été essayée sur une base Postgres à part : effacement après 31 jours et pas après 29, date impossible à fausser depuis un appareil.
 
 Tests modifiés (aucun supprimé) : ceux de l'export dans `export`, `b6`, `j35`, `j48` et `heic` suivent les étapes et les nouveaux libellés (D-98).
+
+## 2.0.0-beta.17 – ajouter des photos et déplacer les pages
+
+| ID | Type | Vérifie |
+|---|---|---|
+| CT-B14-02 (repris) | Composant | EV-123 : un coup de cœur à la date estimée compte dans son mois ; ce qui est choisi hors de la période le reste |
+| E2E-B17-01 | E2E (360 px) | EV-123 : période sur une ligne, seules ses photos, FR et EN, texte à 150 %, accessibilité |
+| E2E-B17-02 | E2E (360 px) | EV-123 : le haut se réduit à une ligne en descendant, « Modifier » le rouvre, le bouton d'ajout reste visible |
+| E2E-B17-03 | E2E (360 px) | EV-124 : pages par deux, ↑ et ↓, ouverture en grand et fermeture, texte à 150 %, accessibilité |
+
+Tests modifiés (aucun supprimé) : `b14`, `b16`, `j35`, `j35-recette`, `b9` et `responsive` suivent les pages par deux (une paire s'ouvre avant d'y travailler) et la nouvelle barre de période. Pendant l'ajout, les filtres « Coups de cœur / Jamais utilisées » ne sont plus affichés : la marque « déjà dans un album » reste sur les photos.

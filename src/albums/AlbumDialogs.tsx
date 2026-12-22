@@ -1,37 +1,9 @@
-import { useId, useMemo, useRef, useState } from 'react';
-import { dedupePhotos, isHidden, useLibrary } from '../library/store';
-import type { PhotoRecord } from '../library/types';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '../cloud/account';
 import { Dialog } from '../ui/Dialog';
 import { cleanTitle } from './store';
 import { ALBUM_FORMATS, ALBUM_NAME_INPUT_MAX, type AlbumFormat } from './types';
-
-/** Months « AAAA-MM », both included */
-export interface Period {
-  from: string;
-  to: string;
-}
-
-const monthOf = (takenAt: number) => new Date(takenAt).toISOString().slice(0, 7);
-
-/**
- * « Coups de cœur » of a period (D-19), in the library as shown (no identical copy, nothing
- * hidden), oldest first.
- */
-export function favoritesOfPeriod(
-  photos: PhotoRecord[],
-  visibility: Record<string, boolean>,
-  period: Period,
-): PhotoRecord[] {
-  const [from, to] = period.from <= period.to ? [period.from, period.to] : [period.to, period.from];
-  return dedupePhotos(photos).filter((p) => {
-    if (!p.favorite || p.status !== 'ok' || p.dateEstimated || isHidden(p, visibility))
-      return false;
-    const month = monthOf(p.takenAt);
-    return month >= from && month <= to;
-  });
-}
 
 interface NameDialogProps {
   mode: 'create' | 'rename';
@@ -149,94 +121,6 @@ export function AlbumFormatDialog({
         ))}
         <p className="field__help">{t('albums.format.help')}</p>
       </fieldset>
-    </Dialog>
-  );
-}
-
-/** « Mes coups de cœur par date » (EV-51, D-31): the favourites of a period, ready to be added */
-export function FavoritesDialog({
-  onChoose,
-  onClose,
-}: {
-  onChoose(photos: PhotoRecord[]): void;
-  onClose(): void;
-}) {
-  const { t } = useTranslation();
-  const photos = useLibrary((s) => s.photos);
-  const visibility = useLibrary((s) => s.visibility);
-  // The period starts on the months of the oldest and the newest favourites
-  const range = useMemo(() => {
-    const months = photos
-      .filter((p) => p.favorite && p.status === 'ok' && !p.dateEstimated)
-      .map((p) => monthOf(p.takenAt))
-      .sort();
-    return months.length > 0 ? { from: months[0]!, to: months[months.length - 1]! } : null;
-  }, [photos]);
-  // Favourites without a sure date belong to no period: said, never left out in silence
-  const undated = useMemo(
-    () =>
-      dedupePhotos(photos).filter(
-        (p) => p.favorite && p.status === 'ok' && p.dateEstimated && !isHidden(p, visibility),
-      ).length,
-    [photos, visibility],
-  );
-  const [period, setPeriod] = useState<Period | null>(null);
-  const chosen = period ?? range;
-  const found = useMemo(
-    () => (chosen ? favoritesOfPeriod(photos, visibility, chosen) : []),
-    [photos, visibility, chosen],
-  );
-  return (
-    <Dialog
-      title={t('albums.favorites.title')}
-      onClose={onClose}
-      testId="favorites-dialog"
-      actions={
-        <>
-          <button type="button" className="button button--secondary" onClick={onClose}>
-            {t('albums.dialog.cancel')}
-          </button>
-          <button
-            type="button"
-            className="button"
-            disabled={found.length === 0}
-            onClick={() => onChoose(found)}
-          >
-            {t('albums.favorites.choose', { count: found.length })}
-          </button>
-        </>
-      }
-    >
-      {chosen ? (
-        <div className="period-choice">
-          <div className="period-choice__months">
-            {(['from', 'to'] as const).map((end) => (
-              <label key={end} className="field">
-                <span className="field__label">{t(`albums.favorites.${end}`)}</span>
-                <input
-                  type="month"
-                  className="field__input"
-                  value={chosen[end]}
-                  required
-                  onChange={(event) =>
-                    event.target.value && setPeriod({ ...chosen, [end]: event.target.value })
-                  }
-                />
-              </label>
-            ))}
-          </div>
-          <p className="field__help" aria-live="polite" data-testid="favorites-count">
-            {t('albums.favorites.count', { count: found.length })}
-          </p>
-        </div>
-      ) : (
-        undated === 0 && <p>{t('albums.favorites.none')}</p>
-      )}
-      {undated > 0 && (
-        <p className="field__help" data-testid="favorites-undated">
-          {t('albums.favorites.undated', { count: undated })}
-        </p>
-      )}
     </Dialog>
   );
 }
