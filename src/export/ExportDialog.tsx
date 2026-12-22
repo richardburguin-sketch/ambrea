@@ -101,7 +101,9 @@ function CheckItem({
       </span>
       <span className="export__check-text">
         <strong>
-          {isBack ? t('export.check.back') : t(`export.check.${item.kind}.title`, values)}
+          {isBack
+            ? t(item.kind === 'missing' ? 'export.check.backMissing' : 'export.check.back')
+            : t(`export.check.${item.kind}.title`, values)}
         </strong>
         <span className="field__help">{t(`export.check.${item.kind}.help`, values)}</span>
         <button type="button" className="export__check-go" onClick={onGo}>

@@ -38,6 +38,9 @@ class MemoryCopyStore implements CopyStore {
     for (const [key, file] of this.files)
       if (key.startsWith(`${id}|`)) yield { path: key.slice(id.length + 1), file };
   }
+  async remove(id: string, path: string) {
+    this.files.delete(`${id}|${path}`);
+  }
   async removeAll(id: string) {
     for (const key of [...this.files.keys()]) if (key.startsWith(`${id}|`)) this.files.delete(key);
   }

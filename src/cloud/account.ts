@@ -16,6 +16,8 @@ import {
   openAccountData,
   originalDbOwner,
 } from '../storage/db';
+import type { PhotoRecord } from '../library/types';
+import { keepCopies } from './outbox';
 import { cloud, cloudWanted, SESSION_STORAGE_KEY } from './client';
 import {
   attachCloudSource,
@@ -66,6 +68,8 @@ interface AccountState {
   photosLeft: number;
   /** What the albums use that is still not online, once a round has counted it (A-B-01) */
   missing: MissingPhotos | null;
+  /** Fingerprints of the photos of the albums that were not online after the last round (D-104) */
+  notOnline: ReadonlySet<string> | null;
   /** The storage: fine, full (free offer, D-62), or the last round failed */
   storage: 'ok' | 'full' | 'error';
   /** Bytes kept in the storage for this account, once known (D-62) */
@@ -303,6 +307,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
               client,
               userId,
               localAlbums: useAlbums.getState().albums,
+              currentAlbums: () => useAlbums.getState().albums,
               remoteAlbums,
               readRemoteAlbums: () =>
                 readAll<{ id: string; data: unknown }>(
@@ -322,6 +327,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
             usedBytes: result.usedBytes,
             storage: 'ok',
             missing: result.missing,
+            notOnline: new Set(result.notOnline),
           });
       } while (photosAgain && alive());
     } catch (error) {
@@ -330,6 +336,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
         useAccount.setState({
           photosLeft: 0,
           missing: null,
+          notOnline: null,
           storage: error instanceof StorageFullError ? 'full' : 'error',
         });
     } finally {
@@ -423,6 +430,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
   lastSync: null,
   photosLeft: 0,
   missing: null,
+  notOnline: null,
   storage: 'ok',
   usedBytes: null,
 
@@ -627,6 +635,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
       lastSync: null,
       photosLeft: 0,
       missing: null,
+      notOnline: null,
       storage: 'ok',
       usedBytes: null,
     });
@@ -709,7 +718,30 @@ export function resetAccountForTests(): void {
     lastSync: null,
     photosLeft: 0,
     missing: null,
+    notOnline: null,
     storage: 'ok',
     usedBytes: null,
   });
+}
+
+/**
+ * Photos of a folder just put in an album: copied until they are online, as the phone may take
+ * back the access to the folder at the next reload (D-103). Signed in only; never awaited by the
+ * screen.
+ */
+export async function keepUntilSent(photos: PhotoRecord[]): Promise<void> {
+  const userId = session?.user.id;
+  if (!userId) return;
+  const run = generation;
+  const alive = () => run === generation && session?.user.id === userId;
+  try {
+    // Photos chosen one by one already have their own copy (D-21)
+    await keepCopies(
+      userId,
+      photos.filter((photo) => photo.sourceId.startsWith('folder:')),
+      alive,
+    );
+  } catch (error) {
+    console.warn('Ambrea: copies waiting to be sent', error);
+  }
 }

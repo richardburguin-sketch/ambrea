@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNav } from '../app/nav';
+import { useAccount } from '../cloud/account';
+import { SaveBanner } from '../cloud/SaveBanner';
 import { placedFingerprints } from '../editor/layout';
 import { Dialog } from '../ui/Dialog';
 import { PhotoViewer } from '../library/PhotoViewer';
@@ -27,6 +29,8 @@ function AlbumPhoto({
   onRemove(): void;
 }) {
   const { t } = useTranslation();
+  // Not sent yet by the device that has it (D-104), or nowhere to be found
+  const elsewhere = useAccount((s) => s.notOnline?.has(item.fingerprint) ?? false);
   const url = useThumbnailUrl(photo?.id ?? null);
   const label = usePhotoLabel(
     photo ?? ({ name: '', takenAt: 0, status: 'ok', dateEstimated: false } as PhotoRecord),
@@ -43,8 +47,8 @@ function AlbumPhoto({
         </button>
       ) : (
         <div className="album-photo__missing">
-          <strong>{t('albums.album.missing')}</strong>
-          <span>{t('albums.album.missingHint')}</span>
+          <strong>{t(elsewhere ? 'albums.album.elsewhere' : 'albums.album.missing')}</strong>
+          <span>{t(elsewhere ? 'albums.album.elsewhereHint' : 'albums.album.missingHint')}</span>
         </div>
       )}
       <button
@@ -152,6 +156,8 @@ export function AlbumView({ id }: { id: string }) {
           </button>
         </div>
       </div>
+
+      <SaveBanner album={album} />
 
       {album.items.length === 0 ? (
         <div className="library__empty">

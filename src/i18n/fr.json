@@ -287,7 +287,12 @@
         "title": "Page {{page}} : page vide",
         "help": "Elle sera blanche dans le livre."
       },
-      "back": "Dos du livre : photo peut-être floue"
+      "back": "Dos du livre : photo peut-être floue",
+      "missing": {
+        "title": "Page {{page}} : photo absente de cet appareil",
+        "help": "Sa case restera blanche. Terminez la sauvegarde sur l'appareil où vous l'avez ajoutée."
+      },
+      "backMissing": "Dos du livre : photo absente de cet appareil"
     }
   },
   "albums": {
@@ -333,7 +338,9 @@
         "cancel": "Annuler"
       },
       "context_one": "Album « {{title}} » · {{count}} photo",
-      "context_other": "Album « {{title}} » · {{count}} photos"
+      "context_other": "Album « {{title}} » · {{count}} photos",
+      "elsewhere": "Sur votre autre appareil",
+      "elsewhereHint": "Elle s'affichera ici une fois sauvegardée."
     },
     "toast": {
       "already": "Ces photos sont déjà dans l'album.",
@@ -756,5 +763,14 @@
       "confirmTitle": "Supprimer définitivement ces {{count}} albums ?",
       "confirmText": "Ils seront effacés d'Ambrea, sur tous vos appareils, avec les copies de leurs photos qu'aucun autre album n'utilise. C'est irréversible. Les photos d'origine restent sur vos appareils."
     }
+  },
+  "saveBanner": {
+    "here_one": "{{count}} photo de cet album n'est pas encore sauvegardée. Vous ne la verrez pas sur vos autres appareils.",
+    "here_other": "{{count}} photos de cet album ne sont pas encore sauvegardées. Vous ne les verrez pas sur vos autres appareils.",
+    "finish": "Terminer la sauvegarde",
+    "sending_one": "Sauvegarde en cours, encore {{count}} photo. Gardez Ambrea ouvert.",
+    "sending_other": "Sauvegarde en cours, encore {{count}} photos. Gardez Ambrea ouvert.",
+    "elsewhere_one": "{{count}} photo est encore sur l'appareil où vous l'avez ajoutée. Ouvrez-y Ambrea et cet album pour terminer la sauvegarde.",
+    "elsewhere_other": "{{count}} photos sont encore sur l'appareil où vous les avez ajoutées. Ouvrez-y Ambrea et cet album pour terminer la sauvegarde."
   }
 }
