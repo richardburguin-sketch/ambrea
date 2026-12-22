@@ -103,7 +103,8 @@ test.describe('Photos HEIC (J4.5)', () => {
     const download = await downloading;
     await expect(page.getByText('Votre fichier est prêt.')).toBeVisible();
     const pdf = await PDFDocument.load(await readFile((await download.path())!));
-    expect(pdf.getPageCount()).toBe(layout!.pages.length);
+    // And the back cover, filled by the automatic layout (EV-131)
+    expect(pdf.getPageCount()).toBe(layout!.pages.length + 1);
     // No « reduced » note: the HEIC originals were decoded, not replaced by their thumbnails
     await expect(page.getByRole('dialog')).not.toContainText(/aperçu|réduite/i);
   });
