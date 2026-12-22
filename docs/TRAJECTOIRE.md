@@ -54,6 +54,7 @@
 | 2.0.0-beta.10 | Correctif A-B9-01 (régression de la beta.9 : albums marqués supprimés en ligne) | Mémoire de synchronisation rattachée à la base locale (stockée dedans) ; une base neuve ne supprime rien en ligne et télécharge tout | En ligne (PR #59), recettée le 22/12 : correctif OK, mais A-B10-02 majeure |
 | 2.0.0-beta.11 | Petit lot « accueil » (D-86 à D-88) | **Un album n'est supprimé en ligne que si la personne l'a supprimé (A-B10-02)** ; textes de l'accueil FR et EN (EV-116) ; A-B10-01, 03, 04, 05 | En ligne le 22/12 (PR #61), recettée le jour même : 11 cas sur 12 OK, A-B11-02 mineure, fiche 4,0 / 5 (rapport B11) |
 | 2.0.0-beta.12 | Suites de la fiche B11 | Nuage : disque débranché nommé, avec « Réessayer » (A-B11-02) ; « Remettre une copie » garde un album supprimé (A-B11-01) ; avis : capture avant le message, nouveau remerciement (EV-117, 118) ; accueil sans « Simple, vraiment » (EV-119) | Développée le 22/12, à intégrer |
+| 2.0.0-beta.13 | Page « Mon compte » et clés USB | Page « Mon compte » (piste C, D-90) : Mon profil, Sauvegardes, Aide (EV-120) ; « Enregistrer une copie », « Restaurer une copie » (EV-121) ; jamais la photo d'une autre clé (A-B12-04) ; même photo dans deux dossiers (A-B12-01) | Développée le 22/12 ; recette groupée avec beta.14 et beta.15 (D-91) |
 
 ## Registre des évolutions
 
@@ -223,9 +224,12 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-117 | Avis : placer « Joindre une capture d'écran » avant le message | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-03) |
 | EV-118 | Avis : remplacer « Merci ! Votre avis est bien arrivé. » par « Merci d'avoir partagé votre avis ! » (FR et EN) | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-03) |
 | EV-119 | Accueil : retirer « Simple, vraiment » de la section « Pensé pour toute la famille » | Richard (22/12, fiche B11) | 2.0.0-beta.12 | Développée (E2E-B12-04) |
-| A-B12-01 | Mineure – même photo dans deux dossiers dont le premier est débranché : elle n'est pas envoyée depuis le second et le nuage la dit « introuvable » (antérieur à la beta.12) | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
+| A-B12-01 | Mineure – même photo dans deux dossiers dont le premier est débranché : elle n'est pas envoyée depuis le second et le nuage la dit « introuvable » (antérieur à la beta.12) | Relecture de la PR #63 (22/12) | 2.0.0-beta.13 | Développée (UT-B13-03) |
 | A-B12-02 | Mineure – copie remise juste après une suppression faite par un appareil dont l'horloge avance de plusieurs minutes : l'album repart dans « Albums supprimés » | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
 | A-B12-03 | Mineure – nuage : disque débranché pendant un envoi (« introuvables » pendant une minute) ; dossier vidé volontairement annoncé « pas accessible » ; focus clavier non replacé si « Réessayer » finit hors ligne ou en erreur | Relecture de la PR #63 (22/12) | À arbitrer | À arbitrer |
+| A-B12-04 | **Majeure** – une autre clé USB (ou un autre disque) au même emplacement contient un autre fichier au même chemin : la photo étrangère était envoyée en ligne à la place de la bonne, et pouvait être imprimée | Question de Richard (22/12, fiche B12), reproduite par un test | 2.0.0-beta.13 | Développée (UT-B13-01, 02) : le contenu est vérifié avant l'envoi, l'export et l'affichage en grand |
+| EV-120 | « Mon compte » devient une page : Mon profil, Sauvegardes, Aide (avis, confidentialité) | Richard (22/12, fiche B12) ; D-90 | 2.0.0-beta.13 | Développée (E2E-B13-02, 03) |
+| EV-121 | Libellés de la copie : « Enregistrer une copie », « Restaurer une copie », et une phrase qui dit ce que contient la copie | Richard (22/12, fiche B12) | 2.0.0-beta.13 | Développée (E2E-B4-06, E2E-B12-02) |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes

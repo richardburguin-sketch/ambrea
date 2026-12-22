@@ -18,6 +18,7 @@ import { Sidebar } from './Sidebar';
 import { useToast } from '../ui/toast';
 import { APP_VERSION } from './version';
 import { AccountMenu } from '../cloud/AccountMenu';
+import { AccountView } from '../cloud/AccountView';
 import { CloudStatus } from '../cloud/CloudStatus';
 import { useAccount } from '../cloud/account';
 import { useAccess } from './access';
@@ -131,6 +132,7 @@ export function App() {
         <div className="layout__main">
           {view.name === 'library' && <LibraryView />}
           {view.name === 'albums' && <AlbumsView />}
+          {view.name === 'account' && <AccountView />}
           {view.name === 'album' && <AlbumView id={view.id} />}
           {view.name === 'editor' && <EditorView id={view.id} />}
           {view.name === 'home' && (

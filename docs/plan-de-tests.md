@@ -303,3 +303,13 @@ Tests modifiés (aucun supprimé) : UT-CLOUD-01, 02, 06, 07, 08, UT-B7-02, UT-B1
 | E2E-B12-03, 04 | E2E (360 px) | EV-117, EV-118 : capture avant le message, nouveau remerciement ; EV-119 : accueil sans « Simple, vraiment » |
 
 Tests modifiés (aucun supprimé) : UT-B4-01, UT-B9-06, 07 (champ `unplugged` ajouté) ; E2E-B4, B6-, B9-04 et MVP (texte du remerciement).
+
+## 2.0.0-beta.13 – page « Mon compte » et clés USB
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B13-01 à 03 | Unitaire | A-B12-04 : le fichier d'une autre clé au même chemin n'est ni envoyé, ni imprimé, ni affiché ; A-B12-01 : la même photo part depuis un second dossier |
+| E2E-B13-02 | E2E (360 px et PC) | EV-120 : page « Mon compte », trois blocs, FR et EN, texte à 150 %, accessibilité, « Retour » |
+| E2E-B13-03 | E2E (dans E2E-B9-04) | L'avis garde l'écran d'où l'on vient |
+
+Tests modifiés (aucun supprimé) : E2E-B4-06, E2E-B9-03, E2E-B12-02, E2E-MVP-01, E2E de la copie dans `j35` (page au lieu d'une fenêtre, nouveaux libellés, D-90) ; UT-B5-02 et UT-B12-01 (empreintes réelles des fichiers d'essai).

@@ -43,7 +43,7 @@ export function feedbackRow(
  * « Donner mon avis » (EV-53, D-38, EV-83): one form, an optional mark in stars and a comment.
  * Signed in, the account says who wrote it: no first name asked. Sent straight to Ambrea.
  */
-export function FeedbackDialog({ onClose }: { onClose(): void }) {
+export function FeedbackDialog({ onClose, screen }: { onClose(): void; screen?: string }) {
   const { t } = useTranslation();
   const id = useId();
   const signedIn = useAccount((s) => s.status === 'signedIn');
@@ -111,7 +111,7 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
             firstName: signedIn ? '' : firstName,
             rating,
             message,
-            screen: location.hash,
+            screen: screen ?? location.hash,
           },
           userId,
           capturePath,

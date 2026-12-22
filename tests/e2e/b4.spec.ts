@@ -130,11 +130,11 @@ test.describe('Lot « compte » (2.0.0-beta.4)', () => {
     await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
     await expect(page.getByRole('button', { name: /sauvegarde|copie/i })).toHaveCount(0);
     await page.getByTestId('account-button').click();
-    const dialog = page.getByTestId('account-dialog');
+    const dialog = page.getByTestId('account-view');
     await expect(dialog.getByRole('button', { name: 'Mettre à jour maintenant' })).toHaveCount(0);
-    await expect(dialog.getByRole('button', { name: 'Remettre une copie' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Restaurer une copie' })).toBeVisible();
     const downloading = page.waitForEvent('download');
-    await dialog.getByRole('button', { name: 'Télécharger une copie de mes albums' }).click();
+    await dialog.getByRole('button', { name: 'Enregistrer une copie' }).click();
     const copy = JSON.parse(await readFile((await (await downloading).path())!, 'utf8')) as {
       app: string;
     };

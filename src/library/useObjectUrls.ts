@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { readPhoto } from '../sources/readPhoto';
 import { liveSource } from '../sources/registry';
 import { cachedThumbnailUrl, loadThumbnailUrl } from './thumbnailCache';
 import type { PhotoRecord } from './types';
@@ -45,8 +46,7 @@ export function useOriginalUrl(photo: PhotoRecord | null, version = 0): string |
     if (!source) return;
     let alive = true;
     let url: string | null = null;
-    void source
-      .getFile(photo.path)
+    void readPhoto(photo, source)
       // HEIC: shown through a JPEG copy in memory where the browser cannot show it (J4.5)
       .then(async (file) => (file && (await needsHeifCopy(file)) ? heifToJpeg(file) : file))
       .catch((error: unknown) => {

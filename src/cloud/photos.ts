@@ -3,6 +3,7 @@ import type { Album } from '../albums/types';
 import { CLOUD_SOURCE_ID, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import type { PhotoSource, SourceEntry } from '../sources/PhotoSource';
+import { readPhoto } from '../sources/readPhoto';
 import { liveSource, registerSource, unregisterSource } from '../sources/registry';
 import { dataBelongsTo, getDb } from '../storage/db';
 
@@ -327,13 +328,14 @@ export async function syncPhotos(options: {
     ),
   ]);
   const library = useLibrary.getState();
-  const local = new Map<string, PhotoRecord>();
+  /** Every place of this device where the photo is (A-B12-01) */
+  const local = new Map<string, PhotoRecord[]>();
   const fromCloud = new Set<string>();
   for (const photo of library.photos) {
     if (photo.status !== 'ok' || !photo.fingerprint) continue;
     if (photo.sourceId === CLOUD_SOURCE_ID) fromCloud.add(photo.fingerprint);
-    else if (liveSource(photo.sourceId) && !local.has(photo.fingerprint))
-      local.set(photo.fingerprint, photo);
+    else if (liveSource(photo.sourceId))
+      local.set(photo.fingerprint, [...(local.get(photo.fingerprint) ?? []), photo]);
   }
   const plan = planPhotos({ referenced, active, stored, here: new Set(local.keys()), fromCloud });
 
@@ -374,20 +376,25 @@ export async function syncPhotos(options: {
   const db = await getDb();
   // Folders are checked first: photos that cannot be read are not announced as being sent
   const unreadable = new Set<string>();
-  for (const id of new Set(plan.upload.map((fp) => local.get(fp)!.sourceId))) {
+  for (const id of new Set(plan.upload.flatMap((fp) => local.get(fp)!.map((p) => p.sourceId)))) {
     const source = liveSource(id);
     if (!source?.reachable || (await source.reachable())) continue;
     unreadable.add(id);
     // Not unplugged but access lapsed: its « Réautoriser » button is the way back (A-B-01)
     if (!(await source.hasReadAccess().catch(() => false))) unregisterSource(id);
   }
-  const upload = plan.upload.filter((fp) => !unreadable.has(local.get(fp)!.sourceId));
+  const readable = (fp: string) => local.get(fp)!.filter((p) => !unreadable.has(p.sourceId));
+  const upload = plan.upload.filter((fp) => readable(fp).length > 0);
   let left = upload.length;
   onLeft(left);
   for (const fp of upload) {
     if (!alive() || !dataBelongsTo(userId)) break;
-    const photo = local.get(fp)!;
-    const file = await liveSource(photo.sourceId)?.getFile(photo.path);
+    let photo = readable(fp)[0]!;
+    let file: File | null = null;
+    for (photo of readable(fp)) {
+      file = await readPhoto(photo);
+      if (file) break;
+    }
     if (file && !sendable(file))
       console.warn('Ambrea: album photo kept on this device only (size or type)', photo.name);
     else if (file) {

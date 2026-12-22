@@ -332,6 +332,9 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-86 | 22/12/2026 | **2.0.0-beta.11 = petit lot, après la recette des beta.9 et beta.10** : EV-116, A-B10-01 et anomalies de cette recette ; ni export (EV-93) ni Google Drive (EV-98) | Choix de Richard le 22/12 ; D-69 et rythme (§ 3 quater) : 4 majeures corrigées le 21/12, pas encore recettées |
 | D-87 | 22/12/2026 | Accueil, « Retrouver » : « Toutes vos photos réunies et rangées au même endroit. Vos albums, eux, vous suivent sur tous vos appareils : téléphone, tablette, PC. » | Choix de Richard le 22/12 ; seules les photos d'album sont en ligne (EV-85), le texte ne doit pas promettre plus |
 | D-88 | 22/12/2026 | Accueil allégé : sections « Vos souvenirs, en sécurité » et « Votre premier album vous attend » (avec son bouton) retirées, ainsi que la phrase « Votre compte garde vos albums… » (gardée dans la fenêtre de connexion) ; lien vers la politique de confidentialité conservé en bas de page | Retours de Richard (TF-B6-09) ; la politique reste lisible sans compte (EV-88) |
+| D-89 | 22/12/2026 | Restaurer une copie fait aussi revenir un album supprimé définitivement, sous une nouvelle identité | Accord de Richard le 22/12 ; la copie est la promesse que rien ne se perd (D-41) |
+| D-90 | 22/12/2026 | « Mon compte » est une page (piste C des maquettes) : Mon profil, Sauvegardes, Aide ; ouverte par l'initiale en haut à droite | Choix de Richard le 22/12 parmi trois pistes |
+| D-91 | 22/12/2026 | Trois jalons développés d'affilée (2.0.0-beta.13 à beta.15), une PR chacun, avec une seule recette et une seule fiche utilisateur | Demande de Richard le 22/12 ; déroge au « un jalon à la fois » du harnais § 1 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

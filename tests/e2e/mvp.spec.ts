@@ -14,12 +14,13 @@ test.describe('MVP – compte et avis', () => {
     await page.getByRole('button', { name: 'Mes albums' }).first().click();
     expect(requests.filter((url) => url.includes('supabase'))).toEqual([]);
     await page.getByTestId('account-button').click();
-    const dialog = page.getByRole('dialog', { name: 'Vos albums, sur tous vos appareils' });
+    // A page since EV-120 (D-90)
+    const dialog = page.getByRole('region', { name: 'Vos albums, sur tous vos appareils' });
     // EV-88: the photos of the albums are kept online, the others stay on the devices (D-54)
     await expect(dialog).toContainText('Les autres photos restent sur vos appareils');
     // One « Se connecter » for Google and the e-mail code (EV-75)
     await expect(dialog.getByRole('button', { name: 'Se connecter' })).toBeVisible();
-    // Back closes the window (A-RM-01)
+    // Back leaves the page (A-RM-01)
     await page.goBack();
     await expect(dialog).toHaveCount(0);
   });
