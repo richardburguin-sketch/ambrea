@@ -28,7 +28,9 @@ export function AlbumsView() {
     const album = await create(title);
     if (!album) return;
     show('toast.saved');
-    // Straight to its photos (EV-130): « Annuler » there leads to the album
+    // Straight to its photos (EV-130), with the album underneath: « Annuler », « Ajouter » and the
+    // back button lead to it, then to the albums
+    go({ name: 'album', id: album.id });
     startPicking(album.id);
   };
 

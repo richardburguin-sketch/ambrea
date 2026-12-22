@@ -103,7 +103,7 @@ test('E2E-B21-01 adding photos: one line for the hearts, a full band at the bott
   await shot(page, 'fin');
 });
 
-test('E2E-B21-02 a new album opens on its photos; « Annuler » leads to it, the back button to the albums (EV-130)', async ({
+test('E2E-B21-02 a new album opens on its photos; « Annuler » leads to it, and so does the back button (EV-130)', async ({
   page,
 }) => {
   await page.goto('./');
@@ -116,8 +116,17 @@ test('E2E-B21-02 a new album opens on its photos; « Annuler » leads to it, the
   await create(page, 'Retour');
   await expect(page.getByTestId('pick-bar')).toBeVisible();
   await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Retour');
+  await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mes albums');
-  await expect(page.getByRole('button', { name: /Ouvrir l'album Retour/ })).toBeVisible();
+
+  // Photos added: the back button does not open the choice again (review)
+  await create(page, 'Plein');
+  await page.locator('.tile__open').first().tap();
+  await page.getByRole('button', { name: 'Ajouter 1 photo' }).tap();
+  await expect(page.getByTestId('album-photo')).toHaveCount(1);
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mes albums');
 });
 
 test('E2E-B21-03 « Placer les photos pour moi » fills the back cover too; one made by hand stays (EV-131)', async ({

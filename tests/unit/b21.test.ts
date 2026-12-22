@@ -39,5 +39,9 @@ describe('A photo on the back cover with the automatic layout (EV-131)', () => {
     const photos = [photo(1), photo(2, true), photo(3, true)];
     const byHand = placePhoto(autoFill(photos), BACK, 0, 'sha256:1').back!;
     expect(back(photos, byHand).layout.back).toBe(byHand);
+    // Its photo is now on the cover: not twice
+    const { front } = back(photos);
+    const same = placePhoto(autoFill(photos), BACK, 0, front!).back!;
+    expect(back(photos, same).back).not.toBe(front);
   });
 });
