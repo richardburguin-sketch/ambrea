@@ -268,8 +268,8 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 
 ## Prochaines étapes
 
-1. **A-B19-01** (photos d'un dossier du téléphone), avant toute nouveauté.
-2. Suites de la fiche B18 : EV-129 à EV-132, à cadrer avec Richard.
+1. **A-B19-01** : preuve sur le téléphone de Richard (fiche B22), puis clôture du lot beta.20 à beta.22.
+2. À arbitrer : EV-127, EV-128, EV-132, EV-133.
 3. Fin du MVP 2.0 : cadrage de Google Drive (EV-98 avec EV-86, selon D-92 à D-96), puis EV-102 (Google, e-mail) et EV-19.
 4. **MVP 3 (2.5)**, seulement après la clôture du MVP 2.0 : EV-74, EV-90, connexions ensemble (EV-89, EV-100, EV-101, EV-103), OneDrive et Dropbox (EV-87, EV-98).
 5. V1 (famille élargie), V2 (IA, doublons), puis **V3 « Ambrea entreprise »** ; d'ici là, sans développement : EV-104 et EV-109.
