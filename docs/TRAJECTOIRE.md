@@ -63,7 +63,7 @@
 | 2.0.0-beta.19 | Logo Google | Logo officiel (EV-126), espacement « Tout restaurer » (A-B18-04) | En ligne le 22/12 (PR #72) |
 | 2.0.0-beta.20 | Photos d'un dossier du téléphone | A-B19-01, D-103, D-104 | En ligne le 22/12 (PR #73) ; essai sur le téléphone de Richard à venir |
 | 2.0.0-beta.21 | Écran d'ajout retouché, ajout direct, dos automatique | EV-129 à EV-131, D-105 | En ligne le 22/12 (PR #74), recettée sur le S20 |
-| 2.0.0-beta.22 | Correctif : écran d'ajout sur un écran court | A-B21-01 à A-B21-03 | Développée |
+| 2.0.0-beta.22 | Correctif : écran d'ajout sur un écran court | A-B21-01 à A-B21-03 | En ligne le 22/12 (PR #75), revérifiée sur le S20 |
 
 ## Registre des évolutions
 
@@ -248,16 +248,16 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-126 | Logo Google sur le bouton de connexion, selon les règles de marque de Google | Richard (22/12, fiche B15) | 2.0.0-beta.19 | Livrée (E2E-B19-01) : fichier officiel, téléchargé avec l'accord de Richard ; écart assumé : police Inter au lieu de Google Sans, qui viendrait d'un tiers (règle 3) |
 | EV-127 | Saal Digital imprime ses livres à partir de 26 pages : le dire à l'export quand l'album en a moins | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
 | EV-128 | Livre 30 × 30 chez Saal (gamme Professional Line) : avec la couverture proposée par défaut, seul le devant est imprimé. Choisir le format conseillé aux familles (19 × 19 ou un nouveau 28 × 28, couverture d'un seul tenant) | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
-| EV-129 | « Ajouter des photos » : design à revoir (bouton du bas avec les photos qui passent derrière, couleur du bouton des coups de cœur) ; libellé « Ajouter mes coups de cœur » sur une ligne | Richard (22/12, fiche B18) | 2.0.0-beta.21 | Développée (E2E-B21-01, D-105, maquette validée le 22/12) |
-| EV-130 | Après la création d'un album, ouvrir directement « Ajouter des photos » | Richard (22/12, fiche B18) | 2.0.0-beta.21 | Développée (E2E-B21-02, D-105) |
-| EV-131 | Placement automatique : proposer aussi une photo au dos du livre | Richard (22/12, fiche B18) | 2.0.0-beta.21 | Développée (UT-B21-01, E2E-B21-03, D-105 : un coup de cœur différent de celui du devant ; un dos fait à la main ne change pas) |
+| EV-129 | « Ajouter des photos » : design à revoir (bouton du bas avec les photos qui passent derrière, couleur du bouton des coups de cœur) ; libellé « Ajouter mes coups de cœur » sur une ligne | Richard (22/12, fiche B18) | 2.0.0-beta.21 | En ligne, S20 OK (E2E-B21-01, D-105, maquette validée le 22/12) |
+| EV-130 | Après la création d'un album, ouvrir directement « Ajouter des photos » | Richard (22/12, fiche B18) | 2.0.0-beta.21 | En ligne, S20 OK (E2E-B21-02, D-105) |
+| EV-131 | Placement automatique : proposer aussi une photo au dos du livre | Richard (22/12, fiche B18) | 2.0.0-beta.21 | En ligne, S20 OK (UT-B21-01, E2E-B21-03, D-105 : un coup de cœur différent de celui du devant ; un dos fait à la main ne change pas) |
 | EV-132 | Une photo sur toute une double page | Richard (22/12, fiche B18) | À caler | À arbitrer |
 | EV-133 | Banc : ajouter un cas « dossier du téléphone, puis rechargement » à chaque recette touchant aux photos | A-B19-01 (22/12) | Prochain lot | À arbitrer |
 | A-B18-01 | Majeure – un album supprimé et un autre modifié avant la même synchronisation : l'envoi est refusé en entier et recommence sans fin, rien ne s'enregistre plus en ligne | Relecture du lot beta.16 à beta.18 (22/12) ; déjà en ligne avant ce lot | 2.0.0-beta.18 | Livrée, prouvée sur le banc (rapport B16-B18) |
 | A-B18-02 | Mineure – un onglet resté en beta.15 qui réenregistre un album lui retire son dos | Relecture du lot (22/12) | Risque à accepter | Recharger les appareils à la mise en ligne |
 | A-B18-03 | Mineure – après l'effacement à 30 jours, les copies de photos ne partent que lorsqu'un appareil rouvre Ambrea | Relecture du lot (22/12) | Avec Google Drive | À arbitrer |
 | A-B18-04 | Mineure – « Albums supprimés » sur téléphone : le bouton « Tout restaurer » touche le nom du premier album | Recette du lot (22/12) | 2.0.0-beta.19 | Livrée (E2E-B19-02, S20) |
-| A-B19-01 | Majeure – album fait sur le téléphone avec un dossier : ses photos n'arrivent pas en ligne, donc ni sur le PC ni dans un PDF fait depuis le PC. Cause confirmée par Richard le 22/12 : accès au dossier perdu après un rechargement, signalé par le nuage seulement | Richard (22/12, fiche B18) | 2.0.0-beta.20 | Développée (E2E-B20-01 à 04, D-103, D-104) |
+| A-B19-01 | Majeure – album fait sur le téléphone avec un dossier : ses photos n'arrivent pas en ligne, donc ni sur le PC ni dans un PDF fait depuis le PC. Cause confirmée par Richard le 22/12 : accès au dossier perdu après un rechargement, signalé par le nuage seulement | Richard (22/12, fiche B18) | 2.0.0-beta.20 | En ligne, à prouver par la fiche B22 (E2E-B20-01 à 04, D-103, D-104) |
 | A-B20-01 | Mineure – photo de plus de 50 Mo, ou effacée du téléphone : le bandeau de l'album reste, et « Terminer la sauvegarde » n'y change rien ; photo retirée de cet appareil : dite « sur l'appareil où vous l'avez ajoutée » | Relecture du lot (22/12) | À planifier | Ouverte |
 | A-B20-02 | Mineure – dossier retiré d'Ambrea avant l'envoi : ses copies en attente ne partent plus et occupent la place réservée | Relecture du lot (22/12) | À planifier | Ouverte |
 | A-B20-03 | Mineure – Ambrea ouvert sans réseau après une longue pause : environ 25 s d'attente avant l'affichage (la connexion réessaie), défaut antérieur au lot | E2E-B20-05 (22/12) | À planifier | Ouverte |
