@@ -16,7 +16,13 @@ const shot = async (page: Page, name: string) => {
 };
 const fits = async (page: Page, what: string) => {
   for (const language of ['English', 'French']) {
-    await page.getByRole('radio', { name: language === 'English' ? 'Anglais' : 'French' }).tap();
+    // The bar with the languages is out of sight while photos are being added (EV-129)
+    await page
+      .getByRole('radio', {
+        name: language === 'English' ? 'Anglais' : 'French',
+        includeHidden: true,
+      })
+      .dispatchEvent('click');
     for (const size of ['100%', '150%']) {
       await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
       expect(await extraWidth(page), `${what} ${language} ${size}`).toBeLessThanOrEqual(0);
@@ -33,8 +39,6 @@ test.describe('Téléphone (360 px)', () => {
     await page.getByRole('button', { name: 'Créer un album' }).tap();
     await page.getByLabel("Nom de l'album").fill(title);
     await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: new RegExp(`Ouvrir l'album ${title}`) }).tap();
-    await page.getByRole('button', { name: 'Ajouter des photos' }).tap();
   };
 
   test('E2E-B17-01 adding photos: the period on one line, only its photos, what is chosen elsewhere stays (EV-123)', async ({
@@ -44,7 +48,7 @@ test.describe('Téléphone (360 px)', () => {
     // A phone has no folder chooser: photos of two years, from the gallery
     await choosePhotos(page, [...fixturePhotos(16), ...fixturePhotos(16, '2023')]);
     await pickInto(page, 'Été');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Choisissez les photos à ajouter à « Été »',
     );
     const from = page.getByLabel('Du mois de');
@@ -89,9 +93,11 @@ test.describe('Téléphone (360 px)', () => {
       await page.waitForTimeout(450);
     }
     await expect(line).toBeVisible();
-    await expect(line).toContainText(/^De .+ à .+Modifier$/);
+    await expect(line).toContainText(/^\S+ \d{4} à \S+ \d{4}\s?·\s?Modifier$/);
     expect((await page.getByTestId('pick-bar').boundingBox())!.height).toBeLessThan(tall / 2);
-    await expect(page.getByRole('button', { name: /^Ajouter \d+ photo/ })).toBeInViewport();
+    await expect(
+      page.getByRole('button', { name: 'Touchez les photos à ajouter' }),
+    ).toBeInViewport();
     await shot(page, 'photos-bas');
     await line.tap();
     await expect(page.getByLabel('Du mois de')).toBeVisible();

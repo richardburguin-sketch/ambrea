@@ -6,8 +6,6 @@ export async function albumWithPhotos(page: Page, title: string, count: number):
   await page.getByRole('button', { name: 'Créer un album' }).click();
   await page.getByLabel("Nom de l'album").fill(title);
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: new RegExp(`Ouvrir l'album ${title}`) }).click();
-  await page.getByRole('button', { name: 'Ajouter des photos' }).click();
   const tiles = page.locator('.tile__open');
   for (let i = 0; i < count; i++) await tiles.nth(i).click();
   await page.getByRole('button', { name: `Ajouter ${count} photos` }).click();

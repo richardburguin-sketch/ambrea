@@ -334,6 +334,18 @@ export function autoFill(photos: FillPhoto[]): Layout {
   return { pages: [cover, ...insidePages(ordered)] };
 }
 
+/**
+ * A photo on the back cover with the automatic layout (EV-131): a favourite that is not the one of
+ * the cover, else the last photo of the story. A back cover made by hand is never changed.
+ */
+export function withBack(layout: Layout, photos: FillPhoto[], current?: Page): Layout {
+  if (current) return { ...layout, back: current };
+  const front = layout.pages[0]?.slots[0]?.fingerprint;
+  const others = chronological(photos).filter((p) => p.fingerprint !== front);
+  const photo = others.find((p) => p.favorite) ?? others[others.length - 1];
+  return photo ? placePhoto(layout, BACK, 0, photo.fingerprint) : layout;
+}
+
 const chronological = (photos: FillPhoto[]) =>
   [...photos].sort((a, b) => a.takenAt - b.takenAt || a.fingerprint.localeCompare(b.fingerprint));
 

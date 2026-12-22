@@ -1013,6 +1013,8 @@ button:focus-visible {
 }
 /* « Ajouter des photos » (EV-123, D-101) */
 .pick {
+  /* In line with the photos below */
+  padding-inline: var(--amb-space-2);
   background: var(--amb-bg);
   border-bottom: 1px solid var(--amb-border);
 }
@@ -1022,9 +1024,14 @@ button:focus-visible {
   padding-block: var(--amb-space-2) var(--amb-space-3);
 }
 .pick__head {
-  display: flex;
+  display: grid;
+  /* The name of the album in the middle, whatever the width of « Annuler » */
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--amb-space-3);
+}
+.pick__head .button {
+  justify-self: start;
 }
 .pick__head .button {
   flex: none;
@@ -1036,7 +1043,42 @@ button:focus-visible {
   font-size: var(--amb-text-md);
   font-weight: var(--amb-weight-bold);
   line-height: var(--amb-leading-tight);
-  overflow-wrap: anywhere;
+  text-align: center;
+}
+.pick__album {
+  display: block;
+  max-width: 60vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The heart button: outlined in the brown of Ambrea, amber stays for the main button (EV-129) */
+.button.pick__favorites {
+  width: 100%;
+  padding-inline: var(--amb-space-3);
+  border: 1.5px solid var(--amb-text-accent);
+  background: var(--amb-bg);
+  color: var(--amb-text-accent);
+}
+.button.pick__favorites:hover {
+  background: var(--amb-mist);
+}
+.pick__chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amb-space-2);
+  min-height: 48px;
+  padding-inline: var(--amb-space-4) var(--amb-space-1);
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-mist);
+}
+.pick__check {
+  color: var(--amb-success);
+}
+.pick__more {
+  margin: 0;
+  padding: var(--amb-space-3) 0;
 }
 .pick__period {
   display: flex;
@@ -1064,8 +1106,8 @@ button:focus-visible {
   width: 100%;
   min-height: var(--amb-touch-target);
   align-items: center;
-  justify-content: space-between;
-  gap: var(--amb-space-3);
+  justify-content: center;
+  gap: 0.4ch;
   padding: 0;
   border: 0;
   background: none;
@@ -1090,13 +1132,6 @@ button:focus-visible {
   .pick__favorites {
     justify-self: start;
   }
-}
-.selection-bar--add {
-  width: auto;
-  padding: var(--amb-space-2);
-}
-.selection-bar--add .button {
-  flex: 1;
 }
 /* Always in view, even when the page itself scrolls in a short window (A-J2-02, A-RM-02) */
 .library__sticky {
@@ -1124,6 +1159,26 @@ button:focus-visible {
 }
 .library--selecting .gallery {
   padding-bottom: 112px;
+}
+/* « Ajouter N photos »: a full band at the bottom, nothing shows around it (EV-129) */
+.selection-bar--floating.selection-bar--add {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  justify-content: center;
+  padding: var(--amb-space-3) var(--amb-space-4)
+    calc(var(--amb-space-3) + env(safe-area-inset-bottom, 0px));
+  transform: none;
+  border: 0;
+  border-top: 1px solid var(--amb-border);
+  border-radius: 0;
+  background: var(--amb-bg);
+  box-shadow: none;
+}
+.selection-bar--add .button {
+  flex: 0 1 30rem;
+  min-height: 52px;
 }
 /* "Where am I?" bar: only once the page header has folded away (A-RM-02) */
 .context-bar {
@@ -2925,4 +2980,17 @@ textarea.page__text--caption:focus {
 .deleted__title {
   font-family: var(--amb-font-display);
   overflow-wrap: anywhere;
+}
+
+/* Adding photos on a phone or a small tablet: nothing but the photos (EV-129) */
+@media (max-width: 900px) {
+  body:has(.pick) .appbar,
+  body:has(.pick) .sidebar {
+    display: none;
+  }
+}
+/* « Saved. » just above the band: at the top it would hide the name of the album */
+body:has(.pick) .toast-region {
+  top: auto;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }

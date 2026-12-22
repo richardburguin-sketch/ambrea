@@ -1,5 +1,13 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { formatMonthYear } from '../i18n/format';
@@ -31,6 +39,8 @@ interface GalleryProps {
   /** F shortcut for « Coup de cœur » (default: when not selecting). No heart on the thumbnails (D-19) */
   allowFavorite?: boolean;
   selectedIds?: ReadonlySet<string>;
+  /** After the last photo */
+  footer?: ReactNode;
 }
 
 const NO_SELECTION: ReadonlySet<string> = new Set();
@@ -62,6 +72,7 @@ export function Gallery({
   focusRequest,
   selecting = false,
   selectedIds = NO_SELECTION,
+  footer,
   onEnlarge,
   allowFavorite = !selecting,
 }: GalleryProps) {
@@ -277,6 +288,7 @@ export function Gallery({
           );
         })}
       </div>
+      {footer}
     </div>
   );
 }

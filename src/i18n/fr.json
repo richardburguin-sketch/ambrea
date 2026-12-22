@@ -109,16 +109,17 @@
       "to": "au",
       "fromLabel": "Du mois de",
       "toLabel": "Au mois de",
-      "favorites": "Ajouter mes coups de cœur sur la période",
+      "favorites": "Ajouter mes coups de cœur ({{number}})",
       "noFavorite": "Aucun coup de cœur sur cette période",
-      "favoritesCount_one": "{{count}} coup de cœur sur cette période",
-      "favoritesCount_other": "{{count}} coups de cœur sur cette période",
       "favoritesChosen_one": "{{count}} coup de cœur choisi",
       "favoritesChosen_other": "{{count}} coups de cœur choisis",
       "import": "Prendre d'autres photos",
-      "line": "De {{from}} à {{to}}",
+      "line": "{{from}} à {{to}}",
       "change": "Modifier",
-      "nothing": "Aucune photo à ajouter ici : vos photos masquées et vos captures d’écran ne sont pas proposées."
+      "nothing": "Aucune photo à ajouter ici : vos photos masquées et vos captures d’écran ne sont pas proposées.",
+      "remove": "Retirer",
+      "removeLabel": "Retirer mes coups de cœur",
+      "touch": "Touchez les photos à ajouter"
     }
   },
   "gallery": {

@@ -25,6 +25,8 @@ async function createAlbum(page: Page, title: string) {
   await page.getByLabel("Nom de l'album").fill(title);
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('toast')).toHaveText('Enregistré.');
+  // The photos of the album come next (EV-130)
+  await page.getByRole('button', { name: 'Annuler' }).click();
 }
 
 test.describe('Albums (J2)', () => {
@@ -63,7 +65,6 @@ test.describe('Albums (J2)', () => {
     await loadFolder(page);
     await page.getByRole('button', { name: 'OK' }).click();
     await createAlbum(page, 'Test Vacances');
-    await page.getByRole('button', { name: /Ouvrir l'album Test Vacances/ }).click();
     await page.getByRole('button', { name: 'Ajouter des photos' }).click();
     await expect(
       page.getByText('Choisissez les photos à ajouter à « Test Vacances »'),
@@ -114,7 +115,6 @@ test.describe('Albums (J2)', () => {
     );
     await loadFolder(page);
     await createAlbum(page, 'CSP');
-    await page.locator('.album-card').click();
     expect(violations).toEqual([]);
     expect(foreign).toEqual([]);
   });
@@ -136,7 +136,8 @@ test.describe('Albums (J2)', () => {
     await check();
     await page.getByLabel("Nom de l'album").fill('Accessible');
     await page.keyboard.press('Enter');
-    await page.locator('.album-card').click();
+    await check();
+    await page.getByRole('button', { name: 'Annuler' }).click();
     await check();
     await page.getByRole('button', { name: "Supprimer l'album" }).click();
     await check();

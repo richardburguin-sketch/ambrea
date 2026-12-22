@@ -84,13 +84,14 @@ test('E2E-B12-02 « Restaurer une copie » brings a deleted album back for good 
   await page.getByRole('button', { name: 'Créer un album' }).click();
   await page.getByLabel("Nom de l'album").fill('Noël');
   await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Annuler' }).click();
   await expect.poll(() => kept.albums.length).toBe(1);
   await page.getByTestId('account-button').click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Enregistrer une copie' }).click();
   const copy = await (await download).path();
+  // Back on the album
   await page.goBack();
-  await page.getByRole('button', { name: /Ouvrir l'album Noël/ }).click();
   await page.getByRole('button', { name: "Supprimer l'album" }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Supprimer', exact: true }).click();
   await expect.poll(() => kept.albums[0]!.deleted).toBe(true);

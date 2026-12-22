@@ -27,9 +27,17 @@ async function laidOut(page: Page, title: string, count: number) {
   await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
 }
 
-/** Puts the first photo of the album and a text on the back cover */
+/** The automatic layout puts a photo there (EV-131): out, to start from an empty back cover */
+async function emptyBack(page: Page) {
+  await page.getByRole('button', { name: /^Dos du livre, IMG/ }).click();
+  await page.getByRole('button', { name: 'Vider la case' }).click();
+}
+
+/** Puts the first photo of the album and a text on the back cover, once empty */
 async function fillBack(page: Page, text: string) {
-  await page.getByRole('button', { name: 'Dos du livre, vide : choisir une photo' }).click();
+  // On a phone, the photos are still offered once the back cover is emptied
+  if (!(await page.locator('.panel--choosing').isVisible()))
+    await page.getByRole('button', { name: 'Dos du livre, vide : choisir une photo' }).click();
   await page.locator('.panel-photo__button').first().click();
   await page.getByRole('button', { name: 'Ajouter un texte au dos du livre' }).click();
   await page.getByRole('textbox', { name: 'Texte au dos du livre' }).fill(text);
@@ -63,8 +71,9 @@ test('E2E-B18-01 computer: back, spine and front lie flat; a photo and a text on
   expect(Math.abs(s.height - f.height)).toBeLessThan(3);
   expect(Math.abs(b.y - f.y)).toBeLessThan(2);
   await expect(back).toContainText('Made with Ambrea');
-  expect((await layoutInDb(page, 'Été'))!.back).toBeUndefined();
+  expect((await layoutInDb(page, 'Été'))!.back!.slots[0]).not.toBeNull();
 
+  await emptyBack(page);
   await fillBack(page, 'Juillet et août 2026');
   await expect
     .poll(async () => (await layoutInDb(page, 'Été'))!.back?.texts)
@@ -98,6 +107,7 @@ test.describe('Téléphone (360 px)', () => {
     const back = page.getByTestId('back-cover');
     const last = (await page.getByTestId('pair').last().boundingBox())!;
     expect((await back.boundingBox())!.y).toBeGreaterThan(last.y);
+    await emptyBack(page);
     await expect(page.getByTestId('back-label')).toContainText('facultatifs');
     await expect(page.getByTestId('spine-title')).toHaveText('Sur la tranche : Été');
     await fillBack(page, 'Juillet et août 2026');
@@ -124,6 +134,7 @@ test('E2E-B18-03 the cover in one piece for a Saal 19 × 19; front and back apar
   test.setTimeout(120_000);
   await laidOut(page, 'Été', 6);
   const total = (await layoutInDb(page, 'Été'))!.pages.length;
+  await emptyBack(page);
   await fillBack(page, 'Juillet et août 2026');
 
   // 30 × 30 at Saal: front and back apart

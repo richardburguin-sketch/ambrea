@@ -60,6 +60,7 @@ import {
   backUsed,
   pageAt,
   spineTitle,
+  withBack,
 } from './layout';
 import { PageView, type SlotRef } from './PageView';
 import { useEditor } from './store';
@@ -408,9 +409,8 @@ export function EditorView({ id }: { id: string }) {
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.editor__title')?.focus());
 
   const fill = () => {
-    const filled = autoFill(fillPhotos(fingerprints, (f) => byFingerprint.get(f)));
-    // The back cover is made by hand: laying the pages out again leaves it alone (EV-125)
-    editor.apply(layout?.back ? { ...filled, back: layout.back } : filled);
+    const chosen = fillPhotos(fingerprints, (f) => byFingerprint.get(f));
+    editor.apply(withBack(autoFill(chosen), chosen, layout?.back));
     goSpread(0);
     show('editor.toast.filled');
     focusTitle();

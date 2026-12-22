@@ -162,7 +162,7 @@ for (const width of [412, 360]) {
       // The name stops where the cover title stops (D-35, D-45 provisional)
       expect((await name.inputValue()).length).toBe(60);
       await page.keyboard.press('Enter');
-      await page.getByRole('button', { name: /Ouvrir l'album Notre très bel été/ }).click();
+      await page.getByRole('button', { name: 'Annuler' }).click();
       await page.setViewportSize({ width, height: width === 360 ? 780 : 915 });
       // Nothing covers the button: a real tap reaches it
       await page.getByRole('button', { name: 'Mettre en page' }).tap({ timeout: 5000 });

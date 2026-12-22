@@ -59,6 +59,7 @@ test.describe('Téléphone (360 px)', () => {
     await page.getByRole('button', { name: 'Créer un album' }).tap();
     await page.getByLabel("Nom de l'album").fill('Été');
     await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Annuler' }).tap();
     const pick = async () => {
       await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).tap();
       await page.getByRole('button', { name: /Ouvrir l'album Été/ }).tap();
@@ -66,10 +67,10 @@ test.describe('Téléphone (360 px)', () => {
       return page.getByTestId('pick-bar');
     };
     const favorites = page.getByRole('button', {
-      name: 'Ajouter mes coups de cœur sur la période',
+      name: 'Ajouter mes coups de cœur (3)',
     });
     await expect(await pick()).toContainText('Aucun coup de cœur sur cette période');
-    await expect(favorites).toBeDisabled();
+    await expect(favorites).toHaveCount(0);
     await page.getByRole('button', { name: 'Annuler' }).tap();
 
     await page.getByRole('navigation').getByRole('button', { name: 'Ma bibliothèque' }).tap();

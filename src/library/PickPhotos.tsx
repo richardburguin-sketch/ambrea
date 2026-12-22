@@ -16,8 +16,8 @@ export function PickPhotosBar({
   onPeriod,
   favorites,
   onFavorites,
+  onRemoveFavorites,
   onCancel,
-  onImport,
 }: {
   albumTitle: string;
   /** Every photo that can be added, whatever the period */
@@ -27,12 +27,16 @@ export function PickPhotosBar({
   /** Favourites of the period not chosen yet, and all of them */
   favorites: { left: number; total: number };
   onFavorites(): void;
+  /** « Retirer »: the favourites of the period leave what is chosen */
+  onRemoveFavorites(): void;
   onCancel(): void;
-  onImport(): void;
 }) {
   const { t } = useTranslation();
   const [reopened, setReopened] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
+  const heartsRef = useRef<HTMLButtonElement>(null);
+  /** One button takes the place of the other: the keyboard stays there */
+  const focusHearts = () => requestAnimationFrame(() => heartsRef.current?.focus());
   // Going on through the photos shrinks it again
   useEffect(() => {
     if (!reopened) return;
@@ -56,12 +60,6 @@ export function PickPhotosBar({
       timeZone: 'UTC',
     }).format(new Date(`${month}-01T00:00:00Z`));
 
-  const importLink = (
-    <button type="button" className="link-button" onClick={onImport}>
-      {t('library.pick.import')}
-    </button>
-  );
-
   return (
     <div
       ref={barRef}
@@ -76,7 +74,12 @@ export function PickPhotosBar({
             {t('library.cancel')}
           </button>
           <h1 className="pick__title" tabIndex={-1} data-focus-fallback>
-            {t('library.pickBanner', { title: albumTitle })}
+            <span className="visually-hidden">
+              {t('library.pickBanner', { title: albumTitle })}
+            </span>
+            <span className="pick__album" aria-hidden="true">
+              {albumTitle}
+            </span>
           </h1>
         </div>
         {months.length > 0 && (
@@ -100,26 +103,48 @@ export function PickPhotosBar({
                 </label>
               ))}
             </div>
-            <button
-              type="button"
-              className="button button--secondary pick__favorites"
-              disabled={favorites.left === 0}
-              onClick={onFavorites}
-            >
-              <span aria-hidden="true">♥</span> {t('library.pick.favorites')}
-            </button>
-            <p className="pick__note" aria-live="polite" data-testid="pick-favorites">
-              {favorites.total === 0
-                ? t('library.pick.noFavorite')
-                : favorites.left === 0
-                  ? t('library.pick.favoritesChosen', { count: favorites.total })
-                  : t('library.pick.favoritesCount', { count: favorites.total })}
-              {' · '}
-              {importLink}
-            </p>
+            {/* On one line, and never greyed out once touched: it says what is done (EV-129) */}
+            <div className="pick__hearts" aria-live="polite" data-testid="pick-favorites">
+              {favorites.total === 0 ? (
+                <p className="pick__note">{t('library.pick.noFavorite')}</p>
+              ) : favorites.left > 0 ? (
+                <button
+                  ref={heartsRef}
+                  type="button"
+                  className="button pick__favorites"
+                  onClick={() => {
+                    onFavorites();
+                    focusHearts();
+                  }}
+                >
+                  <span aria-hidden="true">♥</span>{' '}
+                  {t('library.pick.favorites', { number: favorites.total })}
+                </button>
+              ) : (
+                <div className="pick__chosen">
+                  <span>
+                    <span className="pick__check" aria-hidden="true">
+                      ✓
+                    </span>{' '}
+                    {t('library.pick.favoritesChosen', { count: favorites.total })}
+                  </span>
+                  <button
+                    ref={heartsRef}
+                    type="button"
+                    className="button button--quiet"
+                    aria-label={t('library.pick.removeLabel')}
+                    onClick={() => {
+                      onRemoveFavorites();
+                      focusHearts();
+                    }}
+                  >
+                    {t('library.pick.remove')}
+                  </button>
+                </div>
+              )}
+            </div>
           </>
         )}
-        {months.length === 0 && <p className="pick__note">{importLink}</p>}
       </div>
       {months.length > 0 && (
         <button
@@ -135,6 +160,7 @@ export function PickPhotosBar({
           data-testid="pick-line"
         >
           <span>{t('library.pick.line', { from: name(period.from), to: name(period.to) })}</span>
+          <span aria-hidden="true">·</span>
           <strong>{t('library.pick.change')}</strong>
         </button>
       )}
