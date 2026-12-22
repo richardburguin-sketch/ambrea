@@ -66,6 +66,8 @@ async function create(page: Page, title: string) {
   await page.getByRole('button', { name: 'Créer un album' }).click();
   await page.getByLabel("Nom de l'album").fill(title);
   await page.keyboard.press('Enter');
+  // The photos of the album come next (EV-130)
+  await page.getByRole('button', { name: 'Annuler' }).click();
 }
 
 test.describe('Deux onglets ouverts (A-B10-02)', () => {

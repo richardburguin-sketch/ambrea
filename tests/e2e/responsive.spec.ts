@@ -34,6 +34,9 @@ test('RESP-01 home, library and albums fit the screen, navigation reachable', as
   await noHorizontalScroll(page);
   await page.getByLabel("Nom de l'album").fill('Sur tablette');
   await page.keyboard.press('Enter');
+  // The photos of the album come first (EV-130)
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
   await expect(page.locator('.album-card')).toBeVisible();
   await noHorizontalScroll(page);
   await testInfo.attach('albums', { body: await page.screenshot(), contentType: 'image/png' });

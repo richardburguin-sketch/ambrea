@@ -49,10 +49,8 @@ describe('Mes coups de cœur sur la période (EV-51, EV-123)', () => {
     act(() => useNav.getState().startPicking(album.id));
     render(<LibraryView />);
     await user.selectOptions(screen.getByLabelText('Du mois de'), '2024-07');
-    expect(screen.getByTestId('pick-favorites')).toHaveTextContent('2 coups de cœur');
-    await user.click(
-      screen.getByRole('button', { name: 'Ajouter mes coups de cœur sur la période' }),
-    );
+    expect(screen.getByTestId('pick-favorites')).toHaveTextContent('Ajouter mes coups de cœur (2)');
+    await user.click(screen.getByRole('button', { name: 'Ajouter mes coups de cœur (2)' }));
     expect(screen.getByRole('button', { name: 'Ajouter 2 photos' })).toBeEnabled();
     expect(screen.getByTestId('pick-favorites')).toHaveTextContent('2 coups de cœur choisis');
     // Back to the whole library: what is chosen stays chosen

@@ -36,7 +36,7 @@ test.describe('Export (J4)', () => {
     await page.getByRole('button', { name: 'Créer un album' }).click();
     await page.getByLabel("Nom de l'album").fill('Paysage');
     await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: /Ouvrir l'album Paysage/ }).click();
+    await page.getByRole('button', { name: 'Annuler' }).click();
     await page.getByRole('button', { name: 'Modifier le format du livre' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('radio', { name: 'Carré 30 × 30 cm' })).toBeChecked();
@@ -120,7 +120,8 @@ test.describe('Export (J4)', () => {
     const archive = await bytesOf(zip);
     const end = archive.length - 22;
     expect(archive.readUInt32LE(end)).toBe(0x06054b50);
-    expect(archive.readUInt16LE(end + 10)).toBe(total);
+    // The back cover too: the automatic layout puts a photo there (EV-131)
+    expect(archive.readUInt16LE(end + 10)).toBe(total + 1);
     expect(archive.includes(Buffer.from('Été - page 01.jpg'))).toBe(true);
     await page.getByRole('dialog').getByRole('button', { name: 'Terminer' }).click();
 
@@ -130,7 +131,7 @@ test.describe('Export (J4)', () => {
     const share = await runExport(page);
     expect(share.suggestedFilename()).toBe('Été - à partager.pdf');
     const light = await PDFDocument.load(await bytesOf(share), { updateMetadata: false });
-    expect(light.getPageCount()).toBe(total);
+    expect(light.getPageCount()).toBe(total + 1);
     expect(light.getPage(0).getWidth()).toBeCloseTo(300 * MM, 0);
     expect((await bytesOf(share)).length).toBeLessThan(5 * 1024 * 1024);
   });

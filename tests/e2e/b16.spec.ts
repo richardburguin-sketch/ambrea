@@ -123,8 +123,6 @@ test.describe('Téléphone (360 px)', () => {
     await page.getByRole('button', { name: 'Créer un album' }).tap();
     await page.getByLabel("Nom de l'album").fill('Été');
     await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: /Ouvrir l'album Été/ }).tap();
-    await page.getByRole('button', { name: 'Ajouter des photos' }).tap();
     // Since EV-123, the months are a list: the longest one is read in full in its box
     const month = page.getByLabel('Du mois de');
     for (const size of ['100%', '130%']) {

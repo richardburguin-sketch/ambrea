@@ -109,16 +109,17 @@
       "to": "to",
       "fromLabel": "From the month of",
       "toLabel": "To the month of",
-      "favorites": "Add my favourites of the period",
+      "favorites": "Add my favourites ({{number}})",
       "noFavorite": "No favourite in this period",
-      "favoritesCount_one": "{{count}} favourite in this period",
-      "favoritesCount_other": "{{count}} favourites in this period",
       "favoritesChosen_one": "{{count}} favourite chosen",
       "favoritesChosen_other": "{{count}} favourites chosen",
       "import": "Get other photos",
-      "line": "From {{from}} to {{to}}",
+      "line": "{{from}} to {{to}}",
       "change": "Change",
-      "nothing": "No photos to add here: your hidden photos and screenshots are not offered."
+      "nothing": "No photos to add here: your hidden photos and screenshots are not offered.",
+      "remove": "Remove",
+      "removeLabel": "Remove my favourites",
+      "touch": "Touch the photos to add"
     }
   },
   "gallery": {

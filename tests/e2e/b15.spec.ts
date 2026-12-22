@@ -70,8 +70,6 @@ test('E2E-B15-02 « Réessayer » with the keyboard, then no network: the focus 
   await page.getByRole('button', { name: 'Créer un album' }).click();
   await page.getByLabel("Nom de l'album").fill('Lab');
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: /Ouvrir l'album Lab/ }).click();
-  await page.getByRole('button', { name: 'Ajouter des photos' }).click();
   await page.locator('.tile__open').click();
   await page.getByRole('button', { name: 'Ajouter 1 photo' }).click();
   await expect(cloud(page)).toHaveAttribute('data-state', 'incomplete', { timeout: 20_000 });

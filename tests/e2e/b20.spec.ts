@@ -64,7 +64,7 @@ async function createAlbum(page: Page, title: string) {
   await page.getByRole('button', { name: 'Créer un album' }).click();
   await page.getByLabel("Nom de l'album").fill(title);
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: new RegExp(`Ouvrir l'album ${title}`) }).click();
+  await page.getByRole('button', { name: 'Annuler' }).click();
 }
 async function addAll(page: Page) {
   await page.getByRole('button', { name: 'Ajouter des photos' }).click();

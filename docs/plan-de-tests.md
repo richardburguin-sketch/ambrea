@@ -400,3 +400,14 @@ Test modifié (aucun supprimé) : UT-J3-01 compte sept modèles, dos compris.
 | E2E-B20-05 | E2E (360 px) | Relecture : Ambrea ouvert sans réseau, connexion en sommeil, les photos ajoutées sont aussi copiées puis envoyées |
 
 La perte d'accès d'Android est simulée : à prouver sur un vrai téléphone (TF-B20-08).
+
+## 2.0.0-beta.21 – écran d'ajout retouché, ajout direct, dos automatique
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B21-01 | Unitaire | EV-131 : un coup de cœur au dos, différent du devant, sinon la dernière photo ; un dos fait à la main ne change pas |
+| E2E-B21-01 | E2E (360 px) | EV-129 : en-tête réduit, coups de cœur sur une ligne puis « Retirer », bandeau plein, fin de liste, texte à 150 %, accessibilité |
+| E2E-B21-02 | E2E (360 px) | EV-130 : un album créé s'ouvre sur l'ajout de photos ; « Annuler » et Retour |
+| E2E-B21-03 | E2E (360 px) | EV-131 : le dos est rempli ; vidé à la main, il le reste quand on replace les photos |
+
+Tests adaptés, aucun supprimé : le parcours « créer un album » passe par l'ajout de photos ; les tests du dos (B18) le vident d'abord ; les exports comptent une page de plus (le dos).

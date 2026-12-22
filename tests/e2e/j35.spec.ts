@@ -83,8 +83,6 @@ test.describe('Photos du téléphone (D-21, EV-23, EV-24)', () => {
     await page.getByRole('button', { name: 'Créer un album' }).click();
     await page.getByLabel("Nom de l'album").fill('Téléphone');
     await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: /Ouvrir l'album Téléphone/ }).click();
-    await page.getByRole('button', { name: 'Ajouter des photos' }).click();
     for (let i = 0; i < 4; i++) await page.locator('.tile__open').nth(i).click();
     await page.getByRole('button', { name: 'Ajouter 4 photos' }).click();
     await page.getByRole('button', { name: 'Mettre en page' }).click();
@@ -380,8 +378,6 @@ test.describe('Coups de cœur (D-19, EV-25)', () => {
     await page.getByLabel("Nom de l'album").fill('Été');
     await page.getByRole('button', { name: 'Créer', exact: true }).click();
     // D-31: the favourites of a period are now offered in « Ajouter des photos »
-    await page.getByRole('button', { name: /Ouvrir l'album Été/ }).click();
-    await page.getByRole('button', { name: 'Ajouter des photos' }).click();
     await page.getByLabel('Du mois de').selectOption('2024-07');
     // Only the months that hold photos are offered: the last one up to August
     const last = (
@@ -393,10 +389,8 @@ test.describe('Coups de cœur (D-19, EV-25)', () => {
       .filter((month) => month <= '2024-08')
       .pop()!;
     await page.getByLabel('Au mois de').selectOption(last);
-    await expect(page.getByTestId('pick-favorites')).toContainText(
-      '2 coups de cœur sur cette période',
-    );
-    await page.getByRole('button', { name: 'Ajouter mes coups de cœur sur la période' }).click();
+    await expect(page.getByTestId('pick-favorites')).toContainText('Ajouter mes coups de cœur (2)');
+    await page.getByRole('button', { name: 'Ajouter mes coups de cœur (2)' }).click();
     await page.getByRole('button', { name: 'Ajouter 2 photos' }).click();
     await expect(page.getByTestId('album-photo')).toHaveCount(2);
     for (const name of summer)
@@ -459,7 +453,8 @@ test.describe('Clavier du téléphone (A-J35-06)', () => {
     await dialog.getByRole('textbox', { name: "Nom de l'album" }).fill('Clavier');
     await expect(dialog.getByRole('button', { name: 'Créer', exact: true })).toBeInViewport();
     await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
-    await expect(page.getByRole('button', { name: /Ouvrir l'album Clavier/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Annuler' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clavier');
   });
 });
 

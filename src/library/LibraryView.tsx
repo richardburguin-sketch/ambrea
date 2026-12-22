@@ -181,6 +181,18 @@ export function LibraryView() {
   const chooseFavorites = () =>
     setSelected((current) => new Set([...current, ...favorites.map((p) => p.id)]));
 
+  const removeFavorites = () =>
+    setSelected((current) => {
+      const hearts = new Set(favorites.map((p) => p.id));
+      return new Set([...current].filter((id) => !hearts.has(id)));
+    });
+  /** « Prendre d'autres photos », at the end of the list */
+  const importMore = () => {
+    // The photos to come may be of any month: they must be seen
+    setChosenPeriod(null);
+    pickPhotos();
+  };
+
   const cancelPicking = () => {
     const id = pickAlbum?.id;
     endSelection();
@@ -192,6 +204,14 @@ export function LibraryView() {
     closeViewer();
     if (viewerIndex >= 0) setFocusRequest((r) => ({ index: viewerIndex, seq: (r?.seq ?? 0) + 1 }));
   };
+
+  const more = (
+    <p className="pick__more">
+      <button type="button" className="link-button" onClick={importMore}>
+        {t('library.pick.import')}
+      </button>
+    </p>
+  );
 
   return (
     <main className={selected.size > 0 || pickAlbum ? 'library library--selecting' : 'library'}>
@@ -288,11 +308,7 @@ export function LibraryView() {
             }}
             onFavorites={chooseFavorites}
             onCancel={cancelPicking}
-            onImport={() => {
-              // The photos to come may be of any month: they must be seen
-              setChosenPeriod(null);
-              pickPhotos();
-            }}
+            onRemoveFavorites={removeFavorites}
           />
         )}
         {/* What is chosen, always within reach of the thumb */}
@@ -304,7 +320,9 @@ export function LibraryView() {
               disabled={selected.size === 0}
               onClick={() => void finishPicking()}
             >
-              {t('library.pickAdd', { count: selected.size })}
+              {selected.size === 0
+                ? t('library.pick.touch')
+                : t('library.pickAdd', { count: selected.size })}
             </button>
           </div>
         )}
@@ -394,21 +412,25 @@ export function LibraryView() {
             </p>
           </div>
           {visible.length === 0 ? (
-            <p className="library__empty">
-              {t(
-                pickAlbum
-                  ? 'library.pick.nothing'
-                  : filter === 'favorites'
-                    ? 'library.filters.noFavorites'
-                    : filter === 'hidden'
-                      ? 'library.filters.noHidden'
-                      : filter === 'unused'
-                        ? 'library.filters.noUnused'
-                        : 'library.filters.noVisible',
-              )}
-            </p>
+            <>
+              <p className="library__empty">
+                {t(
+                  pickAlbum
+                    ? 'library.pick.nothing'
+                    : filter === 'favorites'
+                      ? 'library.filters.noFavorites'
+                      : filter === 'hidden'
+                        ? 'library.filters.noHidden'
+                        : filter === 'unused'
+                          ? 'library.filters.noUnused'
+                          : 'library.filters.noVisible',
+                )}
+              </p>
+              {pickAlbum && more}
+            </>
           ) : (
             <Gallery
+              footer={pickAlbum && more}
               photos={visible}
               onOpen={onOpen}
               onToggleFavorite={onToggleFavorite}

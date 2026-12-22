@@ -16,6 +16,7 @@ export function AlbumsView() {
   const create = useAlbums((s) => s.create);
   const photos = useLibrary((s) => s.photos);
   const go = useNav((s) => s.go);
+  const startPicking = useNav((s) => s.startPicking);
   const show = useToast((s) => s.show);
   const [creating, setCreating] = useState(false);
   const signedIn = useAccount((s) => s.status === 'signedIn');
@@ -24,7 +25,13 @@ export function AlbumsView() {
 
   const onCreate = async (title: string) => {
     setCreating(false);
-    if (await create(title)) show('toast.saved');
+    const album = await create(title);
+    if (!album) return;
+    show('toast.saved');
+    // Straight to its photos (EV-130), with the album underneath: « Annuler », « Ajouter » and the
+    // back button lead to it, then to the albums
+    go({ name: 'album', id: album.id });
+    startPicking(album.id);
   };
 
   return (
