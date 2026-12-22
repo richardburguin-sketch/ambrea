@@ -125,6 +125,14 @@ export function SignInDialog({
             onClick={() => void google()}
             data-testid="signin-google"
           >
+            {/* Google's own file, never recoloured or resized out of shape (EV-126) */}
+            <img
+              src={`${import.meta.env.BASE_URL}google-g.png`}
+              alt=""
+              width={22}
+              height={22}
+              draggable={false}
+            />
             {t('account.signIn')}
           </button>
           {emailCode && (

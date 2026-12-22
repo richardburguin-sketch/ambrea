@@ -241,19 +241,19 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-123 | « Ajouter des photos » : annuler, filtrer du… au…, coups de cœur de la période seulement, menu qui se réduit en descendant | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Développée (E2E-B17-01, 02) |
 | EV-124 | Déplacer les pages sur téléphone : voir la double page, ou déplacer page par page (hésitation TF-B14-06) | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Développée (E2E-B17-03) |
 | EV-125 | Quatrième de couverture : une photo et un texte facultatifs, titre sur la tranche | Richard (22/12, fiche B15) | 2.0.0-beta.18 | Développée (UT-B18-01 à 04, E2E-B18-01 à 03) |
-| EV-126 | Logo Google sur le bouton de connexion, selon les règles de marque de Google | Richard (22/12, fiche B15) | À caler | Attend le fichier officiel de Google (accord de téléchargement demandé) ; le bouton devra passer sur fond blanc, exigé par ces règles |
+| EV-126 | Logo Google sur le bouton de connexion, selon les règles de marque de Google | Richard (22/12, fiche B15) | 2.0.0-beta.19 | Développée (E2E-B19-01) : fichier officiel, téléchargé avec l'accord de Richard ; écart assumé : police Inter au lieu de Google Sans, qui viendrait d'un tiers (règle 3) |
 | EV-127 | Saal Digital imprime ses livres à partir de 26 pages : le dire à l'export quand l'album en a moins | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
 | EV-128 | Livre 30 × 30 chez Saal (gamme Professional Line) : avec la couverture proposée par défaut, seul le devant est imprimé. Choisir le format conseillé aux familles (19 × 19 ou un nouveau 28 × 28, couverture d'un seul tenant) | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
 | A-B18-01 | Majeure – un album supprimé et un autre modifié avant la même synchronisation : l'envoi est refusé en entier et recommence sans fin, rien ne s'enregistre plus en ligne | Relecture du lot beta.16 à beta.18 (22/12) ; déjà en ligne avant ce lot | 2.0.0-beta.18 | Livrée, prouvée sur le banc (rapport B16-B18) |
 | A-B18-02 | Mineure – un onglet resté en beta.15 qui réenregistre un album lui retire son dos | Relecture du lot (22/12) | Risque à accepter | Recharger les appareils à la mise en ligne |
 | A-B18-03 | Mineure – après l'effacement à 30 jours, les copies de photos ne partent que lorsqu'un appareil rouvre Ambrea | Relecture du lot (22/12) | Avec Google Drive | À arbitrer |
-| A-B18-04 | Mineure – « Albums supprimés » sur téléphone : le bouton « Tout restaurer » touche le nom du premier album | Recette du lot (22/12) | Prochaine version | Planifiée |
+| A-B18-04 | Mineure – « Albums supprimés » sur téléphone : le bouton « Tout restaurer » touche le nom du premier album | Recette du lot (22/12) | 2.0.0-beta.19 | Développée (E2E-B19-02) |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
 
 1. **Lot 2.0.0-beta.16 à beta.18** : en ligne et recetté sur le banc ; reste la fiche commune, puis la clôture (D-100).
-2. EV-126 (logo Google), dès que le fichier officiel est disponible.
+2. **2.0.0-beta.19** : EV-126 (logo Google) et A-B18-04.
 3. Fin du MVP 2.0 : cadrage de Google Drive (EV-98 avec EV-86, selon D-92 à D-96), puis EV-102 (Google, e-mail) et EV-19.
 4. **MVP 3 (2.5)**, seulement après la clôture du MVP 2.0 : EV-74, EV-90, connexions ensemble (EV-89, EV-100, EV-101, EV-103), OneDrive et Dropbox (EV-87, EV-98).
 5. V1 (famille élargie), V2 (IA, doublons), puis **V3 « Ambrea entreprise »** ; d'ici là, sans développement : EV-104 et EV-109.

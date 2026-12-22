@@ -83,6 +83,11 @@
   --amb-duration-fast: 150ms;
   --amb-duration: 250ms;
   --amb-duration-slow: 600ms; /* "Saved, forever." drop only */
+
+  /* Not Ambrea's: the colours Google asks for on its sign-in button, light theme (EV-126) */
+  --google-button-bg: #ffffff;
+  --google-button-border: #747775;
+  --google-button-text: #1f1f1f;
 }
 
 @media (prefers-reduced-motion: reduce) {
