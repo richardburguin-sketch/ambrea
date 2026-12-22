@@ -12,6 +12,14 @@ export interface RemoteAlbum {
   erased?: boolean;
 }
 
+/** An album deleted by the person on this device (A-B10-02) */
+export interface Removal {
+  /** Date of the version deleted */
+  version: number;
+  /** When it was deleted: a change made elsewhere since then brings the album back */
+  when: number;
+}
+
 export interface SyncPlan {
   /** Newer online: written here (another device changed them) */
   pull: Album[];
@@ -51,13 +59,13 @@ const FUTURE_MS = 10 * 60 * 1000;
 /**
  * What to exchange with the server (MVP, plusieurs postes). The most recent change wins, album by
  * album, as for a backup. `removed` holds the albums deleted by the person on this device, with
- * the date of the version deleted. An album online, absent here and not in `removed` is always
+ * the version deleted. An album online, absent here and not in `removed` is always
  * downloaded: an absence never counts as a deletion (A-B9-01, A-B10-02).
  */
 export function planSync(
   local: Album[],
   remote: RemoteAlbum[],
-  removed: ReadonlyMap<string, number>,
+  removed: ReadonlyMap<string, Removal>,
   lastSync = 0,
   now = Date.now(),
 ): SyncPlan {
@@ -80,8 +88,8 @@ export function planSync(
     if (!mine) {
       // Deleted here, unless another device changed it since the last sync: then it comes back
       // (review of PR #39: a change made elsewhere is never lost to a deletion made here)
-      const version = removed.get(row.id);
-      if (version !== undefined && row.updated_at <= Math.max(version, lastSync))
+      const removal = removed.get(row.id);
+      if (removal && row.updated_at <= Math.max(removal.version, lastSync))
         plan.markDeleted.push(row.id);
       else {
         const album = readRemoteAlbum(row);
@@ -94,6 +102,7 @@ export function planSync(
       // A-B10-04: a row dated after the album it holds brings nothing new. Pulling it changed
       // nothing here, so it was pulled again, without end
       if (album && album.updatedAt > mine.updatedAt) plan.pull.push(album);
+      else if (album && album.updatedAt < mine.updatedAt) plan.push.push(mine);
     } else if (mine.updatedAt > row.updated_at) plan.push.push(mine);
   }
   for (const album of local) if (!online.has(album.id)) plan.push.push(album);

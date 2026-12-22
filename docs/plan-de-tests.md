@@ -281,6 +281,7 @@ Tests modifiés (aucun supprimé) : UT-CLOUD-09 (le compte qui n'a pas sauvegard
 | UT-B11-02, 04, 05 | Unitaire | A-B10-02 : une suppression faite par la personne est notée avec elle ; oubliée si l'album revient, ou une fois connue en ligne |
 | UT-B11-03 | Unitaire | A-B10-02 : un onglet reprend ce qu'un autre a créé, changé ou supprimé, et garde ce qui est plus récent chez lui |
 | UT-B11-06, 07 | Unitaire | A-B10-04 : une ligne datée après son album n'est pas reprise sans fin, et peut toujours être supprimée |
+| UT-B11-08 à 13 | Unitaire (vraie synchronisation, service simulé) | Relecture de la PR #61 : horloge en retard ; suppression hors ligne et modification ailleurs ; suppression pendant un envoi ou une relecture ; supprimé dans un onglet puis modifié dans un autre |
 | E2E-B11-01, 02, 03 | E2E | A-B10-02 : deux onglets ; album créé ici ou ailleurs gardé ; vraie suppression transmise, puis annulée |
 | E2E-B11-04 | E2E | A-B10-04 : pas de relecture en boucle |
 | E2E-B11-05, 06 | E2E (360 px) | A-B10-03 : grand texte dans « Mes albums » ; A-B10-05 : message de l'avis visible clavier ouvert |

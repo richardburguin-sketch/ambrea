@@ -27,6 +27,8 @@ export interface SyncMemoryRecord {
   ids: string[];
   /** Server time of the last sync (the newest date seen online) */
   at: number;
+  /** Deletions only: when the person made it, which can be long before it is sent */
+  when?: number;
 }
 
 /**
@@ -34,7 +36,7 @@ export interface SyncMemoryRecord {
  * this record makes the sync mark an album deleted online: an album merely absent from a tab
  * (made in another tab, not read yet) never does. Kept in `syncMemory` on purpose: a new store
  * would need a new database version, which a tab still open on an older Ambrea would block.
- * `ids` holds the album, `at` the date of the version deleted.
+ * `ids` holds the album, `at` the date of the version deleted, `when` the moment it was deleted.
  */
 const REMOVED = 'removed:';
 export const removedKey = (albumId: string): string => `${REMOVED}${albumId}`;

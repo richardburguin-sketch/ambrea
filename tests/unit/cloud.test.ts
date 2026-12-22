@@ -46,7 +46,7 @@ describe('Sauvegarde en ligne : ce qu’on échange (MVP)', () => {
     const plan = planSync(
       [album('kept', 10), album('gone-elsewhere', 10)],
       [row(album('kept', 10)), row(album('gone-here', 10)), row(album('gone-elsewhere', 20), true)],
-      new Map([['album:gone-here', 10]]),
+      new Map([['album:gone-here', { version: 10, when: 10 }]]),
       15,
     );
     expect(plan.markDeleted).toEqual(['album:gone-here']);
@@ -307,11 +307,21 @@ describe('Synchronisation pendant qu’Ambrea est ouvert (A-v200b2-01, 02)', () 
 describe('Sauvegarde en ligne : cas difficiles (relecture de la PR #39)', () => {
   it('UT-CLOUD-06 deleted here but changed elsewhere since the last sync: it comes back', async () => {
     const { planSync } = await import('../../src/cloud/sync');
-    const plan = planSync([], [row(album('both', 500))], new Map([['album:both', 50]]), 100);
+    const plan = planSync(
+      [],
+      [row(album('both', 500))],
+      new Map([['album:both', { version: 50, when: 50 }]]),
+      100,
+    );
     expect(plan.markDeleted).toEqual([]);
     expect(plan.pull.map((a) => a.id)).toEqual(['album:both']);
     // Unchanged elsewhere since the last sync: the deletion made here travels
-    const gone = planSync([], [row(album('both', 50))], new Map([['album:both', 50]]), 100);
+    const gone = planSync(
+      [],
+      [row(album('both', 50))],
+      new Map([['album:both', { version: 50, when: 50 }]]),
+      100,
+    );
     expect(gone.markDeleted).toEqual(['album:both']);
   });
 
@@ -332,7 +342,12 @@ describe('Sauvegarde en ligne : cas difficiles (relecture de la PR #39)', () => 
   it('UT-CLOUD-08 the known albums come from what is online after the sync, not from the screen', async () => {
     const { knownAfter, planSync } = await import('../../src/cloud/sync');
     const remote = [row(album('a', 10)), row(album('b', 10)), row(album('old', 5), true)];
-    const plan = planSync([album('a', 10), album('c', 30)], remote, new Map([['album:b', 10]]), 20);
+    const plan = planSync(
+      [album('a', 10), album('c', 30)],
+      remote,
+      new Map([['album:b', { version: 10, when: 10 }]]),
+      20,
+    );
     expect([...knownAfter(remote, plan)].sort()).toEqual(['album:a', 'album:c']);
   });
 });
