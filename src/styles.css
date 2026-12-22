@@ -994,8 +994,92 @@ button:focus-visible {
   border: 1px solid var(--amb-border);
   border-radius: var(--amb-radius-md);
 }
-.selection-bar--pick {
-  background: var(--amb-amber-soft);
+/* « Ajouter des photos » (EV-123, D-101) */
+.pick {
+  background: var(--amb-bg);
+  border-bottom: 1px solid var(--amb-border);
+}
+.pick__full {
+  display: grid;
+  gap: var(--amb-space-2);
+  padding-block: var(--amb-space-2) var(--amb-space-3);
+}
+.pick__head {
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+}
+.pick__head .button {
+  flex: none;
+  padding-inline: 0;
+}
+.pick__title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--amb-text-md);
+  font-weight: var(--amb-weight-bold);
+  line-height: var(--amb-leading-tight);
+  overflow-wrap: anywhere;
+}
+.pick__period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--amb-space-2);
+}
+.pick__period label {
+  display: flex;
+  flex: 1 1 8.4rem;
+  align-items: center;
+  gap: var(--amb-space-2);
+}
+.pick__period select {
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--amb-space-2);
+}
+.pick__note {
+  margin: 0;
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
+}
+.pick__line {
+  display: none;
+  width: 100%;
+  min-height: var(--amb-touch-target);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amb-space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--amb-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pick__line strong {
+  color: var(--amb-text-accent);
+}
+.shell--chrome-hidden .pick:not(.pick--open) .pick__full {
+  display: none;
+}
+.shell--chrome-hidden .pick:not(.pick--open) .pick__line {
+  display: flex;
+}
+@media (min-width: 700px) {
+  .pick__period {
+    max-width: 30rem;
+  }
+  .pick__favorites {
+    justify-self: start;
+  }
+}
+.selection-bar--add {
+  width: auto;
+  padding: var(--amb-space-2);
+}
+.selection-bar--add .button {
+  flex: 1;
 }
 /* Always in view, even when the page itself scrolls in a short window (A-J2-02, A-RM-02) */
 .library__sticky {
@@ -2029,6 +2113,37 @@ textarea.page__text--caption:focus {
   /* Phone: the photo being cropped comes into view under the toolbar (A-v079-04) */
   scroll-margin-top: 72px;
 }
+/* Phone: the pages two by two, like the open book (EV-124, D-101) */
+.pair {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+.pair__pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  scroll-margin-top: 72px;
+}
+.pair__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amb-space-3);
+  padding-top: var(--amb-space-2);
+}
+.pair__moves {
+  display: flex;
+  gap: var(--amb-space-2);
+}
+.pair__move {
+  min-width: var(--amb-touch-target);
+  padding-inline: var(--amb-space-3);
+  font-size: 1.15rem;
+}
 /* Double page (tablet, PC): a fold in the middle, like an open book (A-RM-07) */
 .spread__page--left .page {
   box-shadow:
@@ -2537,11 +2652,6 @@ textarea.page__text--caption:focus {
 }
 
 /* « Ajouter mes coups de cœur de cette période » (D-19) */
-.period-choice {
-  margin: var(--amb-space-4) 0 0;
-  padding: 0;
-  border: 0;
-}
 .check {
   display: flex;
   align-items: center;
@@ -2553,16 +2663,6 @@ textarea.page__text--caption:focus {
   width: 22px;
   height: 22px;
   accent-color: var(--amb-resin);
-}
-.period-choice__months {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--amb-space-3);
-}
-/* A-B15-01: wide enough for « décembre 2026 » and the calendar button, or one under the other */
-.period-choice__months .field {
-  flex: 1 1 13rem;
-  min-width: 0;
 }
 
 /* Welcome page (D-53): the first page, there to say why Ambrea exists; brand « Warm » */

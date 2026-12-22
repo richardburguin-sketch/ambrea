@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { answerSupabase, signedOut, signInByCode, type StoredFile } from './cloud-helpers';
-import { albumWithPhotos, layoutInDb, openExport } from './editor-helpers';
+import { albumWithPhotos, layoutInDb, openExport, openPages } from './editor-helpers';
 import { choosePhotos, fixturePhotos } from './helpers';
 
 // Lot 2.0.0-beta.16 « export en pas à pas » (campagne TF-B16, D-97, D-98)
@@ -41,6 +41,7 @@ test.describe('Téléphone (360 px)', () => {
     page,
   }) => {
     await laidOut(page, 'Été', 6);
+    await openPages(page, 2);
     await page.getByRole('button', { name: 'Ajouter 2 pages après la page 3' }).tap();
     const before = await layoutInDb(page, 'Été');
     const dialog = page.getByTestId('export-dialog');
@@ -124,20 +125,20 @@ test.describe('Téléphone (360 px)', () => {
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: /Ouvrir l'album Été/ }).tap();
     await page.getByRole('button', { name: 'Ajouter des photos' }).tap();
-    await page.getByRole('button', { name: 'Mes coups de cœur par date' }).tap();
+    // Since EV-123, the months are a list: the longest one is read in full in its box
     const month = page.getByLabel('Du mois de');
     for (const size of ['100%', '130%']) {
       await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
-      // Room for the longest month in full, plus the calendar button of the browser
       const room = await month.evaluate((input) => {
         const style = getComputedStyle(input);
         const pen = document.createElement('canvas').getContext('2d')!;
         pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
         const inner =
           input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-        return inner - pen.measureText('septembre 2026').width;
+        return inner - pen.measureText('sept. 2026').width;
       });
-      expect(room, size).toBeGreaterThanOrEqual(36);
+      // Plus the arrow of the browser
+      expect(room, size).toBeGreaterThanOrEqual(18);
     }
     await shot(page, 'mois');
   });

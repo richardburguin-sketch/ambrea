@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { albumWithPhotos, layoutInDb } from './editor-helpers';
+import { albumWithPhotos, layoutInDb, openPages } from './editor-helpers';
 import { choosePhotos, fixturePhotos } from './helpers';
 
 // Lot 2.0.0-beta.14 « créer et composer » (campagne TF-B14, D-30, D-31)
@@ -50,7 +50,7 @@ test.describe('Téléphone (360 px)', () => {
     expect(box.width / box.height).toBeCloseTo(280 / 210, 1);
   });
 
-  test('E2E-B14-02 « Mes coups de cœur par date » while adding photos: none yet, then ticked, still editable (EV-51)', async ({
+  test('E2E-B14-02 the favourites of the period while adding photos: none yet, then chosen, still editable (EV-51, EV-123)', async ({
     page,
   }) => {
     await page.goto('./');
@@ -63,23 +63,24 @@ test.describe('Téléphone (360 px)', () => {
       await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).tap();
       await page.getByRole('button', { name: /Ouvrir l'album Été/ }).tap();
       await page.getByRole('button', { name: 'Ajouter des photos' }).tap();
-      await page.getByRole('button', { name: 'Mes coups de cœur par date' }).tap();
-      return page.getByTestId('favorites-dialog');
+      return page.getByTestId('pick-bar');
     };
-    await expect(await pick()).toContainText("Vous n'avez pas encore de coup de cœur");
-    await page.goBack();
-    await expect(page.getByTestId('favorites-dialog')).toHaveCount(0);
+    const favorites = page.getByRole('button', {
+      name: 'Ajouter mes coups de cœur sur la période',
+    });
+    await expect(await pick()).toContainText('Aucun coup de cœur sur cette période');
+    await expect(favorites).toBeDisabled();
     await page.getByRole('button', { name: 'Annuler' }).tap();
 
     await page.getByRole('navigation').getByRole('button', { name: 'Ma bibliothèque' }).tap();
     for (const i of [0, 1, 2]) await page.locator('.tile__open').nth(i).tap();
     await page.getByRole('button', { name: /Coup de cœur/ }).tap();
 
-    const dialog = await pick();
+    await pick();
     expect(await serious(page)).toEqual([]);
     await shot(page, 'favorites');
-    await dialog.getByRole('button', { name: 'Choisir ces 3 photos' }).tap();
-    await expect(page.locator('.tile__open')).toHaveCount(3);
+    await favorites.tap();
+    await expect(page.locator('.tile__open[aria-pressed="true"]')).toHaveCount(3);
     await shot(page, 'picked');
     await page.locator('.tile__open').first().tap();
     for (const size of ['100%', '150%']) {
@@ -104,6 +105,7 @@ test.describe('Téléphone (360 px)', () => {
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).tap();
     await expect(page.getByTestId('page').first()).toBeVisible();
     // Two pages more, whatever the automatic layout made of the photos
+    await openPages(page, 2);
     await page.getByRole('button', { name: 'Ajouter 2 pages après la page 3' }).tap();
     const order = async () =>
       (await layoutInDb(page, 'Ordre'))!.pages.map((p) => p.slots.map((s) => s?.fingerprint));

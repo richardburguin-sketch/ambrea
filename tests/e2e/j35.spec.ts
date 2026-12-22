@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
-import { albumWithPhotos, layoutInDb, openExport } from './editor-helpers';
+import { albumWithPhotos, layoutInDb, openExport, openPages } from './editor-helpers';
 import path from 'node:path';
 import { choosePhotos, fixturePhotos, FIXTURES_DIR, readManifest } from './helpers';
 
@@ -150,9 +150,10 @@ test.describe('Éditeur sur téléphone (D-22, A-RM-05 à 08)', () => {
   }) => {
     test.skip(!isPhone(page), 'Phone format only');
     await laidOutAlbum(page, 'Liste', 8);
-    const pages = page.getByTestId('page');
+    // By two since EV-124: the cover, then each pair like the open book
+    const pages = page.locator('[data-testid="page"], [data-testid="pair"]');
     const total = await pages.count();
-    expect(total).toBeGreaterThan(4);
+    expect(total).toBeGreaterThan(2);
     const boxes = await pages.evaluateAll((els) =>
       els.map((el) => {
         const r = el.getBoundingClientRect();
@@ -163,8 +164,9 @@ test.describe('Éditeur sur téléphone (D-22, A-RM-05 à 08)', () => {
       expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
       expect(Math.abs(boxes[i]!.x - boxes[0]!.x)).toBeLessThan(2);
     }
-    await expect(page.getByTestId('page-number')).toHaveCount(total);
-    await expect(page.getByTestId('page-number').nth(1)).toHaveText('Page 2');
+    await expect(page.getByTestId('pair').first()).toContainText('Pages 2 et 3');
+    await openPages(page, 2);
+    await expect(page.getByTestId('page-number')).toHaveText(['Couverture', 'Page 2', 'Page 3']);
     await expect(page.getByRole('button', { name: 'Double page suivante' })).toBeHidden();
     await expect(page.getByRole('navigation', { name: 'Doubles pages du livre' })).toHaveCount(0);
     const overflow = await page.evaluate(
@@ -221,7 +223,7 @@ test.describe('Éditeur sur téléphone (D-22, A-RM-05 à 08)', () => {
     expect(new Set(tops).size).toBe(1);
     await expect(toolbar.getByRole('button', { name: 'Imprimer ou partager' })).toBeVisible();
 
-    const before = await page.getByTestId('page').count();
+    const before = await page.getByTestId('pair').count();
     await page.getByRole('button', { name: "Plus d'actions" }).click();
     const menu = page.getByRole('menu', { name: "Plus d'actions" });
     await expect(menu.getByRole('menuitem')).toHaveText([
@@ -229,7 +231,9 @@ test.describe('Éditeur sur téléphone (D-22, A-RM-05 à 08)', () => {
       'Replacer automatiquement',
     ]);
     await menu.getByRole('menuitem', { name: 'Ajouter des pages' }).click();
-    await expect(page.getByTestId('page')).toHaveCount(before + 2);
+    // The new pair is the one open, under those already there
+    await expect(page.getByTestId('pair')).toHaveCount(before);
+    await expect(page.getByTestId('page')).toHaveCount(3);
 
     // Back: closes the menu, then leaves the editor for the album (A-RM-01 not regressed)
     await page.getByRole('button', { name: "Plus d'actions" }).click();
@@ -378,13 +382,21 @@ test.describe('Coups de cœur (D-19, EV-25)', () => {
     // D-31: the favourites of a period are now offered in « Ajouter des photos »
     await page.getByRole('button', { name: /Ouvrir l'album Été/ }).click();
     await page.getByRole('button', { name: 'Ajouter des photos' }).click();
-    await page.getByRole('button', { name: 'Mes coups de cœur par date' }).click();
-    await page.getByLabel('Du mois de').fill('2024-07');
-    await page.getByLabel('Au mois de').fill('2024-08');
-    await expect(page.getByTestId('favorites-count')).toHaveText(
+    await page.getByLabel('Du mois de').selectOption('2024-07');
+    // Only the months that hold photos are offered: the last one up to August
+    const last = (
+      await page
+        .getByLabel('Au mois de')
+        .locator('option')
+        .evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value))
+    )
+      .filter((month) => month <= '2024-08')
+      .pop()!;
+    await page.getByLabel('Au mois de').selectOption(last);
+    await expect(page.getByTestId('pick-favorites')).toContainText(
       '2 coups de cœur sur cette période',
     );
-    await page.getByRole('button', { name: 'Choisir ces 2 photos' }).click();
+    await page.getByRole('button', { name: 'Ajouter mes coups de cœur sur la période' }).click();
     await page.getByRole('button', { name: 'Ajouter 2 photos' }).click();
     await expect(page.getByTestId('album-photo')).toHaveCount(2);
     for (const name of summer)

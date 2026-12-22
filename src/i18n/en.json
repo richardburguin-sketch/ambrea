@@ -84,7 +84,6 @@
     "hiddenCopies_one": "{{count}} identical copy hidden",
     "hiddenCopies_other": "{{count}} identical copies hidden",
     "clearSelection": "Clear selection",
-    "pickWhere": "You are in your library",
     "context_one": "My library · {{count}} photo",
     "context_other": "My library · {{count}} photos",
     "pickPhotos": "Choose photos",
@@ -103,7 +102,23 @@
     "favoriteToast_one": "{{count}} photo added to your favourites.",
     "favoriteToast_other": "{{count}} photos added to your favourites.",
     "unfavoriteToast_one": "{{count}} photo removed from your favourites.",
-    "unfavoriteToast_other": "{{count}} photos removed from your favourites."
+    "unfavoriteToast_other": "{{count}} photos removed from your favourites.",
+    "pick": {
+      "period": "Period",
+      "from": "From",
+      "to": "to",
+      "fromLabel": "From the month of",
+      "toLabel": "To the month of",
+      "favorites": "Add my favourites of the period",
+      "noFavorite": "No favourite in this period",
+      "favoritesCount_one": "{{count}} favourite in this period",
+      "favoritesCount_other": "{{count}} favourites in this period",
+      "favoritesChosen_one": "{{count}} favourite chosen",
+      "favoritesChosen_other": "{{count}} favourites chosen",
+      "import": "Get other photos",
+      "line": "From {{from}} to {{to}}",
+      "change": "Change"
+    }
   },
   "gallery": {
     "label": "Photos sorted by date",
@@ -324,18 +339,6 @@
       "changeLabel": "Change the book format",
       "save": "Save"
     },
-    "favorites": {
-      "title": "My favourites by date",
-      "from": "From",
-      "to": "To",
-      "count_one": "{{count}} favourite in this period",
-      "count_other": "{{count}} favourites in this period",
-      "choose_one": "Choose this photo",
-      "choose_other": "Choose these {{count}} photos",
-      "undated_one": "{{count}} favourite without a sure date is not offered here: tick it yourself in the list.",
-      "undated_other": "{{count}} favourites without a sure date are not offered here: tick them yourself in the list.",
-      "none": "You have no favourite yet. In your library, touch a photo then « Favourite »."
-    },
     "missing": {
       "title": "This album no longer exists"
     },
@@ -443,10 +446,11 @@
       "addCaptionLabel": "Add a caption to page {{number}}",
       "addTwo": "Add 2 pages after page {{number}}",
       "deleteTwo": "Delete pages {{first}} and {{last}}",
-      "moveUp": "Move up",
       "moveUpLabel": "Move up: pages {{first}} and {{last}}",
-      "moveDown": "Move down",
-      "moveDownLabel": "Move down: pages {{first}} and {{last}}"
+      "moveDownLabel": "Move down: pages {{first}} and {{last}}",
+      "openLabel": "Open pages {{first}} and {{last}}",
+      "pair": "Pages {{first}} and {{last}}",
+      "close": "See the double page"
     },
     "templates": {
       "title": "Choose a page layout",

@@ -57,3 +57,13 @@ export async function openExport(page: Page): Promise<Locator> {
   await expect(dialog.getByRole('radio', { name: /Un livre imprimé/ })).toBeVisible();
   return dialog;
 }
+
+/** On a phone, pages are seen two by two (EV-124): opens the pair starting at page `first` large */
+export async function openPages(page: Page, first: number): Promise<void> {
+  await page
+    .getByRole('button', { name: `Ouvrir les pages ${first} et ${first + 1}`, exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: `Supprimer les pages ${first} et ${first + 1}` }),
+  ).toBeVisible();
+}

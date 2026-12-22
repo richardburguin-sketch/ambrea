@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { albumWithPhotos } from './editor-helpers';
+import { albumWithPhotos, openPages } from './editor-helpers';
 import {
   answerSupabase,
   signedOut,
@@ -125,6 +125,7 @@ test.describe('Éditeur et avis sur téléphone (A-B-02)', () => {
     await expect(page.getByTestId('account-button')).toBeInViewport();
 
     // The panel « choose a photo for this box » is open…
+    await openPages(page, 2);
     await page.getByTestId('page').nth(1).getByTestId('slot').first().tap();
     await page.getByRole('button', { name: 'Changer la photo' }).tap();
     await expect(page.locator('.panel--choosing')).toBeVisible();

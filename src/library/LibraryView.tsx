@@ -1,7 +1,5 @@
-import type { PhotoRecord } from './types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FavoritesDialog } from '../albums/AlbumDialogs';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useAlbums, type AddResult } from '../albums/store';
 import { useNav } from '../app/nav';
@@ -10,6 +8,8 @@ import { Gallery } from './Gallery';
 import { IndexingPanel } from './IndexingPanel';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { ContextBar } from '../ui/ContextBar';
+import { PickPhotosBar } from './PickPhotos';
+import { inPeriod, monthOf, type Period } from './period';
 import { PhotoViewer } from './PhotoViewer';
 import { pickFolder, pickPhotos } from './folderPicker';
 import { FoldersDialog } from './FolderDialogs';
@@ -42,8 +42,8 @@ export function LibraryView() {
   const show = useToast((s) => s.show);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [choosingAlbum, setChoosingAlbum] = useState(false);
-  const filterBefore = useRef<LibraryFilter | null>(null);
-  const [choosingFavorites, setChoosingFavorites] = useState(false);
+  // « Ajouter des photos » (EV-123): the months shown; none chosen yet, all of them
+  const [chosenPeriod, setChosenPeriod] = useState<Period | null>(null);
   // D-18: touching a photo selects it, so many can be chosen in a row; a long press (double-click
   // with a mouse, Entrée with the keyboard) opens it large
   const selecting = true;
@@ -51,16 +51,32 @@ export function LibraryView() {
   // Starting or ending "Ajouter des photos" starts a fresh selection
   useEffect(() => {
     setSelected(new Set());
+    setChosenPeriod(null);
   }, [pickFor]);
 
   const visibility = useLibrary((s) => s.visibility);
   const setHidden = useLibrary((s) => s.setHidden);
 
+  // While adding to an album: every photo that can be, whatever the filter of the library
+  const picking = Boolean(pickAlbum);
+  const pickable = useMemo(
+    () =>
+      picking ? filterPhotos(photos, 'all', visibility).filter((p) => p.status === 'ok') : null,
+    [picking, photos, visibility],
+  );
+  const period = useMemo<Period>(() => {
+    if (chosenPeriod) return chosenPeriod;
+    const months = (pickable ?? []).map((p) => monthOf(p.takenAt)).sort();
+    return { from: months[0] ?? '', to: months[months.length - 1] ?? '' };
+  }, [chosenPeriod, pickable]);
   // `usage` is a dependency: "Jamais utilisées" changes when albums change
   const visible = useMemo(
-    () => filterPhotos(photos, filter, visibility),
+    () =>
+      pickable
+        ? pickable.filter((p) => inPeriod(p, period))
+        : filterPhotos(photos, filter, visibility),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [photos, filter, usage, visibility],
+    [photos, filter, usage, visibility, pickable, period],
   );
   // Hidden photos (D-23): screen captures found automatically, and photos hidden by hand
   const hidden = useMemo(() => {
@@ -79,11 +95,12 @@ export function LibraryView() {
   useEffect(() => {
     setSelected((current) => {
       if (current.size === 0) return current;
-      const shown = new Set(visible.map((p) => p.id));
+      // While adding to an album, a photo chosen in another period stays chosen (D-101)
+      const shown = new Set((pickable ?? visible).map((p) => p.id));
       const kept = [...current].filter((id) => shown.has(id));
       return kept.length === current.size ? current : new Set(kept);
     });
-  }, [visible]);
+  }, [visible, pickable]);
   const viewerIndex = viewerId ? visible.findIndex((p) => p.id === viewerId) : -1;
   const supported =
     photos.filter((p) => p.status === 'ok').length - hidden.captures - hidden.others;
@@ -146,35 +163,20 @@ export function LibraryView() {
     show(hide ? 'library.hiddenToast' : 'library.unhiddenToast', { count: ids.length });
   };
 
-  /** The library shows again what it showed before « Mes coups de cœur par date » */
-  const restoreFilter = () => {
-    if (filterBefore.current) setFilter(filterBefore.current);
-    filterBefore.current = null;
-  };
-
   const finishPicking = async () => {
     if (!pickAlbum) return;
     await addTo(pickAlbum.id);
-    restoreFilter();
     endSelection();
     go({ name: 'album', id: pickAlbum.id });
   };
 
-  /** The favourites of a period are ticked, the person can still change the choice (EV-51) */
-  const chooseFavorites = (favorites: PhotoRecord[]) => {
-    setChoosingFavorites(false);
-    // On screen, so that what is ticked can be seen; photos ticked before stay in view too
-    const next = selected.size === 0 ? 'favorites' : filter === 'favorites' ? filter : 'all';
-    if (next !== filter) {
-      filterBefore.current ??= filter;
-      setFilter(next);
-    }
-    setSelected(new Set([...selected, ...favorites.map((p) => p.id)]));
-  };
+  /** The favourites of the period join what is chosen; each can still be unticked (EV-51) */
+  const favorites = visible.filter((p) => p.favorite);
+  const chooseFavorites = () =>
+    setSelected((current) => new Set([...current, ...favorites.map((p) => p.id)]));
 
   const cancelPicking = () => {
     const id = pickAlbum?.id;
-    restoreFilter();
     endSelection();
     if (id) go({ name: 'album', id });
   };
@@ -186,105 +188,114 @@ export function LibraryView() {
   };
 
   return (
-    <main className={selected.size > 0 && !pickAlbum ? 'library library--selecting' : 'library'}>
-      <div className="library__header">
-        <div>
-          <h1 tabIndex={-1} data-focus-fallback>
-            {t('library.title')}
-          </h1>
-          <p className="library__summary">
-            <span data-testid="library-summary">
-              {t('library.count', { count: supported })}
-              {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
-              {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
-            </span>
-            {(hidden.captures > 0 || hidden.others > 0) && (
-              <span data-testid="hidden-summary">
-                {' · '}
-                {[
-                  hidden.captures > 0 && t('library.hiddenCaptures', { count: hidden.captures }),
-                  hidden.others > 0 && t('library.hiddenPhotos', { count: hidden.others }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-                {filter !== 'hidden' && (
-                  <>
-                    {' · '}
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => setFilter('hidden')}
-                    >
-                      {t('library.showHidden')}
-                    </button>
-                  </>
-                )}
+    <main className={selected.size > 0 || pickAlbum ? 'library library--selecting' : 'library'}>
+      {(!pickAlbum || photos.length === 0) && (
+        <div className="library__header">
+          <div>
+            {pickAlbum ? (
+              <h2>{t('library.title')}</h2>
+            ) : (
+              <h1 tabIndex={-1} data-focus-fallback>
+                {t('library.title')}
+              </h1>
+            )}
+            <p className="library__summary">
+              <span data-testid="library-summary">
+                {t('library.count', { count: supported })}
+                {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
+                {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
               </span>
-            )}
-            {sources.length > 0 && (
-              <>
-                {' · '}
-                <button
-                  ref={manageRef}
-                  type="button"
-                  className="link-button"
-                  onClick={() => setManagingFolders(true)}
-                >
-                  {t('folders.manage')}
-                </button>
-              </>
-            )}
-          </p>
-        </div>
-        <div className="library__sources">
-          <div className="library__source-buttons">
-            {/* « Choisir des photos » first: the way to start on a phone (EV-23) */}
-            <button
-              type="button"
-              // A single primary (amber) button per screen: it becomes secondary once photos are in
-              className={photos.length === 0 ? 'button' : 'button button--secondary'}
-              onClick={pickPhotos}
-            >
-              {t('library.pickPhotos')}
-            </button>
-            <button
-              type="button"
-              className="button button--quiet"
-              onClick={() => void pickFolder()}
-            >
-              {t('library.pickFolder')}
-            </button>
+              {(hidden.captures > 0 || hidden.others > 0) && (
+                <span data-testid="hidden-summary">
+                  {' · '}
+                  {[
+                    hidden.captures > 0 && t('library.hiddenCaptures', { count: hidden.captures }),
+                    hidden.others > 0 && t('library.hiddenPhotos', { count: hidden.others }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  {filter !== 'hidden' && (
+                    <>
+                      {' · '}
+                      <button
+                        type="button"
+                        className="link-button"
+                        onClick={() => setFilter('hidden')}
+                      >
+                        {t('library.showHidden')}
+                      </button>
+                    </>
+                  )}
+                </span>
+              )}
+              {sources.length > 0 && (
+                <>
+                  {' · '}
+                  <button
+                    ref={manageRef}
+                    type="button"
+                    className="link-button"
+                    onClick={() => setManagingFolders(true)}
+                  >
+                    {t('folders.manage')}
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+          <div className="library__sources">
+            <div className="library__source-buttons">
+              {/* « Choisir des photos » first: the way to start on a phone (EV-23) */}
+              <button
+                type="button"
+                // A single primary (amber) button per screen: it becomes secondary once photos are in
+                className={photos.length === 0 ? 'button' : 'button button--secondary'}
+                onClick={pickPhotos}
+              >
+                {t('library.pickPhotos')}
+              </button>
+              <button
+                type="button"
+                className="button button--quiet"
+                onClick={() => void pickFolder()}
+              >
+                {t('library.pickFolder')}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <IndexingPanel />
       {/* Always in view while scrolling: where I am, and what I am choosing (A-RM-02) */}
       <div className="library__sticky">
         {!pickAlbum && <ContextBar label={t('library.context', { count: supported })} />}
         {pickAlbum && (
-          <div
-            className="selection-bar selection-bar--pick"
-            role="region"
-            aria-label={t('library.pickBanner', { title: pickAlbum.title })}
-          >
-            <p className="selection-bar__text">
-              <span>{t('library.pickWhere')}</span>
-              <strong>{t('library.pickBanner', { title: pickAlbum.title })}</strong>
-            </p>
-            <div className="selection-bar__actions">
-              <button type="button" className="button button--secondary" onClick={cancelPicking}>
-                {t('library.cancel')}
-              </button>
-              <button
-                type="button"
-                className="button"
-                disabled={selected.size === 0}
-                onClick={() => void finishPicking()}
-              >
-                {t('library.pickAdd', { count: selected.size })}
-              </button>
-            </div>
+          <PickPhotosBar
+            albumTitle={pickAlbum.title}
+            photos={pickable ?? []}
+            period={period}
+            onPeriod={setChosenPeriod}
+            favorites={{
+              total: favorites.length,
+              left: favorites.filter((p) => !selected.has(p.id)).length,
+            }}
+            onFavorites={chooseFavorites}
+            onCancel={cancelPicking}
+            onImport={pickPhotos}
+          />
+        )}
+        {/* What is chosen, always within reach of the thumb */}
+        {pickAlbum && photos.length > 0 && (
+          <div className="selection-bar selection-bar--floating selection-bar--add">
+            <button
+              type="button"
+              className="button"
+              disabled={selected.size === 0}
+              onClick={() => void finishPicking()}
+            >
+              {t('library.pickAdd', { count: selected.size })}
+            </button>
           </div>
         )}
 
@@ -349,31 +360,25 @@ export function LibraryView() {
         </div>
       ) : (
         <>
-          {/* EV-51: out of the bar that stays in view, which would hide the photos on a phone */}
-          {pickAlbum && (
-            <button
-              type="button"
-              className="button button--quiet"
-              onClick={() => setChoosingFavorites(true)}
-            >
-              <span aria-hidden="true">♡</span> {t('albums.favorites.title')}
-            </button>
-          )}
           <div className="library__toolbar">
-            <div className="segmented" role="radiogroup" aria-label={t('library.filters.label')}>
-              {FILTERS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={filter === value}
-                  className={filter === value ? 'segmented__option is-active' : 'segmented__option'}
-                  onClick={() => setFilter(value)}
-                >
-                  {t(`library.filters.${value}`)}
-                </button>
-              ))}
-            </div>
+            {!pickAlbum && (
+              <div className="segmented" role="radiogroup" aria-label={t('library.filters.label')}>
+                {FILTERS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={filter === value}
+                    className={
+                      filter === value ? 'segmented__option is-active' : 'segmented__option'
+                    }
+                    onClick={() => setFilter(value)}
+                  >
+                    {t(`library.filters.${value}`)}
+                  </button>
+                ))}
+              </div>
+            )}
             <p id="gallery-keyboard-hint" className="library__hint">
               {t('library.selectHint')}
             </p>
@@ -407,10 +412,6 @@ export function LibraryView() {
 
       {managingFolders && (
         <FoldersDialog onClose={() => setManagingFolders(false)} returnFocusTo={manageRef} />
-      )}
-
-      {choosingFavorites && pickAlbum && (
-        <FavoritesDialog onClose={() => setChoosingFavorites(false)} onChoose={chooseFavorites} />
       )}
 
       {choosingAlbum && (

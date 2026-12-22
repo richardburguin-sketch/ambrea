@@ -48,9 +48,9 @@ test('RESP-02 the page editor fits tablets and phones', async ({ page }, testInf
   await page.getByRole('button', { name: 'Mettre en page' }).click();
   await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
   if ((page.viewportSize()?.width ?? 1000) <= 600) {
-    // D-22: on a phone the cover and every page follow one another
+    // D-22, EV-124: on a phone the cover, then the pages two by two
     await expect(page.getByTestId('page').first()).toBeVisible();
-    expect(await page.getByTestId('page').count()).toBeGreaterThan(2);
+    expect(await page.getByTestId('pair').count()).toBeGreaterThanOrEqual(1);
   } else {
     await page.getByRole('button', { name: 'Double page suivante' }).click();
     await expect(page.getByTestId('page')).toHaveCount(2);
