@@ -24,7 +24,7 @@
 
 ## Recetter
 - [ ] Recette sur le compte `ambrea.recette` dans le profil de recette (jamais le compte de Richard) ; cas 👤 envoyés par la fiche cliquable (§ 3 ter), pas dans le chat.
-- [ ] Cas `[banc]` sur le S20 et sur la vraie bibliothèque (lecture seule)
+- [ ] Cas `[banc]` sur le S20 et sur la vraie bibliothèque (lecture seule) ; si la version touche à la sauvegarde : **deux onglets ouverts sur le PC** pendant qu'un album est créé sur le S20 (A-B10-02)
 - [ ] Contrôle « grands-parents » : grand texte 150 %, clavier
 - [ ] Fiche cliquable remplie (testeuse, ou Richard pendant l'expérimentation D-47)
 
