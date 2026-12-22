@@ -22,11 +22,25 @@ export const DB_VERSION = 4;
  * recreated database never inherits the memory of another one. One record per account.
  */
 export interface SyncMemoryRecord {
+  /** The account; or `removed:<album id>`, a deletion made here (A-B10-02, see removedKey) */
   userId: string;
   ids: string[];
   /** Server time of the last sync (the newest date seen online) */
   at: number;
+  /** Deletions only: when the person made it, which can be long before it is sent */
+  when?: number;
 }
+
+/**
+ * A-B10-02: an album deleted by the person on this device, written with the deletion itself. Only
+ * this record makes the sync mark an album deleted online: an album merely absent from a tab
+ * (made in another tab, not read yet) never does. Kept in `syncMemory` on purpose: a new store
+ * would need a new database version, which a tab still open on an older Ambrea would block.
+ * `ids` holds the album, `at` the date of the version deleted, `when` the moment it was deleted.
+ */
+const REMOVED = 'removed:';
+export const removedKey = (albumId: string): string => `${REMOVED}${albumId}`;
+export const isRemovedKey = (key: string): boolean => key.startsWith(REMOVED);
 
 /** A photo chosen with « Choisir des photos », kept in the browser (fallback of OPFS, D-21). */
 export interface CopyRecord {

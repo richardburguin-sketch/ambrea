@@ -29,19 +29,6 @@ export function Welcome() {
     );
   }
 
-  const cta = (where: string) => (
-    <div className="welcome__cta">
-      <button
-        type="button"
-        className="button button--large welcome__google"
-        onClick={() => setSigningIn(true)}
-        data-testid={`welcome-signin-${where}`}
-      >
-        {t('welcome.signIn')}
-      </button>
-    </div>
-  );
-
   return (
     <main className="welcome">
       <section className="welcome__hero" aria-labelledby="welcome-title">
@@ -49,8 +36,16 @@ export function Welcome() {
         <p className="welcome__tagline">{t('brand.tagline')}</p>
         <h1 id="welcome-title">{t('welcome.title')}</h1>
         <p className="welcome__lead">{t('welcome.lead')}</p>
-        {cta('top')}
-        <p className="welcome__note">{t('welcome.note')}</p>
+        <div className="welcome__cta">
+          <button
+            type="button"
+            className="button button--large welcome__google"
+            onClick={() => setSigningIn(true)}
+            data-testid="welcome-signin-top"
+          >
+            {t('welcome.signIn')}
+          </button>
+        </div>
       </section>
 
       <section className="welcome__section" aria-labelledby="welcome-why">
@@ -68,24 +63,6 @@ export function Welcome() {
         </ul>
       </section>
 
-      <section className="welcome__section welcome__trust" aria-labelledby="welcome-trust">
-        <h2 id="welcome-trust">{t('welcome.trust.title')}</h2>
-        <ul>
-          <li>{t('welcome.trust.photos')}</li>
-          <li>{t('welcome.trust.albums')}</li>
-          <li>{t('welcome.trust.never')}</li>
-        </ul>
-        {/* EV-88: what is kept, where, and for whom; read without any account or sending */}
-        <button
-          type="button"
-          className="link-button"
-          data-testid="welcome-privacy"
-          onClick={() => setPrivacy(true)}
-        >
-          {t('privacy.open')}
-        </button>
-      </section>
-
       <section className="welcome__section" aria-labelledby="welcome-family">
         <h2 id="welcome-family">{t('welcome.family.title')}</h2>
         <ul className="welcome__family">
@@ -98,10 +75,17 @@ export function Welcome() {
         </ul>
       </section>
 
-      <section className="welcome__end" aria-labelledby="welcome-end">
-        <h2 id="welcome-end">{t('home.empty.title')}</h2>
-        {cta('bottom')}
-      </section>
+      {/* EV-88, D-88: what is kept, where, and for whom; read without any account or sending */}
+      <footer className="welcome__end">
+        <button
+          type="button"
+          className="link-button"
+          data-testid="welcome-privacy"
+          onClick={() => setPrivacy(true)}
+        >
+          {t('privacy.open')}
+        </button>
+      </footer>
       {signingIn && <SignInDialog onClose={() => setSigningIn(false)} />}
       {privacy && <PrivacyDialog onClose={() => setPrivacy(false)} />}
     </main>

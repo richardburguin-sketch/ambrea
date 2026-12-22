@@ -155,19 +155,15 @@ test.describe('Lot « stockage » (2.0.0-beta.5)', () => {
     await expect(gauge.getByRole('alert')).toContainText("L'espace est presque plein");
   });
 
-  test('E2E-B5-05 the welcome page says what is kept, and « Confidentialité » tells everything (TF-B5-07)', async ({
+  test('E2E-B5-05 from the welcome page, « Confidentialité » tells everything, without an account (TF-B5-07, D-88)', async ({
     page,
   }) => {
     await signedOut(page);
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
     await page.goto('./');
-    await expect(page.getByRole('heading', { name: 'Vos souvenirs, en sécurité' })).toBeVisible();
-    await expect(
-      page.getByText(
-        'Les photos de vos albums sont gardées chez Ambrea, en Europe, dans un espace privé',
-      ),
-    ).toBeVisible();
+    // EV-116, D-88: lighter page, the policy stays one touch away at the bottom
+    await expect(page.getByRole('heading', { name: 'Vos souvenirs, en sécurité' })).toHaveCount(0);
     await page.getByTestId('welcome-privacy').click();
     const dialog = page.getByRole('dialog', { name: 'Confidentialité' });
     await expect(dialog.getByRole('heading', { level: 3 })).toHaveCount(8);

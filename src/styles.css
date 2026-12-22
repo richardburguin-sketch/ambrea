@@ -186,8 +186,12 @@ body {
   background: var(--amb-surface);
   font-weight: var(--amb-weight-bold);
 }
-.albums__shelves {
+/* A-B10-03: with large text, the two choices go one under the other instead of off the screen */
+.segmented.albums__shelves {
   margin-top: var(--amb-space-4);
+  max-width: 100%;
+  flex-wrap: wrap;
+  border-radius: var(--amb-radius-lg);
 }
 .account__actions {
   display: flex;
@@ -1232,6 +1236,8 @@ button:focus-visible {
   width: min(520px, 100%);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
+  /* A-B10-05: a field scrolled into view stops above the buttons, which stay in view */
+  scroll-padding-block: var(--amb-space-2) 104px;
   background: var(--amb-bg);
   border-radius: var(--amb-radius-lg);
   box-shadow: var(--amb-shadow-md);
@@ -1260,6 +1266,25 @@ button:focus-visible {
   padding-block: var(--amb-space-3) var(--amb-space-5);
   margin-bottom: calc(-1 * var(--amb-space-5));
   background: var(--amb-bg);
+}
+/* A-B10-05: phone keyboard open, the little height left goes to the field being filled */
+@media (max-height: 480px) {
+  .dialog-backdrop {
+    padding-block: var(--amb-space-2);
+  }
+  .dialog {
+    max-height: calc(100dvh - 16px);
+    scroll-padding-block: var(--amb-space-2) 72px;
+  }
+  .dialog__actions {
+    margin-top: var(--amb-space-2);
+    padding-block: var(--amb-space-2);
+    bottom: calc(-1 * var(--amb-space-5));
+  }
+  .feedback__message {
+    height: 5.5em;
+    min-height: 0;
+  }
 }
 .field {
   display: flex;
@@ -2418,12 +2443,6 @@ textarea.page__text--caption:focus {
 .welcome__google {
   min-width: 260px;
 }
-.welcome__note {
-  max-width: 44ch;
-  margin: var(--amb-space-3) 0 0;
-  color: var(--amb-text-muted);
-  font-size: var(--amb-text-sm);
-}
 .welcome__error {
   margin: var(--amb-space-3) 0 0;
   color: var(--amb-danger);
@@ -2472,16 +2491,6 @@ textarea.page__text--caption:focus {
   margin: 0;
   color: var(--amb-text-muted);
 }
-.welcome__trust ul {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: var(--amb-space-5) var(--amb-space-5) var(--amb-space-5) var(--amb-space-7);
-  border-radius: var(--amb-radius-lg);
-  background: var(--amb-amber-soft);
-}
-.welcome__trust li {
-  margin: var(--amb-space-2) 0;
-}
 .welcome__family {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -2501,11 +2510,8 @@ textarea.page__text--caption:focus {
 }
 .welcome__end {
   margin-top: var(--amb-space-8);
-  padding: var(--amb-space-7) var(--amb-space-5);
+  padding: var(--amb-space-5);
   border-top: 1px solid var(--amb-border);
-}
-.welcome__end h2 {
-  margin: 0;
 }
 @media (max-width: 480px) {
   .welcome {

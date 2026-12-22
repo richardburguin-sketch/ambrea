@@ -545,27 +545,20 @@
     "title": "Give your best photos the place they deserve.",
     "lead": "Ambrea turns your scattered photos into real family albums: to leaf through, to print and to pass on to the ones you love.",
     "signIn": "Sign in",
-    "note": "Your account keeps your albums, so you find them on your phone as well as on your computer.",
     "why": {
       "title": "Memories that no longer get lost",
       "gather": {
         "title": "Gather",
-        "text": "All your photos in one place, from your phone and your computer, without duplicate copies or screenshots."
+        "text": "All your photos gathered and organised in one place. And your albums follow you on all your devices: phone, tablet, computer."
       },
       "tell": {
         "title": "Tell",
-        "text": "Keep your favourites: Ambrea lays out the book for you. All that is left is to add your words."
+        "text": "Keep your favourites: Ambrea lays out the book for you. All that is left is to tell the story."
       },
       "pass": {
         "title": "Pass on",
-        "text": "Turn your photos into beautiful printed albums, made to last and to be handed down."
+        "text": "Turn your photos into beautiful printed albums, made to last and to travel through time with you."
       }
-    },
-    "trust": {
-      "title": "Your memories, kept safe",
-      "photos": "The photos of your albums are kept by Ambrea, in Europe, in a private space tied to your account. The others stay on your devices.",
-      "albums": "Your albums follow you on every screen: phone, tablet and computer.",
-      "never": "Ambrea never deletes an album without your consent."
     },
     "family": {
       "title": "Made for the whole family",

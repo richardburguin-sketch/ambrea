@@ -272,3 +272,21 @@ Textes modifiés : « Albums supprimés » (introduction) et « Confidentialité
 Test modifié (aucun supprimé) : UT-J35-15 (la base s'ouvre en version 4 au lieu de 3, données conservées).
 
 Tests modifiés (aucun supprimé) : UT-CLOUD-09 (le compte qui n'a pas sauvegardé depuis l'ancienne base en reçoit une vide) ; UT-B4-01 (« sauvegardé » une fois les photos comptées) ; l'aide E2E `cloud-helpers.ts` répond comme la sécurité par ligne (un compte ne lit que ses lignes) et connaît un second compte.
+
+## 2.0.0-beta.11 – petit lot « accueil » et anomalies de la recette B9-B10
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B11-01 | Unitaire | A-B10-02 : un album en ligne et absent ici est téléchargé, jamais marqué supprimé |
+| UT-B11-02, 04, 05 | Unitaire | A-B10-02 : une suppression faite par la personne est notée avec elle ; oubliée si l'album revient, ou une fois connue en ligne |
+| UT-B11-03 | Unitaire | A-B10-02 : un onglet reprend ce qu'un autre a créé, changé ou supprimé, et garde ce qui est plus récent chez lui |
+| UT-B11-06, 07 | Unitaire | A-B10-04 : une ligne datée après son album n'est pas reprise sans fin, et peut toujours être supprimée |
+| UT-B11-08 à 13 | Unitaire (vraie synchronisation, service simulé) | Relecture de la PR #61 : horloge en retard ; suppression hors ligne et modification ailleurs ; suppression pendant un envoi ou une relecture ; supprimé dans un onglet puis modifié dans un autre |
+| E2E-B11-01, 02, 03 | E2E | A-B10-02 : deux onglets ; album créé ici ou ailleurs gardé ; vraie suppression transmise, puis annulée |
+| E2E-B11-04 | E2E | A-B10-04 : pas de relecture en boucle |
+| E2E-B11-05, 06 | E2E (360 px) | A-B10-03 : grand texte dans « Mes albums » ; A-B10-05 : message de l'avis visible clavier ouvert |
+| E2E-B11-07 | E2E (360 px) | EV-116, D-87, D-88 : accueil allégé, FR et EN |
+
+A-B10-01 (E2E-14) : le code était bon. Les photos synthétiques, hors de Git, dataient du 15/12 sur le PC alors que leur générateur avait changé le 19/12. `npm test` et `npm run e2e` les régénèrent désormais quand le générateur change.
+
+Tests modifiés (aucun supprimé) : UT-CLOUD-01, 02, 06, 07, 08, UT-B7-02, UT-B10-03, 04 (`planSync` reçoit les suppressions faites par la personne, plus les albums connus) ; E2E-ACC-01, E2E-ACC-04, E2E-B4-01, E2E-B5-05 (un seul « Se connecter » et plus de section « Vos souvenirs, en sécurité », D-88).

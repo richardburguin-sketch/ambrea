@@ -20,7 +20,7 @@ test.describe('Lot « compte » (2.0.0-beta.4)', () => {
     });
     await page.goto('./');
     await expect(page.getByTestId('welcome-signin-top')).toHaveText('Se connecter');
-    await page.getByTestId('welcome-signin-bottom').click();
+    await page.getByTestId('welcome-signin-top').click();
     const dialog = page.getByRole('dialog', { name: 'Se connecter' });
     await expect(dialog.getByRole('button', { name: 'Continuer avec Google' })).toBeVisible();
     await expect(

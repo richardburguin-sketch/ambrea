@@ -3,7 +3,8 @@ import type { PhotoRecord } from '../library/types';
 import { setUsageProvider } from '../library/usage';
 import { appendPages, fillPhotos, removeFingerprint } from '../editor/layout';
 import type { Layout } from '../editor/types';
-import { getDb } from '../storage/db';
+import type { Removal } from '../cloud/sync';
+import { getDb, isRemovedKey, removedKey } from '../storage/db';
 import {
   ALBUM_SCHEMA_VERSION,
   ALBUM_TITLE_MAX,
@@ -25,7 +26,17 @@ interface AlbumsState {
   load(): Promise<void>;
   create(title: string, format?: AlbumFormat): Promise<Album | null>;
   rename(id: string, title: string): Promise<void>;
+  /** Deleted by the person: noted in the database, so the deletion travels online (A-B10-02) */
   remove(id: string): Promise<void>;
+  /** Deleted on another device: leaves this one, nothing to tell the server */
+  drop(id: string): Promise<void>;
+  /**
+   * Takes what another tab of this browser wrote (albums made, changed or deleted there), and
+   * returns the deletions made on this device, by album id (A-B10-02)
+   */
+  refresh(): Promise<Map<string, Removal>>;
+  /** These deletions, as `refresh` gave them, are known online: nothing left to send (A-B10-02) */
+  forgetRemovals(removals: ReadonlyMap<string, Removal>): Promise<void>;
   addPhotos(id: string, photos: PhotoRecord[]): Promise<AddResult>;
   /** Removes a photo from the album, and from every page where it was placed */
   removePhoto(id: string, fingerprint: string): Promise<void>;
@@ -60,9 +71,18 @@ export function computeUsage(albums: Album[]): Map<string, number> {
   return usage;
 }
 
-async function save(album: Album): Promise<void> {
-  await (await getDb()).put('albums', album);
+/** An album written here is wanted: a deletion made before in another tab no longer counts */
+async function save(albums: Album[]): Promise<void> {
+  const tx = (await getDb()).transaction(['albums', 'syncMemory'], 'readwrite');
+  await Promise.all([
+    ...albums.map((a) => tx.objectStore('albums').put(a)),
+    ...albums.map((a) => tx.objectStore('syncMemory').delete(removedKey(a.id))),
+    tx.done,
+  ]);
 }
+
+/** Deletions being written: a reading of the database started before them must not undo them */
+const removing = new Set<string>();
 
 export const useAlbums = create<AlbumsState>()((set, get) => {
   const commit = (albums: Album[]) => {
@@ -75,9 +95,11 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
     if (!album) return null;
     const next = change(album);
     if (!next) return album;
-    const updated = { ...next, updatedAt: Date.now() };
+    // Always after the version it changes, even when this device's clock is late: otherwise the
+    // next sync would put the previous version back
+    const updated = { ...next, updatedAt: Math.max(Date.now(), album.updatedAt + 1) };
     commit(get().albums.map((a) => (a.id === id ? updated : a)));
-    await save(updated);
+    await save([updated]);
     return updated;
   };
 
@@ -107,7 +129,7 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
         items: [],
       };
       commit([...get().albums, album]);
-      await save(album);
+      await save([album]);
       return album;
     },
 
@@ -124,8 +146,80 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
     },
 
     async remove(id) {
+      const album = get().albums.find((a) => a.id === id);
+      removing.add(id);
+      commit(get().albums.filter((a) => a.id !== id));
+      try {
+        const tx = (await getDb()).transaction(['albums', 'syncMemory'], 'readwrite');
+        // In one go: never a deletion without its note, nor a note without its deletion
+        await Promise.all([
+          tx.objectStore('albums').delete(id),
+          album &&
+            tx.objectStore('syncMemory').put({
+              userId: removedKey(id),
+              ids: [id],
+              at: album.updatedAt,
+              when: Date.now(),
+            }),
+          tx.done,
+        ]);
+      } finally {
+        removing.delete(id);
+      }
+    },
+
+    async drop(id) {
       commit(get().albums.filter((a) => a.id !== id));
       await (await getDb()).delete('albums', id);
+    },
+
+    async refresh() {
+      const db = await getDb();
+      const tx = db.transaction(['albums', 'syncMemory']);
+      const [stored, memory] = await Promise.all([
+        tx.objectStore('albums').getAll(),
+        tx.objectStore('syncMemory').getAll(),
+        tx.done,
+      ]);
+      const removed = new Map<string, Removal>();
+      for (const { userId, ids, at, when } of memory)
+        if (isRemovedKey(userId) && ids[0]) removed.set(ids[0], { version: at, when: when ?? at });
+      // Another account's data was opened meanwhile (A-B-04): nothing read here is for it
+      if ((await getDb()) !== db) return removed;
+      const mine = new Map(get().albums.map((a) => [a.id, a]));
+      let changed = false;
+      for (const album of stored) {
+        const here = mine.get(album.id);
+        if (removing.has(album.id) || (here && here.updatedAt >= album.updatedAt)) continue;
+        mine.set(album.id, withFormat(album));
+        changed = true;
+      }
+      const inDb = new Set(stored.map((a) => a.id));
+      for (const [id, { version }] of removed) {
+        // Written again after the deletion: the album is wanted
+        if (inDb.has(id)) {
+          removed.delete(id);
+          continue;
+        }
+        const here = mine.get(id);
+        if (!here || here.updatedAt > version) continue;
+        mine.delete(id);
+        changed = true;
+      }
+      if (changed) commit([...mine.values()]);
+      return removed;
+    },
+
+    async forgetRemovals(removals) {
+      if (removals.size === 0) return;
+      const tx = (await getDb()).transaction('syncMemory', 'readwrite');
+      for (const [id, { version, when }] of removals) {
+        const note = await tx.store.get(removedKey(id));
+        // Deleted again since: that deletion is not sent yet
+        if (note && note.at === version && (note.when ?? note.at) === when)
+          await tx.store.delete(removedKey(id));
+      }
+      await tx.done;
     },
 
     async addPhotos(id, photos) {
@@ -179,11 +273,10 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
         const local = byId.get(album.id);
         return !local || album.updatedAt > local.updatedAt;
       });
+      if (written.length === 0) return 0;
       for (const album of written) byId.set(album.id, album);
       commit([...byId.values()]);
-      const db = await getDb();
-      const tx = db.transaction('albums', 'readwrite');
-      await Promise.all([...written.map((a) => tx.store.put(a)), tx.done]);
+      await save(written);
       return written.length;
     },
   };
