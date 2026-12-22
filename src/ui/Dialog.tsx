@@ -16,6 +16,10 @@ interface DialogProps {
   /** Element to give the focus back to on close (default: the element that opened it) */
   returnFocusTo?: React.RefObject<HTMLElement | null>;
   testId?: string;
+  /** Takes the whole screen (step by step, D-98): what is under stays as it was */
+  fullScreen?: boolean;
+  /** Above the title: progress of a step by step */
+  header?: ReactNode;
 }
 
 /**
@@ -30,6 +34,8 @@ export function Dialog({
   initialFocus,
   returnFocusTo,
   testId,
+  fullScreen = false,
+  header,
 }: DialogProps) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -97,16 +103,17 @@ export function Dialog({
   // stack above a window, whatever their own stacking
   return createPortal(
     // A click outside does not close it: a name being typed is never lost by accident
-    <div className="dialog-backdrop">
+    <div className={`dialog-backdrop${fullScreen ? ' dialog-backdrop--full' : ''}`}>
       <div
         ref={ref}
-        className="dialog"
+        className={`dialog${fullScreen ? ' dialog--full' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
         data-testid={testId}
       >
+        {header}
         <h2 id={titleId} className="dialog__title">
           {title}
         </h2>

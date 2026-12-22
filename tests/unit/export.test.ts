@@ -209,6 +209,20 @@ describe('Export files', () => {
     expect(w.pages.emptyPages).toBe(layout.pages.length - 2);
     // A blank page is not also counted box by box
     expect(w.emptySlots).toBe(0);
+    // UT-B16-01 (D-97): each place concerned, with its photo, its slot and the other page
+    expect(w.items.filter((i) => i.kind === 'duplicates')).toEqual([
+      expect.objectContaining({
+        page: last,
+        slot: free,
+        fingerprint: fp(1),
+        other: expect.any(Number),
+      }),
+    ]);
+    expect(w.items.filter((i) => i.kind === 'emptyPages').map((i) => i.page)).toEqual([
+      layout.pages.length - 2,
+      layout.pages.length - 1,
+    ]);
+    expect(w.items.map((i) => i.page)).toEqual(w.items.map((i) => i.page).sort((a, b) => a - b));
   });
 
   it('UT-J4-07 PDF: one page per image, print boxes, no personal metadata', async () => {

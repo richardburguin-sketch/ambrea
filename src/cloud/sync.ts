@@ -10,6 +10,8 @@ export interface RemoteAlbum {
   deleted: boolean;
   /** Erased for good (D-73): an empty trace, so every device removes it and none sends it back */
   erased?: boolean;
+  /** When the service saw it deleted (D-99); only read for « Albums supprimés » */
+  deleted_at?: string | null;
 }
 
 /** An album deleted by the person on this device (A-B10-02) */

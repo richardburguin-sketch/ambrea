@@ -342,6 +342,10 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-96 | 22/12/2026 | Cloud plein : Ambrea continue de fonctionner, la photo nouvelle reste sur l'appareil et c'est signalé. Accès refusé : miniatures seules, « Mon compte » dit comment débloquer. Les copies déjà chez Ambrea sont effacées au passage à Google Drive, sans reprise | Richard le 22/12 ; annule la reprise prévue par EV-98 |
 | D-97 | 22/12/2026 | Avant l'export, un avertissement qui montre uniquement les photos concernées | Richard le 22/12 ; EV-93 |
 | D-98 | 22/12/2026 | Export en pas à pas (piste C) : vérifier les photos concernées, choisir livre ou PDF, puis récupérer le fichier avec la marche à suivre chez l'imprimeur | Choix de Richard le 22/12 ; pourra accueillir d'autres options d'impression ; EV-93, D-67 |
+| D-99 | 22/12/2026 | Un album supprimé est gardé **30 jours**, puis supprimé définitivement par le service, avec les copies de ses photos qu'aucun autre album n'utilise. C'est dit avant de supprimer et dans « Albums supprimés » (date d'effacement). **Revient sur D-41 et D-70** pour les albums supprimés ; un album non supprimé n'est jamais effacé | Choix de Richard le 22/12 ; le délai est compté par le service, jamais par l'horloge d'un appareil |
+| D-100 | 22/12/2026 | Jalons par lots : deux ou trois jalons développés d'affilée, une recette et une fiche communes (harnais § 1 bis) | Demande de Richard le 22/12 après le lot beta.13 à beta.15 |
+| D-101 | 22/12/2026 | « Ajouter des photos » : piste A, avec un mois de début et un mois de fin sur une ligne et « Ajouter mes coups de cœur sur la période » (EV-123). Pages sur téléphone : piste A, on voit et on déplace la double page (EV-124) | Choix de Richard le 22/12 sur maquettes |
+| D-102 | 22/12/2026 | Quatrième de couverture : une photo et un texte facultatifs, titre sur la tranche (EV-125), après l'export | Choix de Richard le 22/12 sur maquette |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

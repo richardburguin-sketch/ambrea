@@ -2,7 +2,7 @@
 
 *v2 (19/12/2026, EV-46) : la liste de contrôle d'une page par étape est dans `harnais-liste-de-controle.md` ; ce document garde le détail et les raisons.*
 
-*v1.9 – 22/12/2026 – Richard Burguin et Claude (v1.9 : cas « deux onglets », nettoyage du compte de test ; v1.8 : recette utilisatrice d'abord, D-26 ; fiche cliquable et relève des retours, EV-49 ; téléphone dédié au banc, D-36 ; boîte de recette dédiée, D-37. refonte compacte faite en v2, EV-46)*
+*v1.10 – 22/12/2026 – Richard Burguin et Claude (v1.10 : jalons par lots avec une recette et une fiche communes, D-100 ; v1.9 : cas « deux onglets », nettoyage du compte de test ; v1.8 : recette utilisatrice d'abord, D-26 ; fiche cliquable et relève des retours, EV-49 ; téléphone dédié au banc, D-36 ; boîte de recette dédiée, D-37. refonte compacte faite en v2, EV-46)*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
@@ -19,7 +19,21 @@ Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il
 | 7 | **Rendre compte** : rapport de campagne (modèle fourni), court : tableau des cas, anomalies, indicateurs | Claude | `docs/tests/rapports/rapport-AAAA-MM-JJ-….md` |
 | 8 | **Clore** : contrôle visuel ou d'usage par Richard (RM), retours de sa femme pour un jalon visible, **rétrospective de 5 minutes** (§ 9), indicateurs (§ 7), mise à jour de `docs/TRAJECTOIRE.md`, `docs/ETAT.md` et du cahier des charges (§ Avancement) ; **puis seulement** : deck Trajectoire régénéré et copie de lecture du Drive rafraîchie | Richard valide (son « OK » clôt le jalon), Claude met à jour | Jalon marqué « Livré » |
 
-Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suivant démarre ensuite (étape 1), sauf demande contraire de Richard.
+Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Les jalons avancent **par lots** (§ 1 bis) : les étapes 1 à 4 se font jalon par jalon, les étapes 5 à 8 une seule fois pour le lot.
+
+### 1 bis. Jalons par lots (v1.10, D-100)
+
+Fonctionnement normal depuis les 2.0.0-beta.13 à beta.15 : Claude développe **deux ou trois jalons d'affilée**, puis Richard recette le tout avec **une seule fiche**.
+
+| Moment | Règle |
+|---|---|
+| **Composer le lot** | 3 jalons au plus, dont **toutes les décisions sont prises**. Un sujet qui attend un choix de Richard va au lot suivant ; Claude prépare ses maquettes pendant le développement. Claude annonce le contenu du lot avant de coder |
+| **Développer** | Un jalon = une version, une campagne TF écrite avant le code, une branche empilée sur la précédente, une PR |
+| **Relire** | Une relecture hors contexte pour le lot, jalon par jalon ; les corrections vont dans la dernière PR |
+| **Mettre en ligne** | **Un seul accord de Richard** pour le lot, PR fusionnées dans l'ordre. Toute action sur la base de données (migration) est nommée dans cette demande |
+| **Recetter** | Claude déroule les campagnes du lot sur le banc, puis une **fiche commune** : 3 missions, 15 minutes au plus, qui couvre les nouveautés visibles de chaque version |
+| **Clore** | Un rapport, une rétrospective, une clôture pour le lot. **Le lot suivant n'est pas mis en ligne avant le retour de la fiche** ; il peut être développé en attendant |
+| **Exceptions** | Une anomalie majeure sort du lot et passe tout de suite par la voie rapide (§ 10.1). Un jalon qui touche aux photos d'origine ou au rangement dans les clouds est recetté seul |
 
 ## 2. Définition de « terminé »
 
@@ -81,7 +95,7 @@ Une page, suivie sans Claude, remise à Richard pour sa femme :
 
 ### 3 quater. Rythme et alerte
 
-On avance au fil des disponibilités de Richard. **Un jalon ne démarre qu'une fois le précédent clos avec la note de la testeuse, et aucun jalon n'est clos « avec réserves »** : une réserve devient une anomalie datée, sinon le jalon reste ouvert (D-26). **Claude alerte et propose de ralentir le développement au profit du test** dès que : une recette prend du retard sur les livraisons, des anomalies majeures reviennent, ou le registre des évolutions grossit plus vite qu'il ne se vide.
+On avance au fil des disponibilités de Richard. **Un lot n'est mis en ligne qu'une fois le précédent recetté avec sa fiche (§ 1 bis), et aucun jalon n'est clos « avec réserves »** : une réserve devient une anomalie datée, sinon le jalon reste ouvert (D-26). **Claude alerte et propose de ralentir le développement au profit du test** dès que : une recette prend du retard sur les livraisons, des anomalies majeures reviennent, ou le registre des évolutions grossit plus vite qu'il ne se vide.
 
 ### 3 quinquies. Banc de recette Linux (v1.6)
 
@@ -167,6 +181,7 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 15/12/2026 | J4 (clôture) | Blurb non conforme découvert à la recette RM-04 (D-25), après le développement | Au cadrage, les exigences publiées d'un tiers sont vérifiées et écrites dans la campagne TF avant le code (§ 1, étape 1) | v1.7 |
 | 15/12/2026 | Bilan | Recette utilisatrice en retard sur les livraisons (une fiche, 3,3/5, pour 7 versions) ; anomalies majeures vues seulement sur un vrai appareil ; harnais qui s'allonge | Recette d'abord et sans réserve (D-26), fiche cliquable et relève des retours (EV-49), téléphone dédié au banc (D-36), boîte de recette dédiée (D-37) ; puis harnais v2 compact (EV-46), E2E conditions réelles (EV-43), jeux de recette (EV-44), indicateurs téléphone (EV-45) | v1.8 |
 | 22/12/2026 | 2.0.0-beta.11 | Perte d'albums avec deux onglets ouverts, couverte par aucun test ni aucune campagne ; albums de test qui s'accumulent dans le compte de recette | Cas « deux onglets » dans la recette de toute version qui touche à la sauvegarde ; nettoyage du compte de test à la fin de chaque campagne (§ 3) | v1.9 |
+| 22/12/2026 | 2.0.0-beta.13 à beta.15 | Trois jalons développés d'affilée avec une seule recette : moins d'allers-retours, un seul accord, une fiche de 12 minutes au lieu de trois. Une étape de la fiche est restée sans réponse (mission 2 trop longue) | Jalons par lots, fonctionnement normal (§ 1 bis) ; missions de 3 étapes au plus, une action par étape | v1.10 |
 
 ## 10. Mode économe (v1.3)
 

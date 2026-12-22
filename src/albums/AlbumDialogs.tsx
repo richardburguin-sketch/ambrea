@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { dedupePhotos, isHidden, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import { useTranslation } from 'react-i18next';
+import { useAccount } from '../cloud/account';
 import { Dialog } from '../ui/Dialog';
 import { cleanTitle } from './store';
 import { ALBUM_FORMATS, ALBUM_NAME_INPUT_MAX, type AlbumFormat } from './types';
@@ -249,6 +250,7 @@ interface DeleteDialogProps {
 /** Simple confirmation (decision J2): the photos themselves are never touched. */
 export function DeleteAlbumDialog({ title, onConfirm, onClose }: DeleteDialogProps) {
   const { t } = useTranslation();
+  const online = useAccount((state) => state.status === 'signedIn');
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (
     <Dialog
@@ -273,6 +275,8 @@ export function DeleteAlbumDialog({ title, onConfirm, onClose }: DeleteDialogPro
       }
     >
       <p>{t('albums.delete.text')}</p>
+      {/* D-99: said before deleting, as the album then goes for good */}
+      {online && <p>{t('albums.delete.thirtyDays')}</p>}
     </Dialog>
   );
 }

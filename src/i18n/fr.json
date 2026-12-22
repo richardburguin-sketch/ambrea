@@ -171,20 +171,19 @@
     "saved": "Enregistré."
   },
   "export": {
-    "title": "Exporter l'album",
-    "kindLabel": "Que voulez-vous obtenir ?",
+    "kindLabel": "Que voulez-vous faire ?",
     "kinds": {
       "print": {
-        "title": "Faire imprimer un livre",
-        "help": "PDF pour l'imprimeur, avec le fond perdu qu'il demande."
+        "title": "Un livre imprimé",
+        "help": "PDF pour l'imprimeur : un fichier à déposer sur son site."
       },
       "jpg": {
         "title": "Images JPG page par page",
         "help": "Pour les imprimeurs qui ne prennent pas de PDF. Toutes les pages dans un seul fichier .zip."
       },
       "share": {
-        "title": "Envoyer à la famille",
-        "help": "PDF à partager, léger, à envoyer par e-mail."
+        "title": "Un PDF pour la famille",
+        "help": "PDF à partager, léger, à envoyer par e-mail ou message."
       }
     },
     "profileLabel": "Imprimeur",
@@ -197,33 +196,27 @@
     "unavailable": "Cet imprimeur ne propose pas de livre de ce format. Choisissez « Autre imprimeur (générique) ».",
     "colophon": "Ajouter la mention « {{colophon}} » en bas de la dernière page",
     "warnings": {
-      "lowQuality_one": "{{count}} photo risque d'être floue à l'impression.",
-      "lowQuality_other": "{{count}} photos risquent d'être floues à l'impression.",
-      "emptySlots_one": "{{count}} case est vide : elle restera blanche.",
-      "emptySlots_other": "{{count}} cases sont vides : elles resteront blanches.",
-      "goTo": "Voir la page concernée",
-      "duplicates_one": "{{count}} photo est placée deux fois dans le livre.",
-      "duplicates_other": "{{count}} photos sont placées deux fois dans le livre.",
-      "emptyPages_one": "{{count}} page est vide : elle sera blanche dans le livre.",
-      "emptyPages_other": "{{count}} pages sont vides : elles seront blanches dans le livre.",
       "goToPage": "Voir la page {{number}}"
     },
-    "start": "Exporter",
+    "start": "Créer le fichier",
     "cancel": "Arrêter l'export",
-    "close": "Fermer",
     "preparing": "Préparation…",
     "progress": "Page {{done}} sur {{total}}",
     "done": {
       "title": "Votre fichier est prêt.",
-      "file": "Il se trouve dans vos téléchargements : {{name}} ({{size}} Mo).",
       "reduced_one": "{{count}} photo vient d'un aperçu réduit, car son dossier d'origine n'était pas accessible : elle sera moins nette.",
       "reduced_other": "{{count}} photos viennent d'un aperçu réduit, car leur dossier d'origine n'était pas accessible : elles seront moins nettes.",
       "tooLarge": "Ce fichier dépasse la taille acceptée par l'imprimeur. Essayez avec moins de pages.",
-      "coverApart": "L'imprimeur vous demandera aussi la couverture, à part.",
       "cover": "Télécharger la couverture (JPG)",
       "missing_one": "{{count}} photo est introuvable (ni le fichier ni son aperçu) : sa case est restée blanche.",
       "missing_other": "{{count}} photos sont introuvables (ni le fichier ni leur aperçu) : leurs cases sont restées blanches.",
-      "open": "Ouvrir le PDF"
+      "open": "Ouvrir le PDF",
+      "where": "{{size}} Mo, dans vos téléchargements.",
+      "next": "Et maintenant ?",
+      "goSaal": "Allez sur le site de Saal Digital.",
+      "goPrinter": "Allez sur le site de votre imprimeur.",
+      "dropFile": "Déposez ce fichier : ce sont les pages intérieures.",
+      "dropCover": "Déposez aussi la couverture, à part."
     },
     "error": "L'export n'a pas pu aller au bout. Réessayez ; si cela recommence, rechargez la page.",
     "files": {
@@ -239,7 +232,37 @@
     "remaining_other": "Environ {{count}} minutes restantes",
     "stopping": "Arrêt en cours…",
     "colophonShare": "La mention « {{colophon}} » figure toujours en bas de la dernière page du PDF à partager.",
-    "printerSummary": "Imprimeur : {{printer}} (changer)"
+    "printerSummary": "Imprimeur : {{printer}} (changer)",
+    "step": "Étape {{step}} sur {{total}}",
+    "leave": "Annuler",
+    "back": "Retour",
+    "next": "Continuer",
+    "finish": "Terminer",
+    "other": "Autres formats (images page par page)",
+    "preparingTitle": "Création du fichier…",
+    "check": {
+      "title_one": "Un endroit à vérifier",
+      "title_other": "{{count}} endroits à vérifier",
+      "lead": "Le reste du livre est prêt. Vous pouvez aussi continuer sans rien changer.",
+      "lowQuality": {
+        "title": "Page {{page}} : photo peut-être floue",
+        "help": "Elle est trop petite pour cette case."
+      },
+      "duplicates": {
+        "title": "Page {{page}} : photo en double",
+        "help": "Elle est aussi page {{other}}."
+      },
+      "emptySlots": {
+        "title_one": "Page {{page}} : une case vide",
+        "title_other": "Page {{page}} : {{count}} cases vides",
+        "help_one": "Elle restera blanche.",
+        "help_other": "Elles resteront blanches."
+      },
+      "emptyPages": {
+        "title": "Page {{page}} : page vide",
+        "help": "Elle sera blanche dans le livre."
+      }
+    }
   },
   "albums": {
     "title": "Mes albums",
@@ -263,6 +286,7 @@
       "button": "Supprimer l'album",
       "title": "Supprimer l'album « {{title}} » ?",
       "text": "Vos photos ne seront pas touchées : seul cet album et le choix de ses photos seront effacés.",
+      "thirtyDays": "Vous avez ensuite 30 jours pour le restaurer, depuis « Mon compte ». Après, il est supprimé définitivement.",
       "confirm": "Supprimer"
     },
     "album": {
@@ -520,7 +544,7 @@
       "offline": "Hors ligne : vos albums seront sauvegardés dès le retour de la connexion.",
       "error": "La sauvegarde en ligne n'a pas abouti. Vos albums sont bien gardés sur cet appareil."
     },
-    "promise": "Ambrea ne supprime jamais un album sans votre accord. Connecté, un album que vous supprimez disparaît de vos appareils mais reste gardé en ligne.",
+    "promise": "Ambrea ne supprime jamais un album sans votre accord. Un album que vous supprimez est encore gardé 30 jours en ligne, au cas où vous changeriez d'avis.",
     "storage": {
       "label": "Espace utilisé par les photos de vos albums",
       "used": "Photos de vos albums : {{used}} Mo utilisés sur {{total}} Mo.",
@@ -660,7 +684,7 @@
     },
     "delete": {
       "title": "Supprimer",
-      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, avec ses photos, jusqu'à ce que vous le supprimiez définitivement depuis « Mon compte › Voir les albums supprimés » : son contenu est alors effacé, et seule une trace vide reste, pour prévenir vos autres appareils. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
+      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé est gardé 30 jours en ligne, avec ses photos, puis supprimé définitivement ; vous pouvez le faire avant depuis « Mon compte › Voir les albums supprimés ». Son contenu est alors effacé, et seule une trace vide reste, pour prévenir vos autres appareils. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
     },
     "beta": {
       "title": "Version de démonstration",
@@ -678,7 +702,8 @@
   "deleted": {
     "title": "Albums supprimés",
     "close": "Fermer",
-    "intro": "Un album supprimé reste gardé en ligne, avec ses photos. Vous pouvez le faire revenir à tout moment, ou le supprimer définitivement pour libérer de l'espace.",
+    "until": "Supprimé définitivement le {{date}}",
+    "intro": "Un album supprimé est gardé 30 jours, avec ses photos : vous pouvez le faire revenir. Ensuite, il est supprimé définitivement.",
     "loading": "Chargement…",
     "empty": "Aucun album supprimé.",
     "when_one": "Supprimé le {{date}} · {{count}} photo",
@@ -696,6 +721,16 @@
       "text": "L'album sera effacé d'Ambrea, sur tous vos appareils, avec les copies de ses photos qu'aucun autre album n'utilise. C'est irréversible : vous ne pourrez plus le restaurer. Les photos d'origine restent sur vos appareils.",
       "cancel": "Annuler",
       "erase": "Supprimer définitivement"
+    },
+    "all": {
+      "restore": "Tout restaurer ({{count}})",
+      "erase": "Tout supprimer définitivement",
+      "restoreDone_one": "{{count}} album est de retour.",
+      "restoreDone_other": "{{count}} albums sont de retour.",
+      "eraseDone_one": "{{count}} album est supprimé définitivement.",
+      "eraseDone_other": "{{count}} albums sont supprimés définitivement.",
+      "confirmTitle": "Supprimer définitivement ces {{count}} albums ?",
+      "confirmText": "Ils seront effacés d'Ambrea, sur tous vos appareils, avec les copies de leurs photos qu'aucun autre album n'utilise. C'est irréversible. Les photos d'origine restent sur vos appareils."
     }
   }
 }

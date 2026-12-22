@@ -1172,9 +1172,11 @@ export function EditorView({ id }: { id: string }) {
             album={{ ...album, layout }}
             byFingerprint={byFingerprint}
             onClose={() => setDialog(null)}
-            onGoToPage={(pageIndex) => {
+            onGoToPage={(pageIndex, slot) => {
               setDialog(null);
               goSpread(spreadOfPage(pageIndex));
+              // The photo itself, with « Changer la photo » at hand (D-97)
+              if (slot !== undefined) setSelected({ page: pageIndex, slot });
             }}
           />
         )}

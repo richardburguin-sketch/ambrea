@@ -171,20 +171,19 @@
     "saved": "Saved."
   },
   "export": {
-    "title": "Export the album",
-    "kindLabel": "What would you like to get?",
+    "kindLabel": "What would you like to do?",
     "kinds": {
       "print": {
-        "title": "Have a book printed",
-        "help": "PDF for the printer, with the bleed it asks for."
+        "title": "A printed book",
+        "help": "PDF for the printer: a file to upload on their site."
       },
       "jpg": {
         "title": "JPG images, page by page",
         "help": "For printers that do not take PDF. All pages in a single .zip file."
       },
       "share": {
-        "title": "Send to the family",
-        "help": "PDF to share, light, to send by e-mail."
+        "title": "A PDF for the family",
+        "help": "PDF to share, light, to send by e-mail or message."
       }
     },
     "profileLabel": "Printer",
@@ -197,33 +196,27 @@
     "unavailable": "This printer has no book in this format. Choose “Other printer (generic)”.",
     "colophon": "Add “{{colophon}}” at the bottom of the last page",
     "warnings": {
-      "lowQuality_one": "{{count}} photo may look blurry once printed.",
-      "lowQuality_other": "{{count}} photos may look blurry once printed.",
-      "emptySlots_one": "{{count}} slot is empty: it will stay white.",
-      "emptySlots_other": "{{count}} slots are empty: they will stay white.",
-      "goTo": "Show the page",
-      "duplicates_one": "{{count}} photo is placed twice in the book.",
-      "duplicates_other": "{{count}} photos are placed twice in the book.",
-      "emptyPages_one": "{{count}} page is empty: it will be blank in the book.",
-      "emptyPages_other": "{{count}} pages are empty: they will be blank in the book.",
       "goToPage": "See page {{number}}"
     },
-    "start": "Export",
+    "start": "Create the file",
     "cancel": "Stop the export",
-    "close": "Close",
     "preparing": "Getting ready…",
     "progress": "Page {{done}} of {{total}}",
     "done": {
       "title": "Your file is ready.",
-      "file": "You will find it in your downloads: {{name}} ({{size}} MB).",
       "reduced_one": "{{count}} photo comes from a small preview, as its original folder was not reachable: it will be less sharp.",
       "reduced_other": "{{count}} photos come from a small preview, as their original folder was not reachable: they will be less sharp.",
       "tooLarge": "This file is bigger than the printer accepts. Try with fewer pages.",
-      "coverApart": "The printer will also ask for the cover, separately.",
       "cover": "Download the cover (JPG)",
       "missing_one": "{{count}} photo could not be found (neither the file nor its preview): its slot stayed white.",
       "missing_other": "{{count}} photos could not be found (neither the file nor their preview): their slots stayed white.",
-      "open": "Open the PDF"
+      "open": "Open the PDF",
+      "where": "{{size}} MB, in your downloads.",
+      "next": "What now?",
+      "goSaal": "Go to the Saal Digital website.",
+      "goPrinter": "Go to your printer's website.",
+      "dropFile": "Upload this file: these are the inside pages.",
+      "dropCover": "Upload the cover too, separately."
     },
     "error": "The export could not finish. Please try again; if it happens again, reload the page.",
     "files": {
@@ -239,7 +232,37 @@
     "remaining_other": "About {{count}} minutes left",
     "stopping": "Stopping…",
     "colophonShare": "The “{{colophon}}” mention is always at the bottom of the last page of the PDF to share.",
-    "printerSummary": "Printer: {{printer}} (change)"
+    "printerSummary": "Printer: {{printer}} (change)",
+    "step": "Step {{step}} of {{total}}",
+    "leave": "Cancel",
+    "back": "Back",
+    "next": "Continue",
+    "finish": "Done",
+    "other": "Other formats (images, page by page)",
+    "preparingTitle": "Creating the file…",
+    "check": {
+      "title_one": "One place to check",
+      "title_other": "{{count}} places to check",
+      "lead": "The rest of the book is ready. You can also go on without changing anything.",
+      "lowQuality": {
+        "title": "Page {{page}}: photo may look blurry",
+        "help": "It is too small for this slot."
+      },
+      "duplicates": {
+        "title": "Page {{page}}: photo used twice",
+        "help": "It is also on page {{other}}."
+      },
+      "emptySlots": {
+        "title_one": "Page {{page}}: one empty slot",
+        "title_other": "Page {{page}}: {{count}} empty slots",
+        "help_one": "It will stay white.",
+        "help_other": "They will stay white."
+      },
+      "emptyPages": {
+        "title": "Page {{page}}: empty page",
+        "help": "It will be blank in the book."
+      }
+    }
   },
   "albums": {
     "title": "My albums",
@@ -263,6 +286,7 @@
       "button": "Delete the album",
       "title": "Delete the album “{{title}}”?",
       "text": "Your photos will not be touched: only this album and its choice of photos will be erased.",
+      "thirtyDays": "You then have 30 days to restore it, from « My account ». After that, it is deleted for good.",
       "confirm": "Delete"
     },
     "album": {
@@ -520,7 +544,7 @@
       "offline": "Offline: your albums will be saved as soon as the connection is back.",
       "error": "The online save did not go through. Your albums are safe on this device."
     },
-    "promise": "Ambrea never deletes an album without your consent. Signed in, an album you delete goes from your devices but stays kept online.",
+    "promise": "Ambrea never deletes an album without your consent. An album you delete is still kept online for 30 days, in case you change your mind.",
     "storage": {
       "label": "Room used by the photos of your albums",
       "used": "Photos of your albums: {{used}} MB used out of {{total}} MB.",
@@ -660,7 +684,7 @@
     },
     "delete": {
       "title": "Deleting",
-      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, until you delete it for good from « My account › See the deleted albums »: its content is then erased, and only an empty trace stays, to tell your other devices. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
+      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album is kept online for 30 days, with its photos, then deleted for good; you can do it earlier from « My account › See the deleted albums ». Its content is then erased, and only an empty trace stays, to tell your other devices. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
     },
     "beta": {
       "title": "Demonstration version",
@@ -678,7 +702,8 @@
   "deleted": {
     "title": "Deleted albums",
     "close": "Close",
-    "intro": "A deleted album stays kept online, with its photos. You can bring it back at any time, or delete it for good to free some room.",
+    "until": "Deleted for good on {{date}}",
+    "intro": "A deleted album is kept for 30 days, with its photos: you can bring it back. After that, it is deleted for good.",
     "loading": "Loading…",
     "empty": "No deleted album.",
     "when_one": "Deleted on {{date}} · {{count}} photo",
@@ -696,6 +721,16 @@
       "text": "The album will be erased from Ambrea, on all your devices, with the copies of its photos that no other album uses. This cannot be undone: you will not be able to restore it. The original photos stay on your devices.",
       "cancel": "Cancel",
       "erase": "Delete for good"
+    },
+    "all": {
+      "restore": "Restore all ({{count}})",
+      "erase": "Delete all for good",
+      "restoreDone_one": "{{count}} album is back.",
+      "restoreDone_other": "{{count}} albums are back.",
+      "eraseDone_one": "{{count}} album is deleted for good.",
+      "eraseDone_other": "{{count}} albums are deleted for good.",
+      "confirmTitle": "Delete these {{count}} albums for good?",
+      "confirmText": "They will be erased from Ambrea, on all your devices, with the copies of their photos that no other album uses. This cannot be undone. The original photos stay on your devices."
     }
   }
 }

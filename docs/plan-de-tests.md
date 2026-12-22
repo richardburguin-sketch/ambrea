@@ -339,3 +339,17 @@ Tests modifiés (aucun supprimé) : E2E-J4-01 (format choisi sur la page de l'al
 | E2E-B15-02 | E2E | A-B12-03 : focus au clavier quand « Réessayer » finit hors ligne |
 
 Aucun test modifié sur le fond : le service simulé répond maintenant par paquets (`tests/service.ts`).
+
+## 2.0.0-beta.16 – export en pas à pas
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B16-01 | Unitaire (dans UT-EXP-22) | D-97 : chaque endroit à vérifier, avec sa photo, sa case et l'autre page d'un doublon |
+| E2E-B16-01 | E2E (360 px) | D-98 : les trois étapes, « Retour » d'une étape à la fois, mise en page intacte, texte à 150 %, accessibilité |
+| E2E-B16-02 | E2E | PDF pour la famille : deux ou trois étapes selon le livre, fin sans la marche à suivre de l'imprimeur |
+| E2E-B16-03 | E2E | EV-122, D-99 : tout restaurer, tout supprimer après confirmation, 30 jours annoncés |
+| E2E-B16-04 | E2E (360 px) | A-B15-01 : le mois se lit en entier, texte à 130 % compris |
+
+La règle des 30 jours (migration `20261222160000`) a été essayée sur une base Postgres à part : effacement après 31 jours et pas après 29, date impossible à fausser depuis un appareil.
+
+Tests modifiés (aucun supprimé) : ceux de l'export dans `export`, `b6`, `j35`, `j48` et `heic` suivent les étapes et les nouveaux libellés (D-98).
