@@ -48,9 +48,17 @@ function allPlaced(layout: Layout): string[] {
 
 describe('page templates', () => {
   // UT-J3-01
-  it('offers 6 templates whose boxes stay on the page and never overlap', () => {
+  it('offers 7 templates, back cover included (EV-125), whose boxes stay on the page and never overlap', () => {
     expect(Object.keys(TEMPLATES).sort()).toEqual(
-      ['cover', 'grid-4', 'large-small', 'single-caption', 'single-full', 'two-side'].sort(),
+      [
+        'back',
+        'cover',
+        'grid-4',
+        'large-small',
+        'single-caption',
+        'single-full',
+        'two-side',
+      ].sort(),
     );
     expect(INSIDE_TEMPLATES).toHaveLength(5);
     expect(TEMPLATES.cover.texts.map((t) => t.role)).toEqual(['title']);

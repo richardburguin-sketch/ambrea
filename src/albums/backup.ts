@@ -1,5 +1,6 @@
 import { TEMPLATES, clampCrop, emptyPage } from '../editor/layout';
 import {
+  BACK,
   MAX_TEXT,
   type Layout,
   type Page,
@@ -103,7 +104,8 @@ function parsePage(value: unknown, index: number, items: Set<string>, seen: Set<
   )
     throw new BackupError('page');
   const template = value.template as TemplateId;
-  if ((index === 0) !== (template === 'cover')) throw new BackupError('page template');
+  if ((index === 0) !== (template === 'cover') || (index === BACK) !== (template === 'back'))
+    throw new BackupError('page template');
   const model = TEMPLATES[template];
   const slots = Array.isArray(value.slots) ? value.slots : [];
   const texts = Array.isArray(value.texts) ? value.texts : [];
@@ -135,7 +137,12 @@ function parseLayout(value: unknown, items: Set<string>): Layout | undefined {
   });
   // Inside pages come by two
   if ((pages.length - 1) % 2 === 1) pages.push(emptyPage('single-caption'));
-  return { pages };
+  // Back cover (EV-125): absent on older albums
+  const back =
+    value.back === undefined || value.back === null
+      ? undefined
+      : parsePage(value.back, BACK, items, seen);
+  return { pages, ...(back ? { back } : {}) };
 }
 
 function parseAlbum(value: unknown): Album {

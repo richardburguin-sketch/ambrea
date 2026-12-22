@@ -59,6 +59,7 @@
 | 2.0.0-beta.15 | Solidité de la sauvegarde | Lecture en ligne par paquets, au-delà de 1 000 albums ou photos, et un seul onglet qui enregistre à la fois (EV-73, EV-15) ; A-B12-02, A-B12-03 | En ligne le 22/12 (PR #67), recettée (rapport B12-B15) |
 | 2.0.0-beta.16 | Export en pas à pas | « Imprimer ou partager » en trois étapes : vérifier les photos concernées, choisir, récupérer le fichier (EV-93, D-98) ; « Tout restaurer », « Tout supprimer définitivement », effacement après 30 jours (EV-122, D-99) ; A-B15-01 | Développée le 22/12 ; lot beta.16 à beta.18 (D-100) |
 | 2.0.0-beta.17 | Ajouter et déplacer | « Ajouter des photos » : période par mois sur une ligne, coups de cœur de la période, haut qui se réduit, bouton d'ajout toujours visible (EV-123) ; pages vues et déplacées par deux sur téléphone (EV-124) (D-101) | Développée le 22/12 ; lot beta.16 à beta.18 (D-100) |
+| 2.0.0-beta.18 | Dos du livre et tranche | Photo et texte facultatifs au dos, titre sur la tranche, vus à plat dans l'éditeur (EV-125, D-102) ; couverture d'un seul tenant aux mesures de Saal pour le 19 × 19 | Développée le 22/12 ; lot beta.16 à beta.18 (D-100) |
 
 ## Registre des évolutions
 
@@ -239,15 +240,16 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-122 | « Albums supprimés » : « Tout restaurer » et « Tout supprimer définitivement » ; dire combien de temps un album supprimé est gardé (aujourd'hui : sans limite, D-41) | Richard (22/12, fiche B15) | 2.0.0-beta.16 | Développée (E2E-B16-03 ; règle de la base essayée à part) ; 30 jours, D-99 |
 | EV-123 | « Ajouter des photos » : annuler, filtrer du… au…, coups de cœur de la période seulement, menu qui se réduit en descendant | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Développée (E2E-B17-01, 02) |
 | EV-124 | Déplacer les pages sur téléphone : voir la double page, ou déplacer page par page (hésitation TF-B14-06) | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Développée (E2E-B17-03) |
-| EV-125 | Quatrième de couverture : une photo et un texte facultatifs, titre sur la tranche | Richard (22/12, fiche B15) | 2.0.0-beta.18 | Planifiée (D-102) |
+| EV-125 | Quatrième de couverture : une photo et un texte facultatifs, titre sur la tranche | Richard (22/12, fiche B15) | 2.0.0-beta.18 | Développée (UT-B18-01 à 04, E2E-B18-01 à 03) |
 | EV-126 | Logo Google sur le bouton de connexion, selon les règles de marque de Google | Richard (22/12, fiche B15) | À caler | Attend le fichier officiel de Google (accord de téléchargement demandé) ; le bouton devra passer sur fond blanc, exigé par ces règles |
+| EV-127 | Saal Digital imprime ses livres à partir de 26 pages : le dire à l'export quand l'album en a moins | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
+| EV-128 | Livre 30 × 30 chez Saal (gamme Professional Line) : avec la couverture proposée par défaut, seul le devant est imprimé. Choisir le format conseillé aux familles (19 × 19 ou un nouveau 28 × 28, couverture d'un seul tenant) | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
 
-1. **2.0.0-beta.16** : export en pas à pas, A-B15-01, EV-122, EV-126.
-2. **2.0.0-beta.17** : EV-123 et EV-124 (D-101).
-   **2.0.0-beta.18** : EV-125 (D-102).
+1. **Lot 2.0.0-beta.16 à beta.18** : relecture, accord de Richard, mise en ligne, recette et fiche communes (D-100).
+2. EV-126 (logo Google), dès que le fichier officiel est disponible.
 3. Fin du MVP 2.0 : cadrage de Google Drive (EV-98 avec EV-86, selon D-92 à D-96), puis EV-102 (Google, e-mail) et EV-19.
 4. **MVP 3 (2.5)**, seulement après la clôture du MVP 2.0 : EV-74, EV-90, connexions ensemble (EV-89, EV-100, EV-101, EV-103), OneDrive et Dropbox (EV-87, EV-98).
 5. V1 (famille élargie), V2 (IA, doublons), puis **V3 « Ambrea entreprise »** ; d'ici là, sans développement : EV-104 et EV-109.

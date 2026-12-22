@@ -27,6 +27,7 @@ export async function layoutInDb(page: Page, title: string) {
               } | null)[];
               texts: (string | null)[];
             }[];
+            back?: { slots: ({ fingerprint: string } | null)[]; texts: (string | null)[] };
           }
         | undefined
       >((resolve) => {

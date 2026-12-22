@@ -211,7 +211,8 @@
     "unavailable": "This printer has no book in this format. Choose “Other printer (generic)”.",
     "colophon": "Add “{{colophon}}” at the bottom of the last page",
     "warnings": {
-      "goToPage": "See page {{number}}"
+      "goToPage": "See page {{number}}",
+      "goToBack": "See the back cover"
     },
     "start": "Create the file",
     "cancel": "Stop the export",
@@ -231,7 +232,13 @@
       "goSaal": "Go to the Saal Digital website.",
       "goPrinter": "Go to your printer's website.",
       "dropFile": "Upload this file: these are the inside pages.",
-      "dropCover": "Upload the cover too, separately."
+      "dropCover": "Upload the cover too, separately.",
+      "back": "Download the back cover (JPG)",
+      "sheet": "Download the cover (PDF)",
+      "sheetHelp_one": "Back, spine and front in one piece, for a book of {{count}} page. Order it with an unpadded matte cover and glossy photo paper.",
+      "sheetHelp_other": "Back, spine and front in one piece, for a book of {{count}} pages. Order it with an unpadded matte cover and glossy photo paper.",
+      "saalFront": "At Saal Digital, depending on the cover you choose, only the front is printed.",
+      "spine": "On the spine, if your printer offers it, write: “{{title}}”."
     },
     "error": "The export could not finish. Please try again; if it happens again, reload the page.",
     "files": {
@@ -239,7 +246,9 @@
       "cover": "{{title}} - {{profile}} - cover.jpg",
       "jpg": "{{title}} - JPG pages.zip",
       "page": "{{title}} - page {{number}}.jpg",
-      "share": "{{title}} - to share.pdf"
+      "share": "{{title}} - to share.pdf",
+      "sheet": "{{title}} - {{profile}} - cover.pdf",
+      "back": "{{title}} - {{profile}} - back cover.jpg"
     },
     "progressLabel": "Export progress",
     "remainingSoon": "Less than a minute left",
@@ -276,7 +285,8 @@
       "emptyPages": {
         "title": "Page {{page}}: empty page",
         "help": "It will be blank in the book."
-      }
+      },
+      "back": "Back cover: the photo may look blurry"
     }
   },
   "albums": {
@@ -450,7 +460,12 @@
       "moveDownLabel": "Move down: pages {{first}} and {{last}}",
       "openLabel": "Open pages {{first}} and {{last}}",
       "pair": "Pages {{first}} and {{last}}",
-      "close": "See the double page"
+      "close": "See the double page",
+      "backLabel": "Back cover",
+      "backHint": "A photo and a text, both optional",
+      "addBackText": "Add a text",
+      "addBackTextLabel": "Add a text to the back cover",
+      "spine": "On the spine: {{title}}"
     },
     "templates": {
       "title": "Choose a page layout",
@@ -462,7 +477,8 @@
       "two-side": "Two photos side by side",
       "large-small": "One large and one small",
       "grid-4": "Four photos",
-      "captionLost": "This page's caption will be removed."
+      "captionLost": "This page's caption will be removed.",
+      "back": "Back cover"
     },
     "slot": {
       "label": "Slot {{number}} of {{total}}, {{photo}}",
@@ -472,7 +488,9 @@
       "crop": "Crop",
       "clear": "Remove photo",
       "lowQuality": "This photo may look blurry once printed",
-      "actionsLabel": "Photo actions"
+      "actionsLabel": "Photo actions",
+      "backEmpty": "Back cover, empty: choose a photo",
+      "backLabel": "Back cover, {{photo}}"
     },
     "crop": {
       "title": "Crop the photo",
@@ -488,7 +506,8 @@
       "placeholder": "Write a caption…",
       "counter": "{{length}} / {{max}}",
       "done": "Confirm the caption",
-      "doneTitle": "Confirm the title"
+      "doneTitle": "Confirm the title",
+      "back": "Text on the back cover"
     },
     "photos": {
       "title": "Photos of the album",

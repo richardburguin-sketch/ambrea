@@ -11,7 +11,16 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { useAlbums } from '../albums/store';
@@ -24,6 +33,7 @@ import { usePhotoLabel } from '../library/PhotoTile';
 import { photosByFingerprint, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import { useThumbnailUrl } from '../library/useObjectUrls';
+import { brand } from '../ui/brand/tokens';
 import { Dialog } from '../ui/Dialog';
 import { useToast } from '../ui/toast';
 import {
@@ -47,6 +57,9 @@ import {
   spreadOfPage,
   spreadPages,
   unplaced,
+  backUsed,
+  pageAt,
+  spineTitle,
 } from './layout';
 import { PageView, type SlotRef } from './PageView';
 import { useEditor } from './store';
@@ -58,6 +71,7 @@ import {
   type Page,
   type PageSize,
   type TemplateId,
+  BACK,
 } from './types';
 
 type Mode = 'idle' | 'choose' | 'crop';
@@ -188,6 +202,8 @@ const PanelPhoto = memo(function PanelPhoto({
         className="panel-photo__button"
         {...listeners}
         {...attributes}
+        // Not draggable while choosing on a phone, but still to be touched: never told « disabled »
+        aria-disabled={undefined}
         aria-roledescription={t('editor.dnd.photoRole')}
         aria-label={
           canPlace
@@ -392,7 +408,9 @@ export function EditorView({ id }: { id: string }) {
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.editor__title')?.focus());
 
   const fill = () => {
-    editor.apply(autoFill(fillPhotos(fingerprints, (f) => byFingerprint.get(f))));
+    const filled = autoFill(fillPhotos(fingerprints, (f) => byFingerprint.get(f)));
+    // The back cover is made by hand: laying the pages out again leaves it alone (EV-125)
+    editor.apply(layout?.back ? { ...filled, back: layout.back } : filled);
     goSpread(0);
     show('editor.toast.filled');
     focusTitle();
@@ -434,14 +452,14 @@ export function EditorView({ id }: { id: string }) {
   const onGo = useCallback((s: number) => latest.current.goSpread(s), []);
 
   const selectedContent =
-    layout && selected ? (layout.pages[selected.page]?.slots[selected.slot] ?? null) : null;
+    layout && selected ? (pageAt(layout, selected.page)?.slots[selected.slot] ?? null) : null;
 
   const onSelect = (ref: SlotRef) => {
     if (!layout) return;
     if (mode === 'crop' && selected?.page === ref.page && selected.slot === ref.slot) return;
     editor.end();
     setSelected(ref);
-    setMode(layout.pages[ref.page]?.slots[ref.slot] ? 'idle' : 'choose');
+    setMode(pageAt(layout, ref.page)?.slots[ref.slot] ? 'idle' : 'choose');
   };
 
   const cropPreview = (crop: Crop) => {
@@ -597,15 +615,17 @@ export function EditorView({ id }: { id: string }) {
     onDragStart: () => t('editor.dnd.picked'),
     onDragOver: ({ over }) => {
       const target = over?.data.current as SlotRef | undefined;
-      return target
-        ? t('editor.dnd.over', { number: target.slot + 1, page: target.page + 1 })
-        : undefined;
+      if (!target) return undefined;
+      return target.page === BACK
+        ? t('editor.page.backLabel')
+        : t('editor.dnd.over', { number: target.slot + 1, page: target.page + 1 });
     },
     onDragEnd: ({ over }) => {
       const target = over?.data.current as SlotRef | undefined;
-      return target
-        ? t('editor.dnd.dropped', { number: target.slot + 1, page: target.page + 1 })
-        : t('editor.dnd.cancelled');
+      if (!target) return t('editor.dnd.cancelled');
+      return target.page === BACK
+        ? t('editor.page.backLabel')
+        : t('editor.dnd.dropped', { number: target.slot + 1, page: target.page + 1 });
     },
     onDragCancel: () => t('editor.dnd.cancelled'),
   };
@@ -657,6 +677,7 @@ export function EditorView({ id }: { id: string }) {
   }
 
   const indexes = spreadPages(layout, current);
+  const spine = spineTitle(layout, album.title);
 
   /** ↑ and ↓ of a pair of pages on a phone (EV-28, EV-124) */
   const moveButtons = (from: number) =>
@@ -837,22 +858,34 @@ export function EditorView({ id }: { id: string }) {
               }
               data-testid="spread"
             >
-              {(phone ? layout.pages.map((_, i) => i) : indexes).map((index) => {
+              {/* The back cover: beside the cover, spine between them; at the end on a phone */}
+              {(phone
+                ? [...layout.pages.map((_, i) => i), BACK]
+                : current === 0
+                  ? [0, BACK]
+                  : indexes
+              ).map((index) => {
                 if (phone && index > 0 && spreadOfPage(index) !== openPair)
                   return index % 2 === 1 ? pair(spreadOfPage(index)) : null;
-                const page = layout.pages[index]!;
+                const page = pageAt(layout, index)!;
+                const isBack = index === BACK;
                 return (
                   <div
                     key={page.id}
-                    className={`spread__page${index > 0 && !phone ? (index % 2 === 1 ? ' spread__page--left' : ' spread__page--right') : ''}`}
+                    className={`spread__page${isBack ? ' spread__page--back' : ''}${index > 0 && !phone ? (index % 2 === 1 ? ' spread__page--left' : ' spread__page--right') : ''}`}
                     data-page-index={index}
+                    style={
+                      isBack ? ({ '--page-ratio': size.w / size.h } as CSSProperties) : undefined
+                    }
                     // Receives the focus after a pair of pages is removed (A-v079-01)
                     tabIndex={-1}
                     role="group"
                     aria-label={
-                      index === 0
-                        ? t('editor.page.coverLabel')
-                        : t('editor.page.label', { number: index + 1 })
+                      isBack
+                        ? t('editor.page.backLabel')
+                        : index === 0
+                          ? t('editor.page.coverLabel')
+                          : t('editor.page.label', { number: index + 1 })
                     }
                   >
                     <PageView
@@ -882,7 +915,16 @@ export function EditorView({ id }: { id: string }) {
                         setCaptionPage(null);
                       }}
                       captionOpen={captionPage === page.id}
-                    />
+                    >
+                      {isBack && album.colophon !== false && (
+                        <span className="page__colophon">{brand.colophon}</span>
+                      )}
+                    </PageView>
+                    {isBack && !phone && (
+                      <div className="spine" data-testid="spine" aria-hidden="true">
+                        <span>{spine}</span>
+                      </div>
+                    )}
                     {/* Slot actions come right after the chosen page in the tab order (A-J3-04) */}
                     {selected?.page === index && selectedContent && mode !== 'crop' && (
                       <div
@@ -936,11 +978,35 @@ export function EditorView({ id }: { id: string }) {
                     )}
 
                     <div className="spread__page-actions">
-                      <span className="spread__page-number" data-testid="page-number">
-                        {index === 0
-                          ? t('editor.page.coverLabel')
-                          : t('editor.page.label', { number: index + 1 })}
-                      </span>
+                      {isBack ? (
+                        <>
+                          <span className="spread__page-number" data-testid="back-label">
+                            <strong>{t('editor.page.backLabel')}</strong>
+                            {!backUsed(layout) && ` – ${t('editor.page.backHint')}`}
+                          </span>
+                          {!hasCaption(page) && captionPage !== page.id && (
+                            <button
+                              type="button"
+                              className="button button--quiet"
+                              aria-label={t('editor.page.addBackTextLabel')}
+                              onClick={() => setCaptionPage(page.id)}
+                            >
+                              {t('editor.page.addBackText')}
+                            </button>
+                          )}
+                          {phone && spine && (
+                            <span className="spread__page-number" data-testid="spine-title">
+                              {t('editor.page.spine', { title: spine })}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="spread__page-number" data-testid="page-number">
+                          {index === 0
+                            ? t('editor.page.coverLabel')
+                            : t('editor.page.label', { number: index + 1 })}
+                        </span>
+                      )}
                       {index > 0 && (
                         <button
                           type="button"
@@ -1244,6 +1310,12 @@ export function EditorView({ id }: { id: string }) {
             onGoToPage={(pageIndex, slot) => {
               setDialog(null);
               goSpread(spreadOfPage(pageIndex));
+              if (phone && pageIndex === BACK)
+                requestAnimationFrame(() =>
+                  pagesRef.current
+                    ?.querySelector(`[data-page-index="${BACK}"]`)
+                    ?.scrollIntoView({ block: 'start' }),
+                );
               // The photo itself, with « Changer la photo » at hand (D-97)
               if (slot !== undefined) setSelected({ page: pageIndex, slot });
             }}

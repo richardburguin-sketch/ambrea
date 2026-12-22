@@ -364,3 +364,17 @@ Tests modifiés (aucun supprimé) : ceux de l'export dans `export`, `b6`, `j35`,
 | E2E-B17-03 | E2E (360 px) | EV-124 : pages par deux, ↑ et ↓, ouverture en grand et fermeture, texte à 150 %, accessibilité |
 
 Tests modifiés (aucun supprimé) : `b14`, `b16`, `j35`, `j35-recette`, `b9` et `responsive` suivent les pages par deux (une paire s'ouvre avant d'y travailler) et la nouvelle barre de période. Pendant l'ajout, les filtres « Coups de cœur / Jamais utilisées » ne sont plus affichés : la marque « déjà dans un album » reste sur les photos.
+
+## 2.0.0-beta.18 – dos du livre et tranche
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B18-01 | Unitaire | EV-125 : le dos est à part, facultatif, et suit tous les changements de pages |
+| UT-B18-02 | Unitaire | Titre de la tranche : celui de la couverture, sinon le nom de l'album |
+| UT-B18-03 | Unitaire | Copie enregistrée puis restaurée avec le dos ; ancienne copie sans dos ; dos mal formé refusé |
+| UT-B18-04 | Unitaire | Mesures publiées par Saal pour le 19 × 19, de 26 à 74 pages |
+| E2E-B18-01 | E2E (PC) | Dos, tranche et devant à plat ; photo et texte gardés, annulés ; accessibilité |
+| E2E-B18-02 | E2E (360 px) | Dos à la fin du livre, FR et EN, texte à 150 %, accessibilité |
+| E2E-B18-03 | E2E | Couverture d'un seul tenant (PDF), devant et dos à part (JPG), dernière page du PDF pour la famille |
+
+Test modifié (aucun supprimé) : UT-J3-01 compte sept modèles, dos compris.
