@@ -60,12 +60,15 @@ test('E2E-B12-01 drive unplugged: the cloud names the folder and says what to do
   // Still unplugged: said again, nothing lost
   await dialog.getByRole('button', { name: 'Réessayer' }).click();
   await expect(dialog.getByTestId('cloud-unplugged')).toBeVisible();
+  // The keyboard stays in the window
+  await expect(dialog.getByRole('button', { name: 'Réessayer' })).toBeFocused();
   expect(kept.photos).toHaveLength(0);
 
   await plug(page, fixturePhotos(2));
   await dialog.getByRole('button', { name: 'Réessayer' }).click();
   await expect(cloud).toHaveAttribute('data-state', 'saved', { timeout: 20_000 });
   expect(kept.photos).toHaveLength(2);
+  await expect(dialog.getByRole('button', { name: 'Fermer' })).toBeFocused();
 });
 
 test('E2E-B12-02 « Remettre une copie » brings a deleted album back for good (A-B11-01)', async ({

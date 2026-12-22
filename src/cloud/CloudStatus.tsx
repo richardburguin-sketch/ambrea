@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { Dialog } from '../ui/Dialog';
@@ -46,6 +46,13 @@ export function CloudStatus() {
   const storage = useAccount((s) => s.storage);
   const missing = useAccount((s) => s.missing);
   const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // The list stays while « Réessayer » works, and goes once the photos leave
+  const listed = left === 0 && (missing?.total ?? 0) > 0;
+  useEffect(() => {
+    // Its button had the focus: it goes to « Fermer », not out of the window
+    if (open && !listed && document.activeElement === document.body) closeRef.current?.focus();
+  }, [open, listed]);
   if (!signedIn) return null;
   const state = shownState(sync, lastSync, { left, storage, missing });
   const time = lastSync
@@ -114,6 +121,7 @@ export function CloudStatus() {
           testId="cloud-dialog"
           actions={
             <button
+              ref={closeRef}
               type="button"
               className="button button--secondary"
               onClick={() => setOpen(false)}
@@ -123,7 +131,7 @@ export function CloudStatus() {
           }
         >
           <p role="status">{explain}</p>
-          {state === 'incomplete' && missing && (
+          {listed && missing && (state === 'incomplete' || state === 'saving') && (
             <ul className="cloud__missing" data-testid="cloud-missing">
               {missing.access.map((folder) => (
                 <li key={folder.sourceId}>

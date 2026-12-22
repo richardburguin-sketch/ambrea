@@ -170,7 +170,7 @@ async function exchange(
   // What the other tabs of this browser did is read first (A-B10-02)
   const removed = await useAlbums.getState().refresh();
   if (run !== generation) return null;
-  await useAlbums.getState().settleRestored(remote);
+  await useAlbums.getState().settleRestored(remote, readRemoteAlbum);
   if (run !== generation) return null;
   const albums = useAlbums.getState();
   const plan = planSync(albums.albums, remote, removed, known.at);
@@ -179,7 +179,10 @@ async function exchange(
   const tooBig = plan.push.filter((album) => !fitsOnline(album));
   plan.push = plan.push.filter(fitsOnline);
   if (plan.pull.length > 0) await albums.importAlbums(plan.pull);
-  for (const id of plan.removeHere) await useAlbums.getState().drop(id);
+  for (const id of plan.removeHere) {
+    const row = remote.find((r) => r.id === id);
+    await useAlbums.getState().drop(id, row && !row.erased ? row.updated_at : undefined);
+  }
   const now = Date.now();
   const rows = [
     ...plan.push.map(toRow),
@@ -196,6 +199,8 @@ async function exchange(
       .from('albums')
       .upsert(rows.map((row) => ({ ...row, user_id: userId })));
     if (upsertError) throw upsertError;
+    // Online now: a copy put back has done its work, a later deletion elsewhere counts
+    await useAlbums.getState().settleRestored(rows, () => null);
   }
   if (run !== generation) return null;
   // Deleted online now: the note is done with. Kept, it could undo a later « Restaurer »

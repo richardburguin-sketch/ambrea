@@ -2,7 +2,7 @@
 
 *v2 (19/12/2026, EV-46) : la liste de contrôle d'une page par étape est dans `harnais-liste-de-controle.md` ; ce document garde le détail et les raisons.*
 
-*v1.9 – 15/12/2026 – Richard Burguin et Claude (v1.8 : recette utilisatrice d'abord, D-26 ; fiche cliquable et relève des retours, EV-49 ; téléphone dédié au banc, D-36 ; boîte de recette dédiée, D-37. refonte compacte faite en v2, EV-46)*
+*v1.9 – 22/12/2026 – Richard Burguin et Claude (v1.9 : cas « deux onglets », nettoyage du compte de test ; v1.8 : recette utilisatrice d'abord, D-26 ; fiche cliquable et relève des retours, EV-49 ; téléphone dédié au banc, D-36 ; boîte de recette dédiée, D-37. refonte compacte faite en v2, EV-46)*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 

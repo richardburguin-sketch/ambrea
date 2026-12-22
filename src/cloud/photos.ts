@@ -372,17 +372,22 @@ export async function syncPhotos(options: {
   }
 
   const db = await getDb();
-  let left = plan.upload.length;
+  // Folders are checked first: photos that cannot be read are not announced as being sent
+  const unreadable = new Set<string>();
+  for (const id of new Set(plan.upload.map((fp) => local.get(fp)!.sourceId))) {
+    const source = liveSource(id);
+    if (!source?.reachable || (await source.reachable())) continue;
+    unreadable.add(id);
+    // Not unplugged but access lapsed: its « Réautoriser » button is the way back (A-B-01)
+    if (!(await source.hasReadAccess().catch(() => false))) unregisterSource(id);
+  }
+  const upload = plan.upload.filter((fp) => !unreadable.has(local.get(fp)!.sourceId));
+  let left = upload.length;
   onLeft(left);
-  // Asked once per folder and per round, only when a file of it could not be read
-  const reachable = new Map<string, boolean>();
-  for (const fp of plan.upload) {
+  for (const fp of upload) {
     if (!alive() || !dataBelongsTo(userId)) break;
     const photo = local.get(fp)!;
-    const source = liveSource(photo.sourceId);
-    const file = reachable.get(photo.sourceId) === false ? null : await source?.getFile(photo.path);
-    if (!file && source?.reachable && !reachable.has(photo.sourceId))
-      reachable.set(photo.sourceId, await source.reachable());
+    const file = await liveSource(photo.sourceId)?.getFile(photo.path);
     if (file && !sendable(file))
       console.warn('Ambrea: album photo kept on this device only (size or type)', photo.name);
     else if (file) {
@@ -424,7 +429,7 @@ export async function syncPhotos(options: {
       wanted: active,
       online: new Set(stored.map((row) => row.fingerprint)),
       photos: useLibrary.getState().photos,
-      unreadable: new Set([...reachable].filter(([, ok]) => !ok).map(([id]) => id)),
+      unreadable,
       sourceLabel: (id) => labels.get(id) ?? id,
     }),
   };

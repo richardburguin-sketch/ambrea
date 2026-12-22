@@ -297,6 +297,7 @@ Tests modifiés (aucun supprimé) : UT-CLOUD-01, 02, 06, 07, 08, UT-B7-02, UT-B1
 |---|---|---|
 | UT-B12-01, 02 | Unitaire | A-B11-02 : disque débranché distingué d'une photo disparue, dossier interrogé une seule fois par passage |
 | UT-B12-03 à 06 | Unitaire (vraie synchronisation, service simulé) | A-B11-01 : album remis depuis une copie gardé ici et en ligne ; jamais à la place d'un album plus récent ; nouvelle identité après « Supprimer définitivement » ; une suppression faite ailleurs compte toujours |
+| UT-B12-07 à 11 | Unitaire | Relecture de la PR #63 : la version supprimée plus récente que la copie revient ; suppression faite ailleurs après la remise ; copie remise alors que l'album est encore ici ; album réécrit par un autre onglet ; accès au dossier expiré distingué du disque débranché |
 | E2E-B12-01 | E2E | A-B11-02 : dossier nommé, « Réessayer » sans puis avec le disque |
 | E2E-B12-02 | E2E | A-B11-01 : copie téléchargée, album supprimé, copie remise |
 | E2E-B12-03, 04 | E2E (360 px) | EV-117, EV-118 : capture avant le message, nouveau remerciement ; EV-119 : accueil sans « Simple, vraiment » |

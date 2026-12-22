@@ -40,7 +40,14 @@ it('UT-B12-02 a folder says whether it can be read at all (A-B11-02)', async () 
       name: 'Lab',
       values,
     } as unknown as ReadOnlyDirectoryHandle);
-  expect(await handle(async function* () {}).reachable()).toBe(true);
+  const file = { kind: 'file', name: 'a.jpg' } as never;
+  expect(
+    await handle(async function* () {
+      yield file;
+    }).reachable(),
+  ).toBe(true);
+  // An empty folder where the drive was
+  expect(await handle(async function* () {}).reachable()).toBe(false);
   expect(
     await handle(() => {
       throw new DOMException('gone', 'NotFoundError');
@@ -123,5 +130,51 @@ describe('Remettre une copie (A-B11-01)', () => {
     await sync();
     expect(store().albums).toEqual([]);
     expect(rows[0]!.deleted).toBe(true);
+  });
+
+  // Relecture de la PR #63
+  it('UT-B12-07 the version deleted comes back when it is more recent than the copy', async () => {
+    const recent = album('x', T + 1000, 'Récent');
+    rows = [{ ...row(recent), deleted: true, updated_at: T + 5000 }];
+    await store().restoreFromCopy([album('x', T, 'Ancien')]);
+    await sync();
+    expect(store().albums.map((a) => a.title)).toEqual(['Récent']);
+    expect(rows[0]).toMatchObject({ deleted: false, data: { title: 'Récent' } });
+  });
+
+  it('UT-B12-08 a deletion made elsewhere after the copy was put back counts', async () => {
+    // Never online before: sent by the first sync, whose note is then done with
+    await store().restoreFromCopy([album('x', T)]);
+    await sync();
+    rows = [{ ...rows[0]!, deleted: true, updated_at: Date.now() + 1000 }];
+    await sync();
+    expect(store().albums).toEqual([]);
+    // Put back offline, deleted elsewhere before this device is online again
+    await store().restoreFromCopy([album('y', T)]);
+    rows = [{ ...row(album('y', T)), deleted: true, updated_at: Date.now() + 1000 }];
+    await sync();
+    expect(store().albums).toEqual([]);
+    expect(rows[0]!.deleted).toBe(true);
+  });
+
+  it('UT-B12-09 put back while still here, but already deleted elsewhere: it stays', async () => {
+    rows = [row(album('x', T))];
+    await sync();
+    rows = [{ ...rows[0]!, deleted: true, updated_at: T + 5000 }];
+    expect(await store().restoreFromCopy([album('x', T)])).toBe(0);
+    await sync();
+    await sync();
+    expect(store().albums.map((a) => a.id)).toEqual(['album:x']);
+    expect(rows[0]!.deleted).toBe(false);
+  });
+
+  it('UT-B12-10 an album written since by another tab is not dropped', async () => {
+    await store().importAlbums([album('x', T)]);
+    await (await getDb()).put('albums', album('x', T + 9000, 'Remis'));
+    await store().drop('album:x', T + 5000);
+    expect(store().albums.map((a) => a.title)).toEqual(['Remis']);
+    await store().drop('album:x', T + 10_000);
+    expect(store().albums).toEqual([]);
+    expect(await (await getDb()).getAll('albums')).toEqual([]);
   });
 });

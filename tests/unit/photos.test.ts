@@ -308,6 +308,27 @@ describe('Photos à compléter (A-B-01)', () => {
     expect((await round()).missing).toEqual({ total: 1, access: [], unplugged: [], other: 1 });
   });
 
+  it('UT-B12-11 access lapsed meanwhile: « Réautoriser », not « branchez-le »', async () => {
+    registerSource({
+      ...folderSource(FP(1)),
+      id: 'folder:lab',
+      getFile: async () => null,
+      reachable: async () => false,
+      hasReadAccess: async () => false,
+    });
+    useLibrary.setState({ photos: [localPhoto(FP(1), 'folder:lab')] });
+    const { missing } = await syncPhotos({
+      client: fakeService([]).client,
+      userId: 'u1',
+      localAlbums: [album([FP(1)])],
+      remoteAlbums: [],
+      alive: () => true,
+      onLeft: () => undefined,
+    });
+    expect(missing.unplugged).toEqual([]);
+    expect(missing.access.map((f) => f.sourceId)).toEqual(['folder:lab']);
+  });
+
   it('UT-B9-07 the cloud only says « saved » when nothing is missing', () => {
     const none = { total: 0, access: [], unplugged: [], other: 0 };
     const some = { total: 2, access: [], unplugged: [], other: 2 };

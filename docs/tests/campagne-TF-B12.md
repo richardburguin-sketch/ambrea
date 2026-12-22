@@ -6,7 +6,7 @@
 |---|---|---|---|
 | TF-B12-01 | Claude `[auto]` E2E-B12-01 | Dossier dont le disque est débranché, album avec ses photos ; toucher le nuage | Le dossier est nommé, « branchez-le et ouvrez-le », bouton « Réessayer » |
 | TF-B12-02 | Claude `[auto]` E2E-B12-01 | Rebrancher, « Réessayer » | Les photos partent, le nuage passe au ✓, sans recharger la page |
-| TF-B12-03 | Claude `[auto]` E2E-B12-02, UT-B12-03 à 06 | Télécharger une copie, supprimer un album, remettre la copie | L'album revient et reste, en ligne aussi ; un album plus récent en ligne n'est jamais remplacé par la copie |
+| TF-B12-03 | Claude `[auto]` E2E-B12-02, UT-B12-03 à 10 | Télécharger une copie, supprimer un album, remettre la copie | L'album revient et reste, en ligne aussi ; la version la plus récente l'emporte toujours sur la copie, supprimée ou non |
 | TF-B12-04 | Claude `[auto]` UT-B12-05 | Même chose après « Supprimer définitivement » | L'album revient, sous une nouvelle identité (la trace en ligne reste vide) |
 | TF-B12-05 | Claude `[auto]` E2E-B12-03 | « Donner mon avis », FR et EN | Capture avant le message ; « Merci d'avoir partagé votre avis ! » |
 | TF-B12-06 | Claude `[auto]` E2E-B12-04 | Accueil à 360 px, FR et EN | Plus de « Simple, vraiment » ; mise en page propre |

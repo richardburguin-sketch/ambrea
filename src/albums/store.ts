@@ -3,7 +3,7 @@ import type { PhotoRecord } from '../library/types';
 import { setUsageProvider } from '../library/usage';
 import { appendPages, fillPhotos, removeFingerprint } from '../editor/layout';
 import type { Layout } from '../editor/types';
-import type { Removal } from '../cloud/sync';
+import type { RemoteAlbum, Removal } from '../cloud/sync';
 import { getDb, isRemovedKey, removedKey, restoredKey } from '../storage/db';
 import {
   ALBUM_SCHEMA_VERSION,
@@ -28,8 +28,11 @@ interface AlbumsState {
   rename(id: string, title: string): Promise<void>;
   /** Deleted by the person: noted in the database, so the deletion travels online (A-B10-02) */
   remove(id: string): Promise<void>;
-  /** Deleted on another device: leaves this one, nothing to tell the server */
-  drop(id: string): Promise<void>;
+  /**
+   * Deleted on another device at `deletedAt`: leaves this one, nothing to tell the server. Kept
+   * when another tab has written it since (put back from a copy, changed).
+   */
+  drop(id: string, deletedAt?: number): Promise<void>;
   /**
    * Takes what another tab of this browser wrote (albums made, changed or deleted there), and
    * returns the deletions made on this device, by album id (A-B10-02)
@@ -55,12 +58,11 @@ interface AlbumsState {
    */
   restoreFromCopy(albums: Album[]): Promise<number>;
   /**
-   * Given the rows online, makes the albums put back from a copy win over their deletion. Erased
+   * Given the rows online, makes the albums put back from a copy win over a deletion made before.
+   * The most recent of the copy and of the version deleted (given by `read`) comes back. Erased
    * for good, an album comes back under a new id: its empty trace online stays empty (D-73).
    */
-  settleRestored(
-    online: { id: string; updated_at: number; deleted: boolean; erased?: boolean }[],
-  ): Promise<void>;
+  settleRestored(online: RemoteAlbum[], read: (row: RemoteAlbum) => Album | null): Promise<void>;
 }
 
 /** Trims, collapses spaces and caps the length. Returns '' for a blank title. */
@@ -84,14 +86,11 @@ export function computeUsage(albums: Album[]): Map<string, number> {
 }
 
 /** An album written here is wanted: a deletion made before in another tab no longer counts */
-async function save(albums: Album[], fromCopy = false): Promise<void> {
+async function save(albums: Album[]): Promise<void> {
   const tx = (await getDb()).transaction(['albums', 'syncMemory'], 'readwrite');
   await Promise.all([
     ...albums.map((a) => tx.objectStore('albums').put(a)),
     ...albums.map((a) => tx.objectStore('syncMemory').delete(removedKey(a.id))),
-    ...(fromCopy ? albums : []).map((a) =>
-      tx.objectStore('syncMemory').put({ userId: restoredKey(a.id), ids: [a.id], at: a.updatedAt }),
-    ),
     tx.done,
   ]);
 }
@@ -116,19 +115,6 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
     commit(get().albums.map((a) => (a.id === id ? updated : a)));
     await save([updated]);
     return updated;
-  };
-
-  const takeIn = async (albums: Album[], fromCopy: boolean) => {
-    const byId = new Map(get().albums.map((a) => [a.id, a]));
-    const written = albums.filter((album) => {
-      const local = byId.get(album.id);
-      return !local || album.updatedAt > local.updatedAt;
-    });
-    if (written.length === 0) return 0;
-    for (const album of written) byId.set(album.id, album);
-    commit([...byId.values()]);
-    await save(written, fromCopy);
-    return written.length;
   };
 
   return {
@@ -197,9 +183,14 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
       }
     },
 
-    async drop(id) {
-      commit(get().albums.filter((a) => a.id !== id));
-      await (await getDb()).delete('albums', id);
+    async drop(id, deletedAt = Infinity) {
+      const tx = (await getDb()).transaction('albums', 'readwrite');
+      const stored = await tx.store.get(id);
+      const kept = stored && stored.updatedAt > deletedAt ? withFormat(stored) : null;
+      if (!kept) await tx.store.delete(id);
+      await tx.done;
+      const others = get().albums.filter((a) => a.id !== id);
+      commit(kept ? [...others, kept] : others);
     },
 
     async refresh() {
@@ -296,31 +287,62 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
       );
     },
 
-    importAlbums: (albums) => takeIn(albums, false),
-    restoreFromCopy: (albums) => takeIn(albums, true),
+    async importAlbums(albums) {
+      const byId = new Map(get().albums.map((a) => [a.id, a]));
+      const written = albums.filter((album) => {
+        const local = byId.get(album.id);
+        return !local || album.updatedAt > local.updatedAt;
+      });
+      if (written.length === 0) return 0;
+      for (const album of written) byId.set(album.id, album);
+      commit([...byId.values()]);
+      await save(written);
+      return written.length;
+    },
 
-    async settleRestored(online) {
+    async restoreFromCopy(albums) {
+      const written = await get().importAlbums(albums);
+      // Every album of the copy, even one still here unchanged: it may be deleted elsewhere already
+      const tx = (await getDb()).transaction('syncMemory', 'readwrite');
+      const when = Date.now();
+      await Promise.all([
+        ...albums.map((a) =>
+          tx.store.put({ userId: restoredKey(a.id), ids: [a.id], at: a.updatedAt, when }),
+        ),
+        tx.done,
+      ]);
+      return written;
+    },
+
+    async settleRestored(online, read) {
       const tx = (await getDb()).transaction(['albums', 'syncMemory'], 'readwrite');
       const stored = tx.objectStore('albums');
       const notes = tx.objectStore('syncMemory');
       const settled = new Map<string, Album>();
       for (const row of online) {
         // Read and cleared in one go: two tabs never settle the same album twice
-        if (!(await notes.get(restoredKey(row.id)))) continue;
+        const note = await notes.get(restoredKey(row.id));
+        if (!note) continue;
         await notes.delete(restoredKey(row.id));
-        const album = await stored.get(row.id);
-        if (!album || !(row.deleted || row.erased)) continue;
+        const mine = await stored.get(row.id);
+        // Deleted after the copy was put back: that deletion counts
+        if (!mine || !row.deleted || row.updated_at > (note.when ?? 0)) continue;
+        // The version deleted may be more recent than the copy: it is the one that comes back
+        const theirs = row.erased ? null : read(row);
+        const best = theirs && theirs.updatedAt > mine.updatedAt ? theirs : mine;
         const back = {
-          ...album,
-          id: row.erased ? `album:${crypto.randomUUID()}` : album.id,
-          updatedAt: Math.max(Date.now(), row.updated_at + 1, album.updatedAt),
+          ...best,
+          id: row.erased ? `album:${crypto.randomUUID()}` : row.id,
+          updatedAt: Math.max(Date.now(), row.updated_at + 1, best.updatedAt),
         };
         if (row.erased) await stored.delete(row.id);
         await stored.put(back);
         settled.set(row.id, back);
       }
       await tx.done;
-      if (settled.size > 0) commit(get().albums.map((a) => settled.get(a.id) ?? a));
+      if (settled.size === 0) return;
+      const others = get().albums.filter((a) => !settled.has(a.id));
+      commit([...others, ...[...settled.values()].map(withFormat)]);
     },
   };
 });
