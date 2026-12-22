@@ -57,9 +57,9 @@
 | 2.0.0-beta.13 | Page « Mon compte » et clés USB | Page « Mon compte » (piste C, D-90) : Mon profil, Sauvegardes, Aide (EV-120) ; « Enregistrer une copie », « Restaurer une copie » (EV-121) ; jamais la photo d'une autre clé (A-B12-04) ; même photo dans deux dossiers (A-B12-01) | En ligne le 22/12 (PR #65), recettée (rapport B12-B15) |
 | 2.0.0-beta.14 | Créer et composer | Création d'album réduite au nom, format modifiable sur la page de l'album (EV-50) ; « Mes coups de cœur par date » dans « Ajouter des photos » (EV-51) ; monter ou descendre une double page sur téléphone (EV-28) | En ligne le 22/12 (PR #66), recettée (rapport B12-B15) |
 | 2.0.0-beta.15 | Solidité de la sauvegarde | Lecture en ligne par paquets, au-delà de 1 000 albums ou photos, et un seul onglet qui enregistre à la fois (EV-73, EV-15) ; A-B12-02, A-B12-03 | En ligne le 22/12 (PR #67), recettée (rapport B12-B15) |
-| 2.0.0-beta.16 | Export en pas à pas | « Imprimer ou partager » en trois étapes : vérifier les photos concernées, choisir, récupérer le fichier (EV-93, D-98) ; « Tout restaurer », « Tout supprimer définitivement », effacement après 30 jours (EV-122, D-99) ; A-B15-01 | En ligne le 22/12 (PR #69), recettée sur le banc (rapport B16-B18), fiche à venir |
-| 2.0.0-beta.17 | Ajouter et déplacer | « Ajouter des photos » : période par mois sur une ligne, coups de cœur de la période, haut qui se réduit, bouton d'ajout toujours visible (EV-123) ; pages vues et déplacées par deux sur téléphone (EV-124) (D-101) | En ligne le 22/12 (PR #70), recettée sur le banc (rapport B16-B18), fiche à venir |
-| 2.0.0-beta.18 | Dos du livre et tranche | Photo et texte facultatifs au dos, titre sur la tranche, vus à plat dans l'éditeur (EV-125, D-102) ; couverture d'un seul tenant aux mesures de Saal pour le 19 × 19 | En ligne le 22/12 (PR #71), recettée sur le banc (rapport B16-B18), fiche à venir |
+| 2.0.0-beta.16 | Export en pas à pas | « Imprimer ou partager » en trois étapes : vérifier les photos concernées, choisir, récupérer le fichier (EV-93, D-98) ; « Tout restaurer », « Tout supprimer définitivement », effacement après 30 jours (EV-122, D-99) ; A-B15-01 | En ligne le 22/12 (PR #69), recettée (rapport B16-B18, fiche 4,0 / 5) |
+| 2.0.0-beta.17 | Ajouter et déplacer | « Ajouter des photos » : période par mois sur une ligne, coups de cœur de la période, haut qui se réduit, bouton d'ajout toujours visible (EV-123) ; pages vues et déplacées par deux sur téléphone (EV-124) (D-101) | En ligne le 22/12 (PR #70), recettée (rapport B16-B18, fiche 4,0 / 5) |
+| 2.0.0-beta.18 | Dos du livre et tranche | Photo et texte facultatifs au dos, titre sur la tranche, vus à plat dans l'éditeur (EV-125, D-102) ; couverture d'un seul tenant aux mesures de Saal pour le 19 × 19 | En ligne le 22/12 (PR #71), recettée (rapport B16-B18, fiche 4,0 / 5) |
 
 ## Registre des évolutions
 
@@ -241,19 +241,28 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-123 | « Ajouter des photos » : annuler, filtrer du… au…, coups de cœur de la période seulement, menu qui se réduit en descendant | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Développée (E2E-B17-01, 02) |
 | EV-124 | Déplacer les pages sur téléphone : voir la double page, ou déplacer page par page (hésitation TF-B14-06) | Richard (22/12, fiche B15) | 2.0.0-beta.17 | Développée (E2E-B17-03) |
 | EV-125 | Quatrième de couverture : une photo et un texte facultatifs, titre sur la tranche | Richard (22/12, fiche B15) | 2.0.0-beta.18 | Développée (UT-B18-01 à 04, E2E-B18-01 à 03) |
-| EV-126 | Logo Google sur le bouton de connexion, selon les règles de marque de Google | Richard (22/12, fiche B15) | 2.0.0-beta.19 | Développée (E2E-B19-01) : fichier officiel, téléchargé avec l'accord de Richard ; écart assumé : police Inter au lieu de Google Sans, qui viendrait d'un tiers (règle 3) |
+| EV-126 | Logo Google sur le bouton de connexion, selon les règles de marque de Google | Richard (22/12, fiche B15) | 2.0.0-beta.19 | Livrée (E2E-B19-01) : fichier officiel, téléchargé avec l'accord de Richard ; écart assumé : police Inter au lieu de Google Sans, qui viendrait d'un tiers (règle 3) |
 | EV-127 | Saal Digital imprime ses livres à partir de 26 pages : le dire à l'export quand l'album en a moins | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
 | EV-128 | Livre 30 × 30 chez Saal (gamme Professional Line) : avec la couverture proposée par défaut, seul le devant est imprimé. Choisir le format conseillé aux familles (19 × 19 ou un nouveau 28 × 28, couverture d'un seul tenant) | Mesures publiées par Saal (22/12) | À arbitrer | À arbitrer |
+| EV-129 | « Ajouter des photos » : design à revoir (bouton du bas avec les photos qui passent derrière, couleur du bouton des coups de cœur) ; libellé « Ajouter mes coups de cœur » sur une ligne | Richard (22/12, fiche B18) | Prochain lot | À arbitrer (capture attendue) |
+| EV-130 | Après la création d'un album, ouvrir directement « Ajouter des photos » | Richard (22/12, fiche B18) | Prochain lot | À arbitrer |
+| EV-131 | Placement automatique : proposer aussi une photo au dos du livre | Richard (22/12, fiche B18) | Prochain lot | À arbitrer |
+| EV-132 | Une photo sur toute une double page | Richard (22/12, fiche B18) | À caler | À arbitrer |
+| EV-133 | Banc : ajouter un cas « dossier du téléphone, puis rechargement » à chaque recette touchant aux photos | A-B19-01 (22/12) | Prochain lot | À arbitrer |
 | A-B18-01 | Majeure – un album supprimé et un autre modifié avant la même synchronisation : l'envoi est refusé en entier et recommence sans fin, rien ne s'enregistre plus en ligne | Relecture du lot beta.16 à beta.18 (22/12) ; déjà en ligne avant ce lot | 2.0.0-beta.18 | Livrée, prouvée sur le banc (rapport B16-B18) |
 | A-B18-02 | Mineure – un onglet resté en beta.15 qui réenregistre un album lui retire son dos | Relecture du lot (22/12) | Risque à accepter | Recharger les appareils à la mise en ligne |
 | A-B18-03 | Mineure – après l'effacement à 30 jours, les copies de photos ne partent que lorsqu'un appareil rouvre Ambrea | Relecture du lot (22/12) | Avec Google Drive | À arbitrer |
-| A-B18-04 | Mineure – « Albums supprimés » sur téléphone : le bouton « Tout restaurer » touche le nom du premier album | Recette du lot (22/12) | 2.0.0-beta.19 | Développée (E2E-B19-02) |
+| A-B18-04 | Mineure – « Albums supprimés » sur téléphone : le bouton « Tout restaurer » touche le nom du premier album | Recette du lot (22/12) | 2.0.0-beta.19 | Livrée (E2E-B19-02, S20) |
+| A-B19-01 | Majeure – album fait sur le téléphone avec un dossier : ses photos n'arrivent pas en ligne, donc ni sur le PC ni dans un PDF fait depuis le PC. Cause confirmée par Richard le 22/12 : accès au dossier perdu après un rechargement, signalé par le nuage seulement | Richard (22/12, fiche B18) | 2.0.0-beta.20 | Développée (E2E-B20-01 à 04, D-103, D-104) |
+| A-B20-01 | Mineure – photo de plus de 50 Mo, ou effacée du téléphone : le bandeau de l'album reste, et « Terminer la sauvegarde » n'y change rien ; photo retirée de cet appareil : dite « sur l'appareil où vous l'avez ajoutée » | Relecture du lot (22/12) | À planifier | Ouverte |
+| A-B20-02 | Mineure – dossier retiré d'Ambrea avant l'envoi : ses copies en attente ne partent plus et occupent la place réservée | Relecture du lot (22/12) | À planifier | Ouverte |
+| A-B20-03 | Mineure – Ambrea ouvert sans réseau après une longue pause : environ 25 s d'attente avant l'affichage (la connexion réessaie), défaut antérieur au lot | E2E-B20-05 (22/12) | À planifier | Ouverte |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
 
-1. **Lot 2.0.0-beta.16 à beta.18** : en ligne et recetté sur le banc ; reste la fiche commune, puis la clôture (D-100).
-2. **2.0.0-beta.19** : EV-126 (logo Google) et A-B18-04.
+1. **A-B19-01** (photos d'un dossier du téléphone), avant toute nouveauté.
+2. Suites de la fiche B18 : EV-129 à EV-132, à cadrer avec Richard.
 3. Fin du MVP 2.0 : cadrage de Google Drive (EV-98 avec EV-86, selon D-92 à D-96), puis EV-102 (Google, e-mail) et EV-19.
 4. **MVP 3 (2.5)**, seulement après la clôture du MVP 2.0 : EV-74, EV-90, connexions ensemble (EV-89, EV-100, EV-101, EV-103), OneDrive et Dropbox (EV-87, EV-98).
 5. V1 (famille élargie), V2 (IA, doublons), puis **V3 « Ambrea entreprise »** ; d'ici là, sans développement : EV-104 et EV-109.

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { keepUntilSent } from '../cloud/account';
+import { ensureReadAccess } from '../export/access';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useAlbums, type AddResult } from '../albums/store';
 import { useNav } from '../app/nav';
@@ -140,7 +142,11 @@ export function LibraryView() {
 
   const addTo = async (albumId: string) => {
     const chosen = photos.filter((p) => selected.has(p.id));
+    // Within the touch, as the browser asks only then: a folder out of reach since a reload is
+    // asked for now, or its photos would never leave this device (D-104, A-B19-01)
+    await ensureReadAccess(chosen.map((p) => p.sourceId));
     const result = await useAlbums.getState().addPhotos(albumId, chosen);
+    void keepUntilSent(chosen);
     report(result);
     return result;
   };

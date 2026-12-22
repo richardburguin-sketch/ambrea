@@ -346,6 +346,9 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-100 | 22/12/2026 | Jalons par lots : deux ou trois jalons développés d'affilée, une recette et une fiche communes (harnais § 1 bis) | Demande de Richard le 22/12 après le lot beta.13 à beta.15 |
 | D-101 | 22/12/2026 | « Ajouter des photos » : piste A, avec un mois de début et un mois de fin sur une ligne et « Ajouter mes coups de cœur sur la période » (EV-123). Pages sur téléphone : piste A, on voit et on déplace la double page (EV-124) | Choix de Richard le 22/12 sur maquettes |
 | D-102 | 22/12/2026 | Quatrième de couverture : une photo et un texte facultatifs, titre sur la tranche (EV-125), après l'export | Choix de Richard le 22/12 sur maquette |
+| D-103 | 22/12/2026 | Copie en attente d'envoi : une photo d'un dossier ajoutée à un album est copiée dans l'espace privé du navigateur jusqu'à son envoi, puis la copie est effacée. Étend l'exception D-21 à la règle 5 ; les originaux restent en lecture seule | Accord de Richard le 22/12 (A-B19-01 : Android retire l'accès au dossier après un rechargement) |
+| D-104 | 22/12/2026 | Quand la sauvegarde attend une action, Ambrea la demande à l'endroit où l'on agit : au moment d'« Ajouter », en haut de l'album, avant d'imprimer. Le nuage n'est plus qu'un indicateur | Richard le 22/12 : « c'est trop discret si on attend une action de l'utilisateur » |
+| D-105 | 22/12/2026 | « Ajouter des photos » : écran retouché selon la maquette (bouton dans un bandeau plein, coups de cœur sur une ligne, titre réduit au nom de l'album) (EV-129) ; ajout de photos ouvert dès la création d'un album (EV-130) ; un coup de cœur au dos avec le placement automatique (EV-131) | Accord de Richard le 22/12 sur maquette |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 

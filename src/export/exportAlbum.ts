@@ -22,7 +22,7 @@ const QUALITY: Record<ExportKind, { dpi: number; jpeg: number }> = {
   share: { dpi: 110, jpeg: 0.75 },
 };
 
-export type WarningKind = 'lowQuality' | 'emptySlots' | 'duplicates' | 'emptyPages';
+export type WarningKind = 'missing' | 'lowQuality' | 'emptySlots' | 'duplicates' | 'emptyPages';
 
 /** One place to check, for the first step of the export (D-97) */
 export interface WarningItem {
@@ -40,6 +40,8 @@ export interface WarningItem {
 export interface ExportWarnings {
   /** Every place concerned, in the order of the book */
   items: WarningItem[];
+  /** Photos not on this device nor online: their slot would stay white (D-104) */
+  missing: number;
   /** Slots whose photo may look blurry once printed (below 150 dpi) */
   lowQuality: number;
   /** Slots left empty */
@@ -62,12 +64,19 @@ export function exportWarnings(
   const size = FORMAT_MM[withFormat(album).format];
   const result: ExportWarnings = {
     items: [],
+    missing: 0,
     lowQuality: 0,
     emptySlots: 0,
     duplicates: 0,
     emptyPages: 0,
     firstPage: null,
-    pages: { lowQuality: null, emptySlots: null, duplicates: null, emptyPages: null },
+    pages: {
+      missing: null,
+      lowQuality: null,
+      emptySlots: null,
+      duplicates: null,
+      emptyPages: null,
+    },
   };
   const flag = (kind: WarningKind, index: number, more: Partial<WarningItem> = {}) => {
     const same =
@@ -97,6 +106,7 @@ export function exportWarnings(
         return;
       }
       const { fingerprint } = content;
+      if (!byFingerprint.has(fingerprint)) flag('missing', index, { slot, fingerprint });
       const other = seen.get(fingerprint);
       if (other !== undefined) flag('duplicates', index, { slot, fingerprint, other });
       else seen.set(fingerprint, index);
@@ -110,6 +120,13 @@ export function exportWarnings(
   const back = album.layout?.back;
   const content = back?.slots[0];
   const photo = content && byFingerprint.get(content.fingerprint);
+  if (content && !photo) {
+    const { fingerprint } = content;
+    result.items.push({ kind: 'missing', page: BACK, slot: 0, fingerprint, count: 1 });
+    result.missing++;
+    result.pages.missing ??= BACK;
+    result.firstPage ??= BACK;
+  }
   if (photo && lowQuality(photo, 'back', 0, content.crop, size)) {
     const { fingerprint } = content;
     result.items.push({ kind: 'lowQuality', page: BACK, slot: 0, fingerprint, count: 1 });

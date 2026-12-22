@@ -287,7 +287,12 @@
         "title": "Page {{page}}: empty page",
         "help": "It will be blank in the book."
       },
-      "back": "Back cover: the photo may look blurry"
+      "back": "Back cover: the photo may look blurry",
+      "missing": {
+        "title": "Page {{page}}: photo not on this device",
+        "help": "Its slot will stay white. If Ambrea has just opened, wait a moment. Otherwise, finish saving on the device where you added it."
+      },
+      "backMissing": "Back cover: photo not on this device"
     }
   },
   "albums": {
@@ -333,7 +338,9 @@
         "cancel": "Cancel"
       },
       "context_one": "Album “{{title}}” · {{count}} photo",
-      "context_other": "Album “{{title}}” · {{count}} photos"
+      "context_other": "Album “{{title}}” · {{count}} photos",
+      "elsewhere": "On your other device",
+      "elsewhereHint": "It will show here once saved."
     },
     "toast": {
       "already": "These photos are already in the album.",
@@ -756,5 +763,14 @@
       "confirmTitle": "Delete these {{count}} albums for good?",
       "confirmText": "They will be erased from Ambrea, on all your devices, with the copies of their photos that no other album uses. This cannot be undone. The original photos stay on your devices."
     }
+  },
+  "saveBanner": {
+    "here_one": "{{count}} photo of this album is not saved yet. You will not see it on your other devices.",
+    "here_other": "{{count}} photos of this album are not saved yet. You will not see them on your other devices.",
+    "finish": "Finish saving",
+    "sending_one": "Saving, {{count}} photo left. Keep Ambrea open.",
+    "sending_other": "Saving, {{count}} photos left. Keep Ambrea open.",
+    "elsewhere_one": "{{count}} photo is still on the device where you added it. Open Ambrea and this album there to finish saving.",
+    "elsewhere_other": "{{count}} photos are still on the device where you added them. Open Ambrea and this album there to finish saving."
   }
 }

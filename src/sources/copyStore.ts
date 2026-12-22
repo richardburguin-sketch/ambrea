@@ -12,6 +12,8 @@ export interface CopyStore {
   get(sourceId: string, path: string): Promise<File | null>;
   /** Every copy of a source, with its path */
   list(sourceId: string): AsyncIterable<{ path: string; file: File }>;
+  /** Deletes one copy (D-103: the photo is online now) */
+  remove(sourceId: string, path: string): Promise<void>;
   /** Deletes every copy of a source, to free the space when the source is removed */
   removeAll(sourceId: string): Promise<void>;
 }
@@ -35,6 +37,10 @@ export class IdbCopyStore implements CopyStore {
   async *list(sourceId: string): AsyncIterable<{ path: string; file: File }> {
     const records = await (await getDb()).getAllFromIndex('copies', 'bySource', sourceId);
     for (const record of records) yield { path: record.path, file: record.file };
+  }
+
+  async remove(sourceId: string, path: string): Promise<void> {
+    await (await getDb()).delete('copies', this.key(sourceId, path));
   }
 
   async removeAll(sourceId: string): Promise<void> {
@@ -112,6 +118,20 @@ export class OpfsCopyStore implements CopyStore {
           };
         }
       }
+    }
+  }
+
+  async remove(sourceId: string, path: string): Promise<void> {
+    // Its folder holds this copy only when it is named after its content; never deleted otherwise
+    const [folder, name] = path.split('/');
+    const dir = await this.sourceDir(sourceId, false);
+    if (!dir || !folder || !name) return;
+    try {
+      const sub = await dir.getDirectoryHandle(folder);
+      await sub.removeEntry(name);
+      await dir.removeEntry(folder);
+    } catch {
+      // Already gone, or the folder still holds another copy
     }
   }
 

@@ -386,3 +386,17 @@ Test modifié (aucun supprimé) : UT-J3-01 compte sept modèles, dos compris.
 |---|---|---|
 | E2E-B19-01 | E2E (360 px) | EV-126 : logo officiel chargé depuis l'app, couleurs demandées par Google, accessibilité, FR et EN |
 | E2E-B19-02 | E2E (dans E2E-B16-03) | A-B18-04 : « Tout restaurer » séparé du premier album |
+
+## 2.0.0-beta.20 – photos d'un dossier du téléphone
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B20-01, 02 | Unitaire | D-103 : copie en attente, une fois, par compte, contrôlée par son contenu ; stockage plein et déconnexion |
+| UT-B20-03 | Unitaire | D-104 : photos à sauvegarder d'ici ou d'un autre appareil ; alerte à l'export, dos compris |
+| E2E-B20-01 | E2E (360 px) | A-B19-01 : accès au dossier perdu après un rechargement, redemandé à « Ajouter », photos en ligne |
+| E2E-B20-02 | E2E (360 px) | D-103 : ajout sans réseau puis accès perdu ; les copies partent, puis sont effacées ; dossier intact |
+| E2E-B20-03 | E2E (360 px) | D-104 : accès refusé, bandeau de l'album et « Terminer la sauvegarde », accessibilité, texte à 150 % |
+| E2E-B20-04 | E2E (360 px) | D-104 : album ouvert sur un autre appareil, et export |
+| E2E-B20-05 | E2E (360 px) | Relecture : Ambrea ouvert sans réseau, connexion en sommeil, les photos ajoutées sont aussi copiées puis envoyées |
+
+La perte d'accès d'Android est simulée : à prouver sur un vrai téléphone (TF-B20-08).

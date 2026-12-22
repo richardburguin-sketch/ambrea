@@ -1326,6 +1326,21 @@ button:focus-visible {
   gap: var(--amb-space-2);
   flex-wrap: wrap;
 }
+.save-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--amb-space-3);
+  margin: var(--amb-space-4) 0;
+  padding: var(--amb-space-4);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-md);
+  background: var(--amb-mist);
+}
+.save-banner p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
 .album-photos {
   list-style: none;
   margin: var(--amb-space-5) 0 0;

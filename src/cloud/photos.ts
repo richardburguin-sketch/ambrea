@@ -4,6 +4,7 @@ import { CLOUD_SOURCE_ID, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import type { PhotoSource, SourceEntry } from '../sources/PhotoSource';
 import { readPhoto } from '../sources/readPhoto';
+import { dropCopy, readCopy, waitingCopies } from './outbox';
 import { readAll } from './readAll';
 import { liveSource, registerSource, unregisterSource } from '../sources/registry';
 import { dataBelongsTo, getDb } from '../storage/db';
@@ -292,6 +293,8 @@ export interface PhotoSyncResult {
   usedBytes: number;
   /** What the albums use that is still not online after this round (A-B-01) */
   missing: MissingPhotos;
+  /** The same, photo by photo: told in the albums concerned (D-104) */
+  notOnline: string[];
 }
 
 /**
@@ -309,6 +312,8 @@ export async function syncPhotos(options: {
    * put the photo in an album (review of PR #50). Without it, `remoteAlbums` is used.
    */
   readRemoteAlbums?(): Promise<{ data: unknown }[]>;
+  /** The albums of this device right now, other tabs included: a photo added meanwhile keeps its copy */
+  currentAlbums?(): Promise<Album[]>;
   alive(): boolean;
   onLeft(count: number): void;
 }): Promise<PhotoSyncResult> {
@@ -346,7 +351,16 @@ export async function syncPhotos(options: {
     else if (liveSource(photo.sourceId))
       local.set(photo.fingerprint, [...(local.get(photo.fingerprint) ?? []), photo]);
   }
-  const plan = planPhotos({ referenced, active, stored, here: new Set(local.keys()), fromCloud });
+  // Copies made when the photos joined their album: sent even if their folder is out of reach
+  const waiting = await waitingCopies(userId);
+  /** Any record of the photo on this device, its folder readable or not */
+  const recordOf = (fp: string) =>
+    local.get(fp)?.[0] ??
+    library.photos.find(
+      (p) => p.fingerprint === fp && p.status === 'ok' && p.sourceId !== CLOUD_SOURCE_ID,
+    );
+  const here = new Set([...local.keys(), ...[...waiting.keys()].filter((fp) => recordOf(fp))]);
+  const plan = planPhotos({ referenced, active, stored, here, fromCloud });
 
   if (plan.remove.length > 0 && alive() && options.readRemoteAlbums) {
     // Still used by no album, as the albums stand online right now (D-64)
@@ -387,22 +401,26 @@ export async function syncPhotos(options: {
   const db = await getDb();
   // Folders are checked first: photos that cannot be read are not announced as being sent
   const unreadable = new Set<string>();
-  for (const id of new Set(plan.upload.flatMap((fp) => local.get(fp)!.map((p) => p.sourceId)))) {
+  for (const id of new Set(
+    plan.upload.flatMap((fp) => (local.get(fp) ?? []).map((p) => p.sourceId)),
+  )) {
     const source = liveSource(id);
     if (!source?.reachable || (await source.reachable())) continue;
     unreadable.add(id);
     // Not unplugged but access lapsed: its « Réautoriser » button is the way back (A-B-01)
     if (!(await source.hasReadAccess().catch(() => false))) unregisterSource(id);
   }
-  const readable = (fp: string) => local.get(fp)!.filter((p) => !unreadable.has(p.sourceId));
-  const upload = plan.upload.filter((fp) => readable(fp).length > 0);
+  const readable = (fp: string) => (local.get(fp) ?? []).filter((p) => !unreadable.has(p.sourceId));
+  const upload = plan.upload.filter((fp) => readable(fp).length > 0 || waiting.has(fp));
   let left = upload.length;
   onLeft(left);
   for (const fp of upload) {
     if (!alive() || !dataBelongsTo(userId)) break;
-    let photo = readable(fp)[0]!;
-    let file: File | null = null;
-    for (photo of readable(fp)) {
+    let photo = recordOf(fp)!;
+    const copy = waiting.get(fp);
+    let file: File | null = copy ? await readCopy(userId, copy) : null;
+    for (const place of file ? [] : readable(fp)) {
+      photo = place;
       file = await readPhoto(photo);
       if (file) break;
       // Unplugged since the check above (A-B12-03): told as such, not as a photo gone
@@ -439,16 +457,24 @@ export async function syncPhotos(options: {
         .insert({ ...row, user_id: userId });
       if (insertError && insertError.code !== '23505') throw insertError;
       stored = [...stored.filter((r) => r.fingerprint !== fp), row];
+      if (copy) await dropCopy(userId, copy);
     }
     onLeft(--left);
   }
   onLeft(0);
+  // Online now, or in no album any more: the copy has done its work (D-103)
+  const onlineNow = new Set(stored.map((row) => row.fingerprint));
+  const used = albumFingerprints((await options.currentAlbums?.()) ?? options.localAlbums);
+  for (const [fp, path] of waiting)
+    if (alive() && (onlineNow.has(fp) || (!referenced.has(fp) && !used.has(fp))))
+      await dropCopy(userId, path);
   const labels = new Map(useLibrary.getState().sources.map((s) => [s.id, s.label]));
   return {
     usedBytes: stored.reduce((sum, row) => sum + row.size, 0),
+    notOnline: [...active].filter((fp) => !onlineNow.has(fp)),
     missing: missingPhotos({
       wanted: active,
-      online: new Set(stored.map((row) => row.fingerprint)),
+      online: onlineNow,
       photos: useLibrary.getState().photos,
       unreadable,
       sourceLabel: (id) => labels.get(id) ?? id,

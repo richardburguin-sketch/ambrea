@@ -16,6 +16,8 @@ import {
   openAccountData,
   originalDbOwner,
 } from '../storage/db';
+import type { PhotoRecord } from '../library/types';
+import { keepCopies } from './outbox';
 import { cloud, cloudWanted, SESSION_STORAGE_KEY } from './client';
 import {
   attachCloudSource,
@@ -66,6 +68,8 @@ interface AccountState {
   photosLeft: number;
   /** What the albums use that is still not online, once a round has counted it (A-B-01) */
   missing: MissingPhotos | null;
+  /** Fingerprints of the photos of the albums that were not online after the last round (D-104) */
+  notOnline: ReadonlySet<string> | null;
   /** The storage: fine, full (free offer, D-62), or the last round failed */
   storage: 'ok' | 'full' | 'error';
   /** Bytes kept in the storage for this account, once known (D-62) */
@@ -303,6 +307,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
               client,
               userId,
               localAlbums: useAlbums.getState().albums,
+              currentAlbums: async () => (await getDb()).getAll('albums'),
               remoteAlbums,
               readRemoteAlbums: () =>
                 readAll<{ id: string; data: unknown }>(
@@ -322,6 +327,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
             usedBytes: result.usedBytes,
             storage: 'ok',
             missing: result.missing,
+            notOnline: new Set(result.notOnline),
           });
       } while (photosAgain && alive());
     } catch (error) {
@@ -330,6 +336,7 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
         useAccount.setState({
           photosLeft: 0,
           missing: null,
+          notOnline: null,
           storage: error instanceof StorageFullError ? 'full' : 'error',
         });
     } finally {
@@ -342,11 +349,19 @@ function photoRound(client: SupabaseClient, userId: string, remoteAlbums: { data
  * The account kept on this device, when the service cannot be reached (no network, expired
  * access renewed later): Ambrea stays open offline once signed in (D-53, TF-ACC-10).
  */
-function storedUser(): { email: string | null; name: string | null } | null {
+function storedAccount(): Session['user'] | null {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     const user = raw ? (JSON.parse(raw) as { user?: Session['user'] }).user : undefined;
-    if (!user?.id) return null;
+    return user?.id ? user : null;
+  } catch {
+    return null;
+  }
+}
+function storedUser(): { email: string | null; name: string | null } | null {
+  try {
+    const user = storedAccount();
+    if (!user) return null;
     const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string };
     return { email: user.email ?? null, name: meta.full_name ?? meta.name ?? null };
   } catch {
@@ -423,6 +438,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
   lastSync: null,
   photosLeft: 0,
   missing: null,
+  notOnline: null,
   storage: 'ok',
   usedBytes: null,
 
@@ -627,6 +643,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
       lastSync: null,
       photosLeft: 0,
       missing: null,
+      notOnline: null,
       storage: 'ok',
       usedBytes: null,
     });
@@ -709,7 +726,35 @@ export function resetAccountForTests(): void {
     lastSync: null,
     photosLeft: 0,
     missing: null,
+    notOnline: null,
     storage: 'ok',
     usedBytes: null,
   });
+}
+
+/**
+ * Photos of a folder just put in an album: copied until they are online, as the phone may take
+ * back the access to the folder at the next reload (D-103). Signed in only; never awaited by the
+ * screen.
+ */
+export async function keepUntilSent(photos: PhotoRecord[]): Promise<void> {
+  // Opened without network, the session may be asleep: the account kept here is the one that adds
+  // the photos (review of the beta.20)
+  const userId = session?.user.id ?? (waitingForNetwork ? storedAccount()?.id : undefined);
+  if (!userId || !dataBelongsTo(userId)) return;
+  // The session waking up in the middle changes nothing; another account or signing out stops it
+  const alive = () =>
+    dataBelongsTo(userId) &&
+    useAccount.getState().status === 'signedIn' &&
+    (!session || session.user.id === userId);
+  try {
+    // Photos chosen one by one already have their own copy (D-21)
+    await keepCopies(
+      userId,
+      photos.filter((photo) => photo.sourceId.startsWith('folder:')),
+      alive,
+    );
+  } catch (error) {
+    console.warn('Ambrea: copies waiting to be sent', error);
+  }
 }
