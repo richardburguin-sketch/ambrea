@@ -1742,9 +1742,55 @@ button:focus-visible {
   margin: var(--amb-space-3) auto 0;
   max-width: min(100%, 130vh);
 }
+/* The cover lying open, face down: back, spine, front (EV-125). The front stays first for the
+   keyboard and the screen reader. */
 .spread--cover {
-  grid-template-columns: 1fr;
-  max-width: min(50%, 65vh);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 28px;
+}
+.spread--cover .spread__page:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+.spread--cover .spread__page--back {
+  position: relative;
+  container-type: inline-size;
+  grid-column: 1;
+  grid-row: 1;
+}
+.spine {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  /* As tall as the covers, not as the actions under them */
+  height: calc(100cqw / var(--page-ratio, 1));
+  overflow: hidden;
+  background: var(--amb-white);
+  border-block: 1px solid var(--amb-border);
+  color: var(--amb-ink);
+  font-size: var(--amb-text-sm);
+}
+.spine__title {
+  max-height: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+.page--back .page__text {
+  font-family: var(--amb-font-display);
+}
+.page__colophon {
+  position: absolute;
+  inset: auto 0 2.5%;
+  color: var(--amb-text-muted);
+  font-size: max(9px, 2.4cqw);
+  text-align: center;
+  pointer-events: none;
 }
 .spread__page {
   min-width: 0;

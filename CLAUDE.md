@@ -47,7 +47,7 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
 - **Typographie** : Fraunces pour le nom et les titres, Inter pour tout le reste ; texte courant 17 px minimum.
 - **Logos** : `AmbreaWordmark` dans la barre d'application, `AmbreaSymbol` pour l'accueil et les écrans vides, monogramme pour le favicon (`public/favicon.svg`).
 - **Ton** : chaleureux, simple, jamais technique ; vouvoiement en français.
-- **Album imprimé** : mention « Made with Ambrea » sur la dernière page, activée par défaut et désactivable.
+- **Album imprimé** : mention « Made with Ambrea » sur la dernière page (au dos du livre s'il est rempli et imprimé avec la couverture, D-102), activée par défaut et désactivable.
 
 ## Architecture (cible)
 

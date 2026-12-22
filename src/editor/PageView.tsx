@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePhotoLabel } from '../library/PhotoTile';
@@ -113,13 +114,14 @@ function Slot({
   });
   const drag = useRef<{ x: number; y: number; crop: Crop } | null>(null);
 
+  const isBack = page.template === 'back';
   const label = content
-    ? t('editor.slot.label', {
+    ? t(isBack ? 'editor.slot.backLabel' : 'editor.slot.label', {
         number: slot + 1,
         total,
         photo: photo ? photoLabel : t('editor.slot.missing'),
       })
-    : t('editor.slot.empty', { number: slot + 1, total });
+    : t(isBack ? 'editor.slot.backEmpty' : 'editor.slot.empty', { number: slot + 1, total });
   const warn =
     content && photo && lowQuality(photo, page.template, slot, content.crop, size, captioned);
   // The visible warning is part of the name (WCAG 2.5.3, label in name)
@@ -224,6 +226,8 @@ interface PageViewProps {
   onTextBlur?(): void;
   /** Shows the caption field of a page that has none yet (D-33) */
   captionOpen?: boolean;
+  /** Drawn over the page (« Made with Ambrea » on the back cover) */
+  children?: ReactNode;
 }
 
 /** One square page, drawn from its template (boxes in % of the page). */
@@ -243,6 +247,7 @@ export function PageView({
   onTextChange,
   onTextBlur,
   captionOpen = false,
+  children,
 }: PageViewProps) {
   const { t } = useTranslation();
   const template = TEMPLATES[page.template];
@@ -252,7 +257,7 @@ export function PageView({
     <div
       className={`page page--${page.template}`}
       style={{ aspectRatio: `${size.w} / ${size.h}` }}
-      data-testid={interactive ? 'page' : undefined}
+      data-testid={interactive ? (page.template === 'back' ? 'back-cover' : 'page') : undefined}
     >
       {template.slots.map((_, slot) => {
         const content = page.slots[slot] ?? null;
@@ -304,7 +309,13 @@ export function PageView({
             autoFocus={box.role === 'caption' && captionOpen}
             value={value}
             rows={1}
-            aria-label={box.role === 'title' ? t('editor.text.title') : t('editor.text.caption')}
+            aria-label={t(
+              box.role === 'title'
+                ? 'editor.text.title'
+                : page.template === 'back'
+                  ? 'editor.text.back'
+                  : 'editor.text.caption',
+            )}
             // A-v079-04: the counter is read with the field by a screen reader
             aria-describedby={`${counterId}-${i}`}
             placeholder={box.role === 'caption' ? t('editor.text.placeholder') : undefined}
@@ -391,6 +402,7 @@ export function PageView({
           </Fragment>
         );
       })}
+      {children}
     </div>
   );
 }

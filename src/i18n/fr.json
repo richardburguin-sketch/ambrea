@@ -117,7 +117,8 @@
       "favoritesChosen_other": "{{count}} coups de cœur choisis",
       "import": "Prendre d'autres photos",
       "line": "De {{from}} à {{to}}",
-      "change": "Modifier"
+      "change": "Modifier",
+      "nothing": "Aucune photo à ajouter ici : vos photos masquées et vos captures d’écran ne sont pas proposées."
     }
   },
   "gallery": {
@@ -211,7 +212,8 @@
     "unavailable": "Cet imprimeur ne propose pas de livre de ce format. Choisissez « Autre imprimeur (générique) ».",
     "colophon": "Ajouter la mention « {{colophon}} » en bas de la dernière page",
     "warnings": {
-      "goToPage": "Voir la page {{number}}"
+      "goToPage": "Voir la page {{number}}",
+      "goToBack": "Voir le dos du livre"
     },
     "start": "Créer le fichier",
     "cancel": "Arrêter l'export",
@@ -231,7 +233,13 @@
       "goSaal": "Allez sur le site de Saal Digital.",
       "goPrinter": "Allez sur le site de votre imprimeur.",
       "dropFile": "Déposez ce fichier : ce sont les pages intérieures.",
-      "dropCover": "Déposez aussi la couverture, à part."
+      "dropCover": "Déposez aussi la couverture, à part.",
+      "back": "Télécharger le dos (JPG)",
+      "sheet": "Télécharger la couverture (PDF)",
+      "sheetHelp_one": "Le dos, la tranche et le devant en une seule pièce, pour un livre de {{count}} page. À commander avec une couverture mate non rembourrée et du papier photo brillant.",
+      "sheetHelp_other": "Le dos, la tranche et le devant en une seule pièce, pour un livre de {{count}} pages. À commander avec une couverture mate non rembourrée et du papier photo brillant.",
+      "saalFront": "Chez Saal Digital, selon la couverture choisie, seul le devant est imprimé.",
+      "spine": "Sur la tranche, si votre imprimeur le propose, écrivez : « {{title}} »."
     },
     "error": "L'export n'a pas pu aller au bout. Réessayez ; si cela recommence, rechargez la page.",
     "files": {
@@ -239,7 +247,9 @@
       "cover": "{{title}} - {{profile}} - couverture.jpg",
       "jpg": "{{title}} - pages JPG.zip",
       "page": "{{title}} - page {{number}}.jpg",
-      "share": "{{title}} - à partager.pdf"
+      "share": "{{title}} - à partager.pdf",
+      "sheet": "{{title}} - {{profile}} - couverture.pdf",
+      "back": "{{title}} - {{profile}} - dos.jpg"
     },
     "progressLabel": "Avancement de l'export",
     "remainingSoon": "Moins d'une minute restante",
@@ -276,7 +286,8 @@
       "emptyPages": {
         "title": "Page {{page}} : page vide",
         "help": "Elle sera blanche dans le livre."
-      }
+      },
+      "back": "Dos du livre : photo peut-être floue"
     }
   },
   "albums": {
@@ -450,7 +461,12 @@
       "moveDownLabel": "Descendre les pages {{first}} et {{last}}",
       "openLabel": "Ouvrir les pages {{first}} et {{last}}",
       "pair": "Pages {{first}} et {{last}}",
-      "close": "Voir la double page"
+      "close": "Voir la double page",
+      "backLabel": "Dos du livre",
+      "backHint": "Une photo et un texte, facultatifs",
+      "addBackText": "Ajouter un texte",
+      "addBackTextLabel": "Ajouter un texte au dos du livre",
+      "spine": "Sur la tranche : {{title}}"
     },
     "templates": {
       "title": "Choisir un modèle de page",
@@ -462,7 +478,8 @@
       "two-side": "Deux photos côte à côte",
       "large-small": "Une grande et une petite",
       "grid-4": "Quatre photos",
-      "captionLost": "La légende de cette page sera retirée."
+      "captionLost": "La légende de cette page sera retirée.",
+      "back": "Dos du livre"
     },
     "slot": {
       "label": "Case {{number}} sur {{total}}, {{photo}}",
@@ -472,7 +489,9 @@
       "crop": "Recadrer",
       "clear": "Vider la case",
       "lowQuality": "Cette photo risque d'être floue à l'impression",
-      "actionsLabel": "Actions sur la photo"
+      "actionsLabel": "Actions sur la photo",
+      "backEmpty": "Dos du livre, vide : choisir une photo",
+      "backLabel": "Dos du livre, {{photo}}"
     },
     "crop": {
       "title": "Recadrer la photo",
@@ -488,7 +507,8 @@
       "placeholder": "Écrivez une légende…",
       "counter": "{{length}} / {{max}}",
       "done": "Valider la légende",
-      "doneTitle": "Valider le titre"
+      "doneTitle": "Valider le titre",
+      "back": "Texte au dos du livre"
     },
     "photos": {
       "title": "Photos de l'album",

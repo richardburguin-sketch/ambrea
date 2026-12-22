@@ -120,7 +120,10 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     const text = (box.role === 'title' ? (raw ?? o.albumTitle) : (raw ?? '')).trim();
     if (!text) return;
     const size = (textSize(box.role, text) / 100) * pageW;
-    ctx.font = box.role === 'title' ? `700 ${size}px ${font.display}` : `400 ${size}px ${font.ui}`;
+    ctx.font =
+      box.role === 'title'
+        ? `700 ${size}px ${font.display}`
+        : `400 ${size}px ${o.page.template === 'back' ? font.display : font.ui}`;
     ctx.fillStyle = color.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

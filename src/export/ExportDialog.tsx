@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { backOf, backUsed, spineTitle } from '../editor/layout';
+import { BACK } from '../editor/types';
 import { useAlbums } from '../albums/store';
 import type { Album } from '../albums/types';
 import type { PhotoRecord } from '../library/types';
@@ -11,7 +13,9 @@ import {
   ExportUnavailable,
   exportAlbum,
   exportCover,
+  exportCoverSheet,
   exportWarnings,
+  printCoverSheet,
   type ExportKind,
   type ExportRequest,
   type ExportResult,
@@ -89,16 +93,19 @@ function CheckItem({
   const url = useThumbnailUrl(photo?.id ?? null);
   const page = item.page + 1;
   const values = { page, count: item.count, other: (item.other ?? 0) + 1 };
+  const isBack = item.page === BACK;
   return (
     <li className="export__check">
       <span className="export__check-photo" aria-hidden="true">
         {url && <img src={url} alt="" />}
       </span>
       <span className="export__check-text">
-        <strong>{t(`export.check.${item.kind}.title`, values)}</strong>
+        <strong>
+          {isBack ? t('export.check.back') : t(`export.check.${item.kind}.title`, values)}
+        </strong>
         <span className="field__help">{t(`export.check.${item.kind}.help`, values)}</span>
         <button type="button" className="export__check-go" onClick={onGo}>
-          {t('export.warnings.goToPage', { number: page })}
+          {isBack ? t('export.warnings.goToBack') : t('export.warnings.goToPage', { number: page })}
         </button>
       </span>
     </li>
@@ -163,7 +170,7 @@ export function ExportDialog({
 
   const photoSources = () => {
     const ids: string[] = [];
-    for (const page of album.layout?.pages ?? []) {
+    for (const page of album.layout ? [...album.layout.pages, backOf(album.layout)] : []) {
       for (const slot of page.slots) {
         const photo = slot ? byFingerprint.get(slot.fingerprint) : undefined;
         if (photo) ids.push(photo.sourceId);
@@ -211,14 +218,20 @@ export function ExportDialog({
   const [coverError, setCoverError] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [printerOpen, setPrinterOpen] = useState(false);
-  const downloadCover = async () => {
+  // One sheet where the printer gives its measures; otherwise the front, and the back if used
+  const sheet = printCoverSheet(album, profile);
+  const hasBack = Boolean(album.layout && backUsed(album.layout));
+  const downloadCover = async (part: 'sheet' | 'cover' | 'back') => {
     setCoverError(false);
     try {
       await ensureReadAccess(photoSources());
-      const blob = await exportCover(request('print'));
+      const blob =
+        part === 'sheet'
+          ? await exportCoverSheet(request('print'))
+          : await exportCover(request('print'), part === 'back' ? 'back' : 'front');
       download(
         blob,
-        safeName(t('export.files.cover', { title: album.title, profile: profileName })),
+        safeName(t(`export.files.${part}`, { title: album.title, profile: profileName })),
       );
     } catch (error) {
       console.error('Ambrea: cover export failed', error);
@@ -423,10 +436,33 @@ export function ExportDialog({
               <button
                 type="button"
                 className="button button--secondary"
-                onClick={() => void downloadCover()}
+                onClick={() => void downloadCover(sheet ? 'sheet' : 'cover')}
               >
-                {t('export.done.cover')}
+                {t(sheet ? 'export.done.sheet' : 'export.done.cover')}
               </button>
+              {sheet ? (
+                <p className="field__help" data-testid="cover-help">
+                  {t('export.done.sheetHelp', { count: (album.layout?.pages.length ?? 1) - 1 })}
+                </p>
+              ) : (
+                <>
+                  {hasBack && (
+                    <button
+                      type="button"
+                      className="button button--secondary"
+                      onClick={() => void downloadCover('back')}
+                    >
+                      {t('export.done.back')}
+                    </button>
+                  )}
+                  <p className="field__help" data-testid="cover-help">
+                    {profile === 'saal'
+                      ? hasBack && t('export.done.saalFront')
+                      : album.layout &&
+                        t('export.done.spine', { title: spineTitle(album.layout, album.title) })}
+                  </p>
+                </>
+              )}
               {coverError && (
                 <p className="export__warn" role="alert">
                   {t('export.error')}

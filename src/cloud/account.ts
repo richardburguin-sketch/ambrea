@@ -24,7 +24,15 @@ import {
   syncPhotos,
   type MissingPhotos,
 } from './photos';
-import { fitsOnline, knownAfter, planSync, readRemoteAlbum, toRow, type RemoteAlbum } from './sync';
+import {
+  fitsOnline,
+  knownAfter,
+  planSync,
+  readRemoteAlbum,
+  toDeletedRow,
+  toRow,
+  type RemoteAlbum,
+} from './sync';
 
 /**
  * Google account and online save (MVP, EV-54, D-39, D-52, D-53). Ambrea needs an account beyond
@@ -236,7 +244,7 @@ async function exchange(
       // Dated from the deletion, not from its sending: a change made elsewhere in between wins.
       // And always after the row, even when this device's clock is late
       const when = removed.get(id)?.when ?? now;
-      return row ? [{ ...row, deleted: true, updated_at: Math.max(when, row.updated_at + 1) }] : [];
+      return row ? [toDeletedRow(row, when)] : [];
     }),
   ];
   if (rows.length > 0) {

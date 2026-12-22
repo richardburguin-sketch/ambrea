@@ -4,7 +4,7 @@
  * (CLAUDE.md rules 1 and 5), and captions belong to the album, not to the photo.
  */
 export type TemplateId =
-  'cover' | 'single-full' | 'single-caption' | 'two-side' | 'large-small' | 'grid-4';
+  'cover' | 'single-full' | 'single-caption' | 'two-side' | 'large-small' | 'grid-4' | 'back';
 
 /** Templates offered for inside pages, in the order shown to the user */
 export const INSIDE_TEMPLATES: TemplateId[] = [
@@ -61,7 +61,15 @@ export interface Page {
 /** pages[0] is the cover; inside pages come by two (spreads), so their number stays even. */
 export interface Layout {
   pages: Page[];
+  /**
+   * Back cover (EV-125, D-102): an optional photo and an optional text. Apart from `pages`, whose
+   * number stays even; absent on the albums made before, and until something is put on it.
+   */
+  back?: Page;
 }
+
+/** « Page index » of the back cover, which is not one of `pages` */
+export const BACK = -1;
 
 /** Size of the printed page (trim) in millimetres; depends on the album format (EV-05). */
 export interface PageSize {

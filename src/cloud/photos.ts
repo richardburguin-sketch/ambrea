@@ -69,7 +69,7 @@ export function albumFingerprints(albums: Iterable<Partial<Pick<Album, 'items' |
     if (Array.isArray(album.items)) for (const item of album.items) add(item?.fingerprint);
     const pages = album.layout?.pages;
     if (Array.isArray(pages))
-      for (const page of pages)
+      for (const page of [...pages, album.layout?.back])
         if (Array.isArray(page?.slots)) for (const slot of page.slots) add(slot?.fingerprint);
   }
   return found;

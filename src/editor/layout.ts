@@ -1,5 +1,6 @@
 import templateData from './templates.json';
 import {
+  BACK,
   MAX_TEXT,
   MAX_ZOOM,
   type Box,
@@ -45,6 +46,25 @@ export function emptyPage(template: TemplateId): Page {
   };
 }
 
+// ---------- Back cover (EV-125, D-102) ----------
+
+const EMPTY_BACK: Page = { ...emptyPage('back'), id: 'page:back' };
+
+/** The back cover, empty until something is put on it */
+export const backOf = (layout: Layout): Page => layout.back ?? EMPTY_BACK;
+
+/** True when the back cover shows something: a photo or a text */
+export const backUsed = (layout: Layout): boolean =>
+  backOf(layout).slots.some(Boolean) || hasCaption(backOf(layout));
+
+/** A page by its index, the back cover included (`BACK`) */
+export const pageAt = (layout: Layout, index: number): Page | undefined =>
+  index === BACK ? backOf(layout) : layout.pages[index];
+
+/** Title on the spine: the one of the cover */
+export const spineTitle = (layout: Layout, albumTitle: string): string =>
+  (layout.pages[0]?.texts[0] ?? albumTitle).trim();
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 // ---------- Captions (D-33) and long texts (D-35) ----------
@@ -62,7 +82,7 @@ const CAPTIONED_SCALE = 0.875;
 /** Box of a slot; on a captioned page it is shortened to leave the bottom to the caption */
 export function slotBox(template: TemplateId, slot: number, captioned = false): Box | undefined {
   const box = TEMPLATES[template].slots[slot];
-  if (!box || !captioned || template === 'cover') return box;
+  if (!box || !captioned || template === 'cover' || template === 'back') return box;
   return { ...box, y: 6 + (box.y - 6) * CAPTIONED_SCALE, h: box.h * CAPTIONED_SCALE };
 }
 
@@ -102,7 +122,8 @@ export function spreadPages(layout: Layout, spread: number): number[] {
 }
 
 export function spreadOfPage(pageIndex: number): number {
-  return pageIndex === 0 ? 0 : Math.ceil(pageIndex / 2);
+  // The back cover is seen with the cover, as the book lies open face down
+  return pageIndex <= 0 ? 0 : Math.ceil(pageIndex / 2);
 }
 
 /** Adds two empty pages right after the given spread; returns the new layout. */
@@ -110,7 +131,7 @@ export function addSpread(layout: Layout, afterSpread: number): Layout {
   const insertAt = afterSpread <= 0 ? 1 : Math.min(layout.pages.length, 2 * afterSpread + 1);
   const pages = [...layout.pages];
   pages.splice(insertAt, 0, emptyPage('single-caption'), emptyPage('single-caption'));
-  return { pages };
+  return { ...layout, pages };
 }
 
 /** Removes the two pages of an inside spread. The cover cannot be removed. */
@@ -120,7 +141,7 @@ export function removeSpread(layout: Layout, spread: number): Layout {
   if (first === undefined) return layout;
   const pages = [...layout.pages];
   pages.splice(first, 2);
-  return { pages };
+  return { ...layout, pages };
 }
 
 /** Moves an inside spread to another position (both ≥ 1); the cover always stays first. */
@@ -132,17 +153,18 @@ export function moveSpread(layout: Layout, from: number, to: number): Layout {
     inside.push(spreadPages(layout, s).map((i) => layout.pages[i]!));
   const [moved] = inside.splice(from - 1, 1);
   inside.splice(to - 1, 0, moved!);
-  return { pages: [layout.pages[0]!, ...inside.flat()] };
+  return { ...layout, pages: [layout.pages[0]!, ...inside.flat()] };
 }
 
 // ---------- Page edits ----------
 
 function updatePage(layout: Layout, pageIndex: number, change: (page: Page) => Page): Layout {
+  if (pageIndex === BACK) return { ...layout, back: change(backOf(layout)) };
   const page = layout.pages[pageIndex];
   if (!page) return layout;
   const pages = [...layout.pages];
   pages[pageIndex] = change(page);
-  return { pages };
+  return { ...layout, pages };
 }
 
 /**
@@ -224,15 +246,21 @@ export function setText(
 
 /** Empties every slot showing this photo (photo removed from the album, TF-J3-15). */
 export function removeFingerprint(layout: Layout, fingerprint: string): Layout {
+  const without = (page: Page) =>
+    page.slots.some((s) => s?.fingerprint === fingerprint)
+      ? { ...page, slots: page.slots.map((s) => (s?.fingerprint === fingerprint ? null : s)) }
+      : page;
   return {
-    pages: layout.pages.map((page) =>
-      page.slots.some((s) => s?.fingerprint === fingerprint)
-        ? { ...page, slots: page.slots.map((s) => (s?.fingerprint === fingerprint ? null : s)) }
-        : page,
-    ),
+    ...layout,
+    pages: layout.pages.map(without),
+    ...(layout.back ? { back: without(layout.back) } : {}),
   };
 }
 
+/**
+ * Photos on the cover or on a page. The back cover does not count (EV-125): it repeats a photo of
+ * the book, and a photo seen only there would be missing inside.
+ */
 export function placedFingerprints(layout: Layout): Set<string> {
   const placed = new Set<string>();
   for (const page of layout.pages) for (const s of page.slots) if (s) placed.add(s.fingerprint);
@@ -317,7 +345,7 @@ export function appendPages(layout: Layout, photos: FillPhoto[]): Layout {
   const placed = placedFingerprints(layout);
   const outside = photos.filter((p) => !placed.has(p.fingerprint));
   if (placed.size === 0 || outside.length === 0) return layout;
-  return { pages: [...layout.pages, ...insidePages(chronological(outside))] };
+  return { ...layout, pages: [...layout.pages, ...insidePages(chronological(outside))] };
 }
 
 /** Inside pages for photos in order: an even number, at least two. Empties `ordered`. */

@@ -24,7 +24,18 @@ Les pages sont dessinées par Ambrea (même moteur que l'écran : modèles en %,
 
 Quand l'imprimeur n'a pas de livre de la forme de l'album, l'écran le dit et propose « Autre imprimeur (générique) ».
 
+## Couverture (EV-125, D-102)
+
+| Livre | Ce qu'Ambrea donne | Pourquoi |
+|---|---|---|
+| Saal 19 × 19, 26 à 74 pages | Un PDF d'un seul tenant : dos, tranche, devant | Mesures publiées par nombre de pages : feuille de 414,4 à 421,4 × 206 mm, tranche de 12 à 20 mm, pli de 9 mm (11 mm dès 56 pages), fond perdu 10,2 mm sur les côtés et 7 mm en haut et en bas |
+| Saal 30 × 30 (Professional Line) | Le devant, et le dos s'il est rempli, en JPG | Avec la couverture proposée par défaut (acrylique et similicuir), Saal ne demande que le devant |
+| Autre imprimeur | Le devant, et le dos s'il est rempli, en JPG ; titre de la tranche à recopier | Chaque imprimeur a ses mesures |
+
+Source : https://www.saal-digital.com/photo-book/professional-zone/, lue le 22/12/2026 pour le livre 7,5 × 7,5 po, couverture mate, non rembourrée, papier photo brillant, sans code-barres. La largeur de la tranche change avec ces options et avec le papier : à relire si l'une d'elles change. **Dépôt réel chez Saal encore à faire.** Code : `src/export/coverSheet.ts` (UT-B18-04).
+
 ## Points à confirmer (RM-04)
+
 
 - 15/12/2026 : Saal Digital conforme sur pièces (webshop : PDF, 200 Mo au plus, sRGB, CMJN refusé) ; Blurb non conforme (voir D-25).
 

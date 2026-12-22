@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { monthOf, type Period } from './period';
@@ -32,6 +32,7 @@ export function PickPhotosBar({
 }) {
   const { t } = useTranslation();
   const [reopened, setReopened] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
   // Going on through the photos shrinks it again
   useEffect(() => {
     if (!reopened) return;
@@ -55,8 +56,15 @@ export function PickPhotosBar({
       timeZone: 'UTC',
     }).format(new Date(`${month}-01T00:00:00Z`));
 
+  const importLink = (
+    <button type="button" className="link-button" onClick={onImport}>
+      {t('library.pick.import')}
+    </button>
+  );
+
   return (
     <div
+      ref={barRef}
       className={`pick${reopened ? ' pick--open' : ''}`}
       role="region"
       aria-label={t('library.pickBanner', { title: albumTitle })}
@@ -107,18 +115,23 @@ export function PickPhotosBar({
                   ? t('library.pick.favoritesChosen', { count: favorites.total })
                   : t('library.pick.favoritesCount', { count: favorites.total })}
               {' · '}
-              <button type="button" className="link-button" onClick={onImport}>
-                {t('library.pick.import')}
-              </button>
+              {importLink}
             </p>
           </>
         )}
+        {months.length === 0 && <p className="pick__note">{importLink}</p>}
       </div>
       {months.length > 0 && (
         <button
           type="button"
           className="pick__line"
-          onClick={() => setReopened(true)}
+          onClick={() => {
+            setReopened(true);
+            // This line goes away: the keyboard goes on from the first month
+            requestAnimationFrame(() =>
+              barRef.current?.querySelector('select')?.focus({ preventScroll: true }),
+            );
+          }}
           data-testid="pick-line"
         >
           <span>{t('library.pick.line', { from: name(period.from), to: name(period.to) })}</span>

@@ -1,11 +1,13 @@
 import { FORMAT_MM, withFormat, type Album } from '../albums/types';
-import { TEMPLATES, hasCaption, lowQuality } from '../editor/layout';
-import type { Page, PageSize } from '../editor/types';
+import { TEMPLATES, backOf, backUsed, hasCaption, lowQuality, spineTitle } from '../editor/layout';
+import { BACK, type Page, type PageSize } from '../editor/types';
 import { decodeToBitmap } from '../indexing/heic';
 import { loadThumbnailUrl } from '../library/thumbnailCache';
 import { useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import { readAnyCopy } from '../sources/readPhoto';
+import { color } from '../ui/brand/tokens';
+import { coverPanels, coverSheet, drawSpine, type CoverSheet } from './coverSheet';
 import { PdfBuilder } from './pdf';
 import { printSpec, sideBleed, type PrintProfileId } from './profiles';
 import { canvasJpeg, drawPage, loadFonts, type Picture } from './render';
@@ -104,6 +106,17 @@ export function exportWarnings(
         flag('lowQuality', index, { slot, fingerprint });
     });
   });
+  // The back cover may repeat a photo of the book and may stay empty: only a blurry photo is told
+  const back = album.layout?.back;
+  const content = back?.slots[0];
+  const photo = content && byFingerprint.get(content.fingerprint);
+  if (photo && lowQuality(photo, 'back', 0, content.crop, size)) {
+    const { fingerprint } = content;
+    result.items.push({ kind: 'lowQuality', page: BACK, slot: 0, fingerprint, count: 1 });
+    result.lowQuality++;
+    result.pages.lowQuality ??= BACK;
+    result.firstPage ??= BACK;
+  }
   return result;
 }
 
@@ -146,7 +159,10 @@ interface PlannedPage {
 const NO_BLEED = { top: 0, bottom: 0, left: 0, right: 0 };
 
 function plan(album: Album, kind: ExportKind, profile: PrintProfileId): PlannedPage[] {
-  const pages = album.layout?.pages ?? [];
+  // A back cover with something on it ends the book, « Made with Ambrea » on it and only there
+  // (EV-125); in a printed book it goes with the cover
+  const back = album.layout && backUsed(album.layout) ? backOf(album.layout) : null;
+  const pages = [...(album.layout?.pages ?? []), ...(back && kind !== 'print' ? [back] : [])];
   if (kind !== 'print') {
     const trim = FORMAT_MM[album.format];
     return pages.map((page, i) => ({
@@ -166,7 +182,8 @@ function plan(album: Album, kind: ExportKind, profile: PrintProfileId): PlannedP
       page,
       trim: spec.trim,
       bleed: { top: spec.bleed.top, bottom: spec.bleed.bottom, left, right },
-      colophon: i === inside.length - 1,
+      // On the back cover instead, but only when it is printed for sure: in one piece with the front
+      colophon: i === inside.length - 1 && !(back && printCoverSheet(album, profile)),
     };
   });
 }
@@ -220,6 +237,16 @@ async function renderPlanned(
   canvas: HTMLCanvasElement,
   counter: Counter,
 ): Promise<Uint8Array> {
+  await drawPlanned(planned, request, canvas, counter);
+  return canvasJpeg(canvas, QUALITY[request.kind].jpeg, QUALITY[request.kind].dpi);
+}
+
+async function drawPlanned(
+  planned: PlannedPage,
+  request: ExportRequest,
+  canvas: HTMLCanvasElement,
+  counter: Counter,
+): Promise<void> {
   const pictures = new Map<string, Picture & { close(): void }>();
   for (const content of planned.page.slots) {
     if (!content || pictures.has(content.fingerprint)) continue;
@@ -251,7 +278,6 @@ async function renderPlanned(
   } finally {
     for (const picture of pictures.values()) picture.close();
   }
-  return canvasJpeg(canvas, QUALITY[request.kind].jpeg, QUALITY[request.kind].dpi);
 }
 
 const throwIfAborted = (signal?: AbortSignal) => {
@@ -322,22 +348,33 @@ export async function exportAlbum(request: ExportRequest): Promise<ExportResult>
   };
 }
 
-/** The cover alone, as a JPEG with the printer's bleed, for printers that want it apart. */
-export async function exportCover(request: ExportRequest): Promise<Blob> {
+/** How the cover of this album goes to the printer: one sheet, or the front (and back) apart */
+export function printCoverSheet(album: Album, profile: PrintProfileId): CoverSheet | null {
+  const { format, layout } = withFormat(album);
+  return layout ? coverSheet(profile, format, layout.pages.length - 1) : null;
+}
+
+/**
+ * The front or the back cover alone, as a JPEG with the printer's bleed, for printers that want
+ * them apart.
+ */
+export async function exportCover(
+  request: ExportRequest,
+  side: 'front' | 'back' = 'front',
+): Promise<Blob> {
   const album = withFormat(request.album);
   const { profile } = request;
   const spec = printSpec(profile, album.format);
-  const cover = album.layout?.pages[0];
-  if (!spec || !cover) throw new ExportUnavailable(profile);
+  if (!spec || !album.layout) throw new ExportUnavailable(profile);
   await loadFonts();
   const canvas = document.createElement('canvas');
   const bleed = spec.bleed.outside;
   const jpeg = await renderPlanned(
     {
-      page: cover,
+      page: side === 'back' ? backOf(album.layout) : album.layout.pages[0]!,
       trim: spec.trim,
       bleed: { top: spec.bleed.top, bottom: spec.bleed.bottom, left: bleed, right: bleed },
-      colophon: false,
+      colophon: side === 'back',
     },
     { ...request, album, kind: 'print' },
     canvas,
@@ -345,4 +382,52 @@ export async function exportCover(request: ExportRequest): Promise<Blob> {
   );
   canvas.width = 0;
   return new Blob([jpeg as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' });
+}
+
+/** Back, spine and front on one sheet, as the PDF the printer asks for (EV-125) */
+export async function exportCoverSheet(request: ExportRequest): Promise<Blob> {
+  const album = withFormat(request.album);
+  const sheet = printCoverSheet(album, request.profile);
+  if (!sheet || !album.layout) throw new ExportUnavailable(request.profile);
+  await loadFonts();
+  const { dpi, jpeg: quality } = QUALITY.print;
+  const scale = dpi / 25.4;
+  const panels = coverPanels(sheet);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(sheet.width * scale);
+  canvas.height = Math.round(sheet.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas');
+  ctx.fillStyle = color.white;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const part = document.createElement('canvas');
+  const trim = { w: panels.side, h: panels.side };
+  for (const [page, x, colophon] of [
+    [backOf(album.layout), panels.backX, true],
+    [album.layout.pages[0]!, panels.frontX, false],
+  ] as const) {
+    await drawPlanned(
+      { page, trim, bleed: NO_BLEED, colophon },
+      { ...request, album, kind: 'print' },
+      part,
+      { reduced: new Set(), missing: new Set() },
+    );
+    ctx.drawImage(part, Math.round(x * scale), Math.round(panels.y * scale));
+  }
+  part.width = 0;
+  drawSpine(ctx, spineTitle(album.layout, album.title), sheet, scale);
+  const pdf = await PdfBuilder.create({ title: album.title, producer: request.producer });
+  await pdf.addPage({
+    jpeg: await canvasJpeg(canvas, quality, dpi),
+    widthMm: sheet.width,
+    heightMm: sheet.height,
+    trim: {
+      x: sheet.bleedX,
+      y: sheet.bleedY,
+      w: sheet.width - 2 * sheet.bleedX,
+      h: sheet.height - 2 * sheet.bleedY,
+    },
+  });
+  canvas.width = 0;
+  return new Blob([(await pdf.save()) as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
 }
