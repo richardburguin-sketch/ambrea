@@ -379,3 +379,10 @@ Tests modifiés (aucun supprimé) : `b14`, `b16`, `j35`, `j35-recette`, `b9` et 
 | E2E-B18-03 | E2E | Couverture d'un seul tenant (PDF), devant et dos à part (JPG), dernière page du PDF pour la famille |
 
 Test modifié (aucun supprimé) : UT-J3-01 compte sept modèles, dos compris.
+
+## 2.0.0-beta.19 – logo Google
+
+| ID | Type | Vérifie |
+|---|---|---|
+| E2E-B19-01 | E2E (360 px) | EV-126 : logo officiel chargé depuis l'app, couleurs demandées par Google, accessibilité, FR et EN |
+| E2E-B19-02 | E2E (dans E2E-B16-03) | A-B18-04 : « Tout restaurer » séparé du premier album |

@@ -201,6 +201,10 @@ test('E2E-B16-03 deleted albums: all back at once, or all erased after a confirm
   await page.getByTestId('deleted-open').click();
   const dialog = page.getByRole('dialog', { name: 'Albums supprimés' });
   await expect(dialog).toContainText('gardé 30 jours');
+  // E2E-B19-02: the button is clear of the first album (A-B18-04)
+  const all = (await dialog.getByRole('button', { name: 'Tout restaurer (2)' }).boundingBox())!;
+  const first = (await dialog.locator('.deleted__item').first().boundingBox())!;
+  expect(first.y - (all.y + all.height)).toBeGreaterThanOrEqual(12);
   // 2000 ms after 1970 by the clock of the row, 30 days later
   await expect(dialog.getByTestId('deleted-until').first()).toHaveText(
     'Supprimé définitivement le 31 janvier 1970',

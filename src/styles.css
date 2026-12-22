@@ -148,8 +148,25 @@ body {
   display: grid;
   gap: var(--amb-space-3);
 }
-.signin__google {
+/* Colours, border and spacing asked by Google for its button (EV-126) */
+.button.signin__google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
+  padding-inline: 12px;
+  font-size: var(--amb-text-md);
+  background: var(--google-button-bg);
+  border: 1px solid var(--google-button-border);
+  color: var(--google-button-text);
+}
+.button.signin__google:hover {
+  background: var(--google-button-bg);
+  box-shadow: var(--amb-shadow-sm);
+}
+.signin__google img {
+  flex: none;
 }
 .signin__or {
   margin: 0;
@@ -2870,7 +2887,8 @@ textarea.page__text--caption:focus {
   /* A-B-03: a long title without spaces must not widen the window */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--amb-space-3);
-  margin: 0;
+  /* Clear of « Tout restaurer » above (A-B18-04) */
+  margin: var(--amb-space-4) 0 0;
   padding: 0;
   list-style: none;
 }
