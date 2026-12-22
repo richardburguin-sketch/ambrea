@@ -52,7 +52,7 @@
 | 2.0.0-beta.8 | Correctif A-v200b7-01, 02 | Sur téléphone, la liste des photos proposées pour « Changer la photo » défile sous le doigt (plus de glisser dans ce cas, texte « Touchez une photo… ») ; le titre de couverture a son ✓ de validation, comme les légendes (EV-81) | En ligne le 21/12 (PR #57) ; ajoutée à la recette groupée |
 | 2.0.0-beta.9 | Correctif A-B-01 à A-B-04 (recette groupée B3-B8 du 21/12) | Données locales cloisonnées par compte ; nuage « à compléter » tant qu'une photo d'album n'est pas en ligne ; éditeur sur téléphone (barre du haut, fenêtres au-dessus du panneau) ; avis reçu même sans la colonne de capture ; titre long dans « Albums supprimés » | En ligne (PR #58), recettée le 22/12 (rapport B9-B10) |
 | 2.0.0-beta.10 | Correctif A-B9-01 (régression de la beta.9 : albums marqués supprimés en ligne) | Mémoire de synchronisation rattachée à la base locale (stockée dedans) ; une base neuve ne supprime rien en ligne et télécharge tout | En ligne (PR #59), recettée le 22/12 : correctif OK, mais A-B10-02 majeure |
-| 2.0.0-beta.11 | Petit lot « accueil » (D-86 à D-88) | **Un album n'est supprimé en ligne que si la personne l'a supprimé (A-B10-02)** ; textes de l'accueil FR et EN (EV-116) ; A-B10-01, 03, 04, 05 | En ligne le 22/12 (PR #61), recettée le jour même : 12 cas sur 12 OK, fiche 4,0 / 5 (rapport B11) |
+| 2.0.0-beta.11 | Petit lot « accueil » (D-86 à D-88) | **Un album n'est supprimé en ligne que si la personne l'a supprimé (A-B10-02)** ; textes de l'accueil FR et EN (EV-116) ; A-B10-01, 03, 04, 05 | En ligne le 22/12 (PR #61), recettée le jour même : 11 cas sur 12 OK, A-B11-02 mineure, fiche 4,0 / 5 (rapport B11) |
 
 ## Registre des évolutions
 
@@ -218,6 +218,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-B10-04 | Mineure – relecture des albums en boucle quand la ligne en ligne est datée après l'album (restauration à la main dans Supabase) | Recette B9-B10 (22/12) | 2.0.0-beta.11 | Livrée et recettée le 22/12 (UT-B11-06, 07, E2E-B11-04) |
 | A-B10-05 | Mineure – avis sur téléphone, clavier ouvert : les boutons cachent le message | Recette B9-B10 (22/12) | 2.0.0-beta.11 | Livrée et recettée le 22/12 (E2E-B11-06) |
 | A-B11-01 | Mineure – remettre une copie de ses albums (« Remettre une copie ») qui contient un album supprimé affiche « importée », puis la synchronisation retire cet album ; il reste dans « Albums supprimés » | Relecture de la PR #61 (22/12) | À arbitrer | À arbitrer |
+| A-B11-02 | Mineure – disque d'un dossier débranché ou pas monté : le nuage dit que des photos ne sont pas en ligne, sans nommer le dossier ni proposer d'action. Attendu : « Le dossier Lab n'est pas accessible : branchez le disque et ouvrez-le, puis réessayez », avec un bouton « Réessayer » | Richard (22/12, TF-B11-11) | 2.0.0-beta.12 (proposé) | À arbitrer |
 | EV-117 | Avis : placer « Joindre une capture d'écran » avant le message | Richard (22/12, fiche B11) | À arbitrer | À arbitrer |
 | EV-118 | Avis : remplacer « Merci ! Votre avis est bien arrivé. » par « Merci d'avoir partagé votre avis ! » (FR et EN) | Richard (22/12, fiche B11) | À arbitrer | À arbitrer |
 | EV-119 | Accueil : retirer « Simple, vraiment » de la section « Pensé pour toute la famille » | Richard (22/12, fiche B11) | À arbitrer | À arbitrer |
@@ -225,7 +226,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 
 ## Prochaines étapes
 
-1. Petites demandes de la fiche B11 (EV-117 à EV-119) et A-B11-01 : version à choisir par Richard.
+1. Petites demandes de la fiche B11 (EV-117 à EV-119), A-B11-01 et A-B11-02 : version à choisir par Richard.
 2. **Séance de travail « export »** (D-67), puis EV-93.
 3. Fin du MVP 2.0 : cadrage de D-75 sur Google Drive (EV-98 : originaux dans le Drive, reprise des copies de la beta.5) avec EV-86, puis EV-73, EV-102 (Google, e-mail) et 0.9.1 (EV-19, 28, 50, 51).
 4. **MVP 3 (2.5)**, seulement après la clôture du MVP 2.0 : EV-74, EV-90, connexions ensemble (EV-89, EV-100, EV-101, EV-103), OneDrive et Dropbox (EV-87, EV-98).
