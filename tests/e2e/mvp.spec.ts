@@ -44,7 +44,7 @@ test.describe('MVP – compte et avis', () => {
     await dialog.getByLabel('Votre message').fill('Très simple à utiliser');
     await dialog.getByLabel('Votre prénom (facultatif)').fill('Stéphanie');
     await send.click();
-    await expect(dialog.getByRole('status')).toHaveText('Merci ! Votre avis est bien arrivé.');
+    await expect(dialog.getByRole('status')).toHaveText("Merci d'avoir partagé votre avis !");
     expect(sent).toMatchObject({
       mode: 'free',
       first_name: 'Stéphanie',

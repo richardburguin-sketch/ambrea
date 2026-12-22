@@ -88,6 +88,19 @@ export class LocalFolderSource implements PhotoSource {
     return (await this.handle.requestPermission(READ)) === 'granted';
   }
 
+  /**
+   * False when the folder itself cannot be read: drive unplugged or not opened (A-B11-02). Empty
+   * counts too: it had photos, and an unplugged drive can leave an empty folder in its place.
+   */
+  async reachable(): Promise<boolean> {
+    try {
+      for await (const entry of this.handle.values()) return Boolean(entry);
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
   async *listFiles(signal?: AbortSignal): AsyncIterable<SourceEntry> {
     const counter = { skipped: 0 };
     try {

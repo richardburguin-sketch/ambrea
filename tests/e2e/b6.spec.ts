@@ -136,7 +136,7 @@ test.describe('Lot « finitions » (2.0.0-beta.6)', () => {
     await dialog.getByLabel('Votre message').fill("Le bouton ne s'affiche pas");
     await dialog.getByRole('button', { name: 'Envoyer' }).click();
     await expect(dialog.getByRole('status').last()).toHaveText(
-      'Merci ! Votre avis est bien arrivé.',
+      "Merci d'avoir partagé votre avis !",
     );
     const path = sent.uploads.find((p) => p.startsWith('feedback-captures/'))!;
     expect(path).toMatch(new RegExp(`^feedback-captures/${USER.id}/[0-9a-f-]{36}\\.jpg$`));

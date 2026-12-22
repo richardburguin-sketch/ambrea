@@ -253,6 +253,7 @@ describe('Photos à compléter (A-B-01)', () => {
     expect(missing).toEqual({
       total: 3,
       access: [{ sourceId: 'folder:lab', label: 'Lab', count: 1 }],
+      unplugged: [],
       other: 2, // c (kept here only) and d (no longer on this device)
     });
     // Everything online: nothing to complete
@@ -262,9 +263,75 @@ describe('Photos à compléter (A-B-01)', () => {
     ).toBe(0);
   });
 
+  it('UT-B12-01 a drive unplugged is told apart from a photo gone, and asked once per round (A-B11-02)', async () => {
+    const [a, b, gone] = [FP(1), FP(2), FP(3)];
+    let asked = 0;
+    let plugged = false;
+    registerSource({
+      ...folderSource(a),
+      id: 'folder:lab',
+      getFile: async (path: string) =>
+        plugged ? new File(['x'], path, { type: 'image/jpeg' }) : null,
+      reachable: async () => {
+        asked++;
+        return plugged;
+      },
+    });
+    // Another folder, readable, where one photo was deleted
+    registerSource({
+      ...folderSource(gone),
+      getFile: async () => null,
+      reachable: async () => true,
+    });
+    useLibrary.setState({
+      photos: [localPhoto(a, 'folder:lab'), localPhoto(b, 'folder:lab'), localPhoto(gone)],
+      sources: [{ id: 'folder:lab', kind: 'local-folder', label: 'Lab', createdAt: 1 }],
+    });
+    const round = () =>
+      syncPhotos({
+        client: fakeService([]).client,
+        userId: 'u1',
+        localAlbums: [album([a, b, gone])],
+        remoteAlbums: [],
+        alive: () => true,
+        onLeft: () => undefined,
+      });
+    expect((await round()).missing).toEqual({
+      total: 3,
+      access: [],
+      unplugged: [{ sourceId: 'folder:lab', label: 'Lab', count: 2 }],
+      other: 1,
+    });
+    expect(asked).toBe(1);
+    // Plugged in again: the next round sends them
+    plugged = true;
+    expect((await round()).missing).toEqual({ total: 1, access: [], unplugged: [], other: 1 });
+  });
+
+  it('UT-B12-11 access lapsed meanwhile: « Réautoriser », not « branchez-le »', async () => {
+    registerSource({
+      ...folderSource(FP(1)),
+      id: 'folder:lab',
+      getFile: async () => null,
+      reachable: async () => false,
+      hasReadAccess: async () => false,
+    });
+    useLibrary.setState({ photos: [localPhoto(FP(1), 'folder:lab')] });
+    const { missing } = await syncPhotos({
+      client: fakeService([]).client,
+      userId: 'u1',
+      localAlbums: [album([FP(1)])],
+      remoteAlbums: [],
+      alive: () => true,
+      onLeft: () => undefined,
+    });
+    expect(missing.unplugged).toEqual([]);
+    expect(missing.access.map((f) => f.sourceId)).toEqual(['folder:lab']);
+  });
+
   it('UT-B9-07 the cloud only says « saved » when nothing is missing', () => {
-    const none = { total: 0, access: [], other: 0 };
-    const some = { total: 2, access: [], other: 2 };
+    const none = { total: 0, access: [], unplugged: [], other: 0 };
+    const some = { total: 2, access: [], unplugged: [], other: 2 };
     expect(shownState('saved', 1, { left: 0, storage: 'ok', missing: none })).toBe('saved');
     expect(shownState('saved', 1, { left: 0, storage: 'ok', missing: some })).toBe('incomplete');
     // Sending in progress or offline still show first

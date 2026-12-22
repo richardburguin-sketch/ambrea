@@ -529,7 +529,7 @@
     "sending": "Envoi…",
     "cancel": "Annuler",
     "close": "Fermer",
-    "thanks": "Merci ! Votre avis est bien arrivé.",
+    "thanks": "Merci d'avoir partagé votre avis !",
     "error": "L'envoi n'a pas abouti. Vérifiez votre connexion à Internet et réessayez.",
     "captureLabel": "Joindre une capture d'écran (facultatif)",
     "captureHelp": "Une image de 5 Mo au plus. Ambrea la réduit et retire ses informations (lieu, appareil) avant l'envoi.",
@@ -565,10 +565,6 @@
       "phone": {
         "title": "Partout avec vous",
         "text": "Commencez un album sur votre téléphone, terminez-le sur votre ordinateur. Tout vous suit, sans rien à faire."
-      },
-      "simple": {
-        "title": "Simple, vraiment",
-        "text": "De grands caractères, des mots clairs, rien de technique : les grands-parents s'y retrouvent."
       },
       "together": {
         "title": "Un livre qui dure",
@@ -606,6 +602,8 @@
       "incomplete": "Sauvegarde à compléter"
     },
     "action": {
+      "unplugged": "Le dossier {{name}} n'est pas accessible. S'il est sur un disque externe, branchez-le et ouvrez-le sur l'ordinateur, puis réessayez.",
+      "retry": "Réessayer",
       "reauthorize": "Réautoriser le dossier {{name}}",
       "reauthorizeCount_one": "{{count}} photo à envoyer",
       "reauthorizeCount_other": "{{count}} photos à envoyer",

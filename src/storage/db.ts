@@ -42,6 +42,12 @@ const REMOVED = 'removed:';
 export const removedKey = (albumId: string): string => `${REMOVED}${albumId}`;
 export const isRemovedKey = (key: string): boolean => key.startsWith(REMOVED);
 
+/**
+ * A-B11-01: an album the person put back from a copy, kept in `syncMemory` like a deletion and
+ * until the next sync: it then wins over its deletion online, whatever the date of the copy.
+ */
+export const restoredKey = (albumId: string): string => `restored:${albumId}`;
+
 /** A photo chosen with « Choisir des photos », kept in the browser (fallback of OPFS, D-21). */
 export interface CopyRecord {
   /** `${sourceId}|${path}` */

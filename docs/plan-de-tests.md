@@ -290,3 +290,16 @@ Tests modifiés (aucun supprimé) : UT-CLOUD-09 (le compte qui n'a pas sauvegard
 A-B10-01 (E2E-14) : le code était bon. Les photos synthétiques, hors de Git, dataient du 15/12 sur le PC alors que leur générateur avait changé le 19/12. `npm test` et `npm run e2e` les régénèrent désormais quand le générateur change.
 
 Tests modifiés (aucun supprimé) : UT-CLOUD-01, 02, 06, 07, 08, UT-B7-02, UT-B10-03, 04 (`planSync` reçoit les suppressions faites par la personne, plus les albums connus) ; E2E-ACC-01, E2E-ACC-04, E2E-B4-01, E2E-B5-05 (un seul « Se connecter » et plus de section « Vos souvenirs, en sécurité », D-88).
+
+## 2.0.0-beta.12 – suites de la fiche B11
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-B12-01, 02 | Unitaire | A-B11-02 : disque débranché distingué d'une photo disparue, dossier interrogé une seule fois par passage |
+| UT-B12-03 à 06 | Unitaire (vraie synchronisation, service simulé) | A-B11-01 : album remis depuis une copie gardé ici et en ligne ; jamais à la place d'un album plus récent ; nouvelle identité après « Supprimer définitivement » ; une suppression faite ailleurs compte toujours |
+| UT-B12-07 à 11 | Unitaire | Relecture de la PR #63 : la version supprimée plus récente que la copie revient ; suppression faite ailleurs après la remise ; copie remise alors que l'album est encore ici ; album réécrit par un autre onglet ; accès au dossier expiré distingué du disque débranché |
+| E2E-B12-01 | E2E | A-B11-02 : dossier nommé, « Réessayer » sans puis avec le disque |
+| E2E-B12-02 | E2E | A-B11-01 : copie téléchargée, album supprimé, copie remise |
+| E2E-B12-03, 04 | E2E (360 px) | EV-117, EV-118 : capture avant le message, nouveau remerciement ; EV-119 : accueil sans « Simple, vraiment » |
+
+Tests modifiés (aucun supprimé) : UT-B4-01, UT-B9-06, 07 (champ `unplugged` ajouté) ; E2E-B4, B6-, B9-04 et MVP (texte du remerciement).

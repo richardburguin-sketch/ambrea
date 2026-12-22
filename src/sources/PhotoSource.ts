@@ -25,6 +25,8 @@ export interface PhotoSource {
   getFile(path: string): Promise<File | null>;
   /** True if the files can be read right now, without asking the user. */
   hasReadAccess(): Promise<boolean>;
+  /** False when the place itself cannot be read (drive unplugged, A-B11-02); absent: always is. */
+  reachable?(): Promise<boolean>;
   /** Asks the browser for read access again. Must run inside a click handler. */
   requestReadAccess(): Promise<boolean>;
 }

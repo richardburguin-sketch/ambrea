@@ -170,28 +170,7 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
               </label>
             ))}
           </fieldset>
-          <label className="field">
-            <span className="field__label">{t('feedback.messageLabel')}</span>
-            <textarea
-              className="field__input feedback__message"
-              rows={5}
-              maxLength={FEEDBACK_MAX}
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-            />
-          </label>
-          {!signedIn && (
-            <label className="field">
-              <span className="field__label">{t('feedback.firstNameLabel')}</span>
-              <input
-                className="field__input"
-                maxLength={60}
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(event) => setFirstName(event.target.value)}
-              />
-            </label>
-          )}
+          {/* EV-117: the capture first, then the words about it */}
           {signedIn && (
             <div className="field">
               <label className="field__label" htmlFor={`${id}-capture`}>
@@ -216,6 +195,28 @@ export function FeedbackDialog({ onClose }: { onClose(): void }) {
                 </span>
               )}
             </div>
+          )}
+          <label className="field">
+            <span className="field__label">{t('feedback.messageLabel')}</span>
+            <textarea
+              className="field__input feedback__message"
+              rows={5}
+              maxLength={FEEDBACK_MAX}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+            />
+          </label>
+          {!signedIn && (
+            <label className="field">
+              <span className="field__label">{t('feedback.firstNameLabel')}</span>
+              <input
+                className="field__input"
+                maxLength={60}
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(event) => setFirstName(event.target.value)}
+              />
+            </label>
           )}
           <p className="field__help">{t('feedback.privacy')}</p>
           {state === 'captureLimit' && (

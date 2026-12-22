@@ -27,6 +27,7 @@
 - [ ] Cas `[banc]` sur le S20 et sur la vraie bibliothèque (lecture seule) ; si la version touche à la sauvegarde : **deux onglets ouverts sur le PC** pendant qu'un album est créé sur le S20 (A-B10-02)
 - [ ] Contrôle « grands-parents » : grand texte 150 %, clavier
 - [ ] Fiche cliquable remplie (testeuse, ou Richard pendant l'expérimentation D-47)
+- [ ] Compte de test nettoyé une fois la fiche traitée : albums de l'essai supprimés, aucune photo orpheline (« Recette B8 » gardé), noté dans le rapport
 
 ## Corriger
 - [ ] Chaque anomalie : identifiant, test qui échoue d'abord, correctif, re-recette dans la foulée

@@ -154,7 +154,7 @@ test.describe('Éditeur et avis sur téléphone (A-B-02)', () => {
     const dialog = page.getByRole('dialog', { name: 'Votre avis compte' });
     await dialog.getByLabel('Votre message').fill('Sans capture');
     await dialog.getByRole('button', { name: 'Envoyer' }).tap();
-    await expect(dialog.getByRole('status')).toHaveText('Merci ! Votre avis est bien arrivé.');
+    await expect(dialog.getByRole('status')).toHaveText("Merci d'avoir partagé votre avis !");
     expect(sent.feedback).toHaveLength(1);
     // A plain feedback has no column that only a later migration adds (A-B-02)
     expect(Object.keys(sent.feedback[0] as object)).not.toContain('capture_path');
@@ -167,7 +167,7 @@ test.describe('Éditeur et avis sur téléphone (A-B-02)', () => {
     await expect(second.getByTestId('feedback-capture-ready')).toBeVisible();
     await second.getByLabel('Votre message').fill('Avec capture');
     await second.getByRole('button', { name: 'Envoyer' }).tap();
-    await expect(second.getByRole('status')).toHaveText('Merci ! Votre avis est bien arrivé.');
+    await expect(second.getByRole('status')).toHaveText("Merci d'avoir partagé votre avis !");
     expect(sent.feedback).toHaveLength(2);
     expect(sent.feedback[1]).toEqual(
       expect.objectContaining({ message: 'Avec capture', user_id: USER.id }),
