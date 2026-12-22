@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Download, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-import { albumWithPhotos, layoutInDb } from './editor-helpers';
+import { albumWithPhotos, layoutInDb, openExport } from './editor-helpers';
 import { loadFolder } from './helpers';
 
 const MM = 72 / 25.4;
@@ -11,14 +11,12 @@ async function bytesOf(download: Download): Promise<Buffer> {
   return readFile((await download.path())!);
 }
 
-async function openExport(page: Page) {
-  await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: "Exporter l'album" })).toBeVisible();
-}
-
 async function runExport(page: Page): Promise<Download> {
   const downloading = page.waitForEvent('download');
-  await page.getByRole('dialog').getByRole('button', { name: 'Exporter', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Créer le fichier', exact: true })
+    .click();
   const download = await downloading;
   await expect(page.getByText('Votre fichier est prêt.')).toBeVisible();
   return download;
@@ -62,7 +60,7 @@ test.describe('Export (J4)', () => {
     await expect(page.getByLabel('Imprimeur', { exact: true })).toHaveValue('saal');
     await expect(page.getByText(/ne propose pas de livre de ce format/)).toBeVisible();
     await expect(
-      page.getByRole('dialog').getByRole('button', { name: 'Exporter', exact: true }),
+      page.getByRole('dialog').getByRole('button', { name: 'Créer le fichier', exact: true }),
     ).toBeDisabled();
     await page.getByLabel('Imprimeur', { exact: true }).selectOption('generic');
     const pdf = await PDFDocument.load(await bytesOf(await runExport(page)), {
@@ -111,10 +109,11 @@ test.describe('Export (J4)', () => {
     expect(jpeg[1]).toBe(0xd8);
     // No EXIF block (APP1 « Exif ») in the exported image
     expect(jpeg.includes(Buffer.from('Exif'))).toBe(false);
-    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Terminer' }).click();
 
     // JPG page by page: one archive with every page, cover included
     await openExport(page);
+    await page.getByText('Autres formats').click();
     await page.getByRole('radio', { name: /Images JPG page par page/ }).check();
     const zip = await runExport(page);
     expect(zip.suggestedFilename()).toBe('Été - pages JPG.zip');
@@ -123,7 +122,7 @@ test.describe('Export (J4)', () => {
     expect(archive.readUInt32LE(end)).toBe(0x06054b50);
     expect(archive.readUInt16LE(end + 10)).toBe(total);
     expect(archive.includes(Buffer.from('Été - page 01.jpg'))).toBe(true);
-    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Terminer' }).click();
 
     // PDF to share: every page, no bleed, light
     await openExport(page);
@@ -142,7 +141,7 @@ test.describe('Export (J4)', () => {
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     await openExport(page);
     await page.getByLabel(/Made with Ambrea/).uncheck();
-    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+    await page.waitForTimeout(500);
     await page.reload();
     await page.getByRole('navigation').getByRole('button', { name: 'Mention' }).click();
     await page.getByRole('button', { name: 'Mettre en page' }).click();

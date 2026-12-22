@@ -35,10 +35,15 @@ import { fitsOnline, knownAfter, planSync, readRemoteAlbum, toRow, type RemoteAl
 export interface DeletedAlbum {
   id: string;
   title: string;
-  /** When it was deleted (the last change of its row online) */
+  /** When it was deleted, by the clock of the service when known */
   deletedAt: number;
+  /** The day it is erased for good (D-99), unless restored before */
+  erasedOn: number;
   photos: number;
 }
+
+/** A deleted album is kept 30 days, then erased by the service itself (D-99) */
+export const KEPT_DAYS = 30;
 
 export type SyncState = 'idle' | 'saving' | 'saved' | 'offline' | 'error';
 
@@ -76,6 +81,9 @@ interface AccountState {
   eraseAlbum(id: string): Promise<void>;
   syncNow(): Promise<void>;
 }
+
+const deletedAt = (row: RemoteAlbum): number =>
+  row.deleted_at ? Date.parse(row.deleted_at) : row.updated_at;
 
 const KNOWN_KEY = 'ambrea.cloud.known';
 const PUSH_DELAY_MS = 1500;
@@ -509,7 +517,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
       () =>
         client
           .from('albums')
-          .select('id, data, schema_version, updated_at, deleted, erased')
+          .select('id, data, schema_version, updated_at, deleted, erased, deleted_at')
           .eq('deleted', true),
       'id',
     );
@@ -522,7 +530,8 @@ export const useAccount = create<AccountState>()((set, get) => ({
               {
                 id: row.id,
                 title: album.title,
-                deletedAt: row.updated_at,
+                deletedAt: deletedAt(row),
+                erasedOn: deletedAt(row) + KEPT_DAYS * 24 * 3600 * 1000,
                 photos: album.items.length,
               },
             ]

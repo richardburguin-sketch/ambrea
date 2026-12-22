@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Creates an album and fills it with the first `count` photos of the library. */
 export async function albumWithPhotos(page: Page, title: string, count: number): Promise<void> {
@@ -42,4 +42,18 @@ export async function layoutInDb(page: Page, title: string) {
       }),
     title,
   );
+}
+
+/**
+ * Opens « Imprimer ou partager » (step by step, D-98) up to the choice of what to get: through
+ * the places to check, when there are some.
+ */
+export async function openExport(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
+  const dialog = page.getByTestId('export-dialog');
+  await expect(dialog).toBeVisible();
+  const next = dialog.getByRole('button', { name: 'Continuer', exact: true });
+  if (await next.isVisible()) await next.click();
+  await expect(dialog.getByRole('radio', { name: /Un livre imprimé/ })).toBeVisible();
+  return dialog;
 }

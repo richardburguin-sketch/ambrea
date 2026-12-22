@@ -1448,7 +1448,7 @@ button:focus-visible {
 /* A-v079-04: on a phone, the notification never covers the actions at the bottom of the screen
    (selection bar, crop controls, photos to choose): it goes to the top */
 @media (max-width: 600px) {
-  body:has(.selection-bar--floating, .editor__crop, .panel--choosing) .toast-region {
+  body:has(.selection-bar--floating, .editor__crop, .panel--choosing, .dialog--full) .toast-region {
     top: var(--amb-space-3);
     bottom: auto;
     left: var(--amb-space-3);
@@ -2390,6 +2390,16 @@ textarea.page__text--caption:focus {
   min-height: var(--amb-touch-target);
   cursor: pointer;
 }
+/* A card to touch, the chosen one outlined */
+.export__kind {
+  padding: var(--amb-space-3) var(--amb-space-4);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-lg);
+}
+.export__kind:has(input:checked) {
+  border-color: var(--amb-amber);
+  box-shadow: inset 0 0 0 1px var(--amb-amber);
+}
 .export__kind input,
 .export__colophon input {
   margin-top: 0.3em;
@@ -2401,27 +2411,122 @@ textarea.page__text--caption:focus {
 .export__colophon {
   margin-top: var(--amb-space-4);
 }
-.export__warnings {
+/* Step by step over the whole screen (D-98) */
+.dialog-backdrop--full {
+  padding: 0;
+  place-items: stretch;
+  background: var(--amb-bg);
+  overflow-y: auto;
+}
+.dialog--full {
+  width: min(660px, 100%);
+  min-height: 100dvh;
+  max-height: 100dvh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  box-shadow: none;
+}
+.dialog--full .dialog__body {
+  flex: 1 0 auto;
+}
+.dialog--full .dialog__actions {
+  justify-content: space-between;
+}
+.export__steps {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--amb-space-2);
+  margin-bottom: var(--amb-space-4);
+}
+.export__steps:focus {
+  outline: none;
+}
+.export__steps span {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--amb-border);
+}
+.export__steps span[data-done] {
+  background: var(--amb-resin);
+}
+.export__checks {
+  display: grid;
+  gap: var(--amb-space-4);
+  margin: 0;
+  padding: var(--amb-space-4);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-lg);
   list-style: none;
-  margin: 0 0 var(--amb-space-4);
-  padding: var(--amb-space-3);
-  border-radius: var(--amb-radius-md);
+}
+.export__check {
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+}
+.export__check + .export__check {
+  padding-top: var(--amb-space-4);
+  border-top: 1px solid var(--amb-border);
+}
+.export__check-photo {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: var(--amb-radius-sm);
   background: var(--amb-mist);
 }
-.export__warning {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--amb-space-3);
+.export__check-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.export__warning .button {
-  padding-inline: 0;
-  white-space: nowrap;
+.export__check-text {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
 }
-.export__warnings p,
-.export__done p {
-  margin: 0 0 var(--amb-space-2);
+.export__check-go {
+  min-height: var(--amb-touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--amb-text-accent);
+  font: inherit;
+  font-weight: var(--amb-weight-bold);
+  text-align: start;
+  cursor: pointer;
+}
+.export__done {
+  display: grid;
+  gap: var(--amb-space-4);
+}
+.export__card {
+  display: grid;
+  justify-items: start;
+  gap: var(--amb-space-3);
+  min-width: 0;
+  padding: var(--amb-space-4);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-lg);
+}
+.export__card p,
+.export__card h3 {
+  margin: 0;
+}
+.export__card h3 {
+  font-size: var(--amb-text-lg);
+}
+.export__file {
+  overflow-wrap: anywhere;
+}
+.export__next {
+  display: grid;
+  gap: var(--amb-space-2);
+  margin: 0;
+  padding-inline-start: 1.3em;
 }
 .export__warn {
   color: var(--amb-warning);
@@ -2454,8 +2559,10 @@ textarea.page__text--caption:focus {
   flex-wrap: wrap;
   gap: var(--amb-space-3);
 }
+/* A-B15-01: wide enough for « décembre 2026 » and the calendar button, or one under the other */
 .period-choice__months .field {
-  flex: 1 1 140px;
+  flex: 1 1 13rem;
+  min-width: 0;
 }
 
 /* Welcome page (D-53): the first page, there to say why Ambrea exists; brand « Warm » */

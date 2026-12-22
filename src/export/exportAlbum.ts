@@ -22,7 +22,22 @@ const QUALITY: Record<ExportKind, { dpi: number; jpeg: number }> = {
 
 export type WarningKind = 'lowQuality' | 'emptySlots' | 'duplicates' | 'emptyPages';
 
+/** One place to check, for the first step of the export (D-97) */
+export interface WarningItem {
+  kind: WarningKind;
+  page: number;
+  /** The slot concerned; none for a blank page */
+  slot?: number;
+  fingerprint?: string;
+  /** Duplicates: the page where the photo was already */
+  other?: number;
+  /** Empty slots of the page, told together */
+  count: number;
+}
+
 export interface ExportWarnings {
+  /** Every place concerned, in the order of the book */
+  items: WarningItem[];
   /** Slots whose photo may look blurry once printed (below 150 dpi) */
   lowQuality: number;
   /** Slots left empty */
@@ -44,6 +59,7 @@ export function exportWarnings(
 ): ExportWarnings {
   const size = FORMAT_MM[withFormat(album).format];
   const result: ExportWarnings = {
+    items: [],
     lowQuality: 0,
     emptySlots: 0,
     duplicates: 0,
@@ -51,12 +67,16 @@ export function exportWarnings(
     firstPage: null,
     pages: { lowQuality: null, emptySlots: null, duplicates: null, emptyPages: null },
   };
-  const flag = (kind: WarningKind, index: number) => {
+  const flag = (kind: WarningKind, index: number, more: Partial<WarningItem> = {}) => {
+    const same =
+      kind === 'emptySlots' && result.items.find((i) => i.kind === kind && i.page === index);
+    if (same) same.count++;
+    else result.items.push({ kind, page: index, count: 1, ...more });
     result[kind]++;
     result.pages[kind] ??= index;
     result.firstPage = result.firstPage === null ? index : Math.min(result.firstPage, index);
   };
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   album.layout?.pages.forEach((page, index) => {
     const slots = TEMPLATES[page.template].slots;
     // A page with neither photo nor text (the cover always has its title)
@@ -71,15 +91,17 @@ export function exportWarnings(
     slots.forEach((_, slot) => {
       const content = page.slots[slot];
       if (!content) {
-        flag('emptySlots', index);
+        flag('emptySlots', index, { slot });
         return;
       }
-      if (seen.has(content.fingerprint)) flag('duplicates', index);
-      seen.add(content.fingerprint);
+      const { fingerprint } = content;
+      const other = seen.get(fingerprint);
+      if (other !== undefined) flag('duplicates', index, { slot, fingerprint, other });
+      else seen.set(fingerprint, index);
       const photo = byFingerprint.get(content.fingerprint);
       const captioned = hasCaption(page);
       if (photo && lowQuality(photo, page.template, slot, content.crop, size, captioned))
-        flag('lowQuality', index);
+        flag('lowQuality', index, { slot, fingerprint });
     });
   });
   return result;

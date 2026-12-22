@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
-import { albumWithPhotos, layoutInDb } from './editor-helpers';
+import { albumWithPhotos, layoutInDb, openExport } from './editor-helpers';
 import path from 'node:path';
 import { choosePhotos, fixturePhotos, FIXTURES_DIR, readManifest } from './helpers';
 
@@ -89,11 +89,14 @@ test.describe('Photos du téléphone (D-21, EV-23, EV-24)', () => {
     await page.getByRole('button', { name: 'Ajouter 4 photos' }).click();
     await page.getByRole('button', { name: 'Mettre en page' }).click();
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
-    await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
+    await openExport(page);
     await page.getByTestId('export-printer-summary').click();
     await page.getByLabel('Imprimeur', { exact: true }).selectOption('generic');
     const downloading = page.waitForEvent('download');
-    await page.getByRole('dialog').getByRole('button', { name: 'Exporter', exact: true }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Créer le fichier', exact: true })
+      .click();
     const download = await downloading;
     await expect(page.getByText('Votre fichier est prêt.')).toBeVisible();
     // Read from Ambrea's copies, not from a reduced preview
@@ -102,7 +105,7 @@ test.describe('Photos du téléphone (D-21, EV-23, EV-24)', () => {
       updateMetadata: false,
     });
     expect(pdf.getPageCount()).toBeGreaterThan(0);
-    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Terminer' }).click();
 
     // TF-J35-06: removing the source deletes the copies; the album keeps its places
     await page.getByRole('navigation').getByRole('button', { name: 'Ma bibliothèque' }).click();

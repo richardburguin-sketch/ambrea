@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
-import { albumWithPhotos, layoutInDb } from './editor-helpers';
+import { albumWithPhotos, layoutInDb, openExport } from './editor-helpers';
 import { choosePhotos, loadFolder } from './helpers';
 
 // Campaign TF-J4.5 (docs/tests/campagne-TF-J4.5.md): HEIC photos (iPhone), the `[auto]` cases.
@@ -93,10 +93,13 @@ test.describe('Photos HEIC (J4.5)', () => {
     expect(layout!.pages.flatMap((p) => p.slots).filter(Boolean)).toHaveLength(4);
     // Read from the originals (not the thumbnails): no « floue » warning for 800 × 600 photos
     // printed small would be wrong to promise, so only the export itself is checked
-    await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
+    await openExport(page);
     await page.getByRole('radio', { name: /PDF à partager/ }).check();
     const downloading = page.waitForEvent('download');
-    await page.getByRole('dialog').getByRole('button', { name: 'Exporter', exact: true }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Créer le fichier', exact: true })
+      .click();
     const download = await downloading;
     await expect(page.getByText('Votre fichier est prêt.')).toBeVisible();
     const pdf = await PDFDocument.load(await readFile((await download.path())!));

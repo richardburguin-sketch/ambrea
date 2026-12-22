@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAlbums } from '../albums/store';
 import type { Album } from '../albums/types';
 import type { PhotoRecord } from '../library/types';
+import { useThumbnailUrl } from '../library/useObjectUrls';
 import { brand } from '../ui/brand/tokens';
 import { Dialog } from '../ui/Dialog';
 import { ensureReadAccess } from './access';
@@ -14,19 +15,20 @@ import {
   type ExportKind,
   type ExportRequest,
   type ExportResult,
-  type WarningKind,
+  type WarningItem,
 } from './exportAlbum';
 import { PRINT_PROFILES, printSpec, type PrintProfileId } from './profiles';
 
 type Phase =
+  /** D-97: only the photos and pages concerned; skipped when there is none */
+  | { name: 'check' }
   | { name: 'choose' }
   | { name: 'running'; done: number; total: number; remainingMs?: number }
   | { name: 'done'; result: ExportResult; fileName: string }
   | { name: 'error' };
 
-// EV-21 (D-51 provisional): chosen by intention, the book first, then the family, then the rest
-const KINDS: ExportKind[] = ['print', 'share', 'jpg'];
-const WARNING_KINDS: WarningKind[] = ['lowQuality', 'emptySlots', 'emptyPages', 'duplicates'];
+// EV-21 (D-51 provisional): chosen by intention, the book first, then the family; JPG pages folded away
+const MAIN_KINDS: ExportKind[] = ['print', 'share'];
 
 /**
  * Time left, from the pace of the pages already done (A-J3.5-RM-05); unknown until two pages are
@@ -73,7 +75,41 @@ const announced = (done: number, total: number) => {
 
 const megabytes = (bytes: number) => Math.max(0.1, Math.round(bytes / 1e5) / 10);
 
-/** « Exporter l'album » (J4, decision D-16): PDF for a printer, JPG page by page, light PDF. */
+/** A photo or a page to check, with what it looks like, and the way to it (D-97) */
+function CheckItem({
+  item,
+  photo,
+  onGo,
+}: {
+  item: WarningItem;
+  photo?: PhotoRecord;
+  onGo(): void;
+}) {
+  const { t } = useTranslation();
+  const url = useThumbnailUrl(photo?.id ?? null);
+  const page = item.page + 1;
+  const values = { page, count: item.count, other: (item.other ?? 0) + 1 };
+  return (
+    <li className="export__check">
+      <span className="export__check-photo" aria-hidden="true">
+        {url && <img src={url} alt="" />}
+      </span>
+      <span className="export__check-text">
+        <strong>{t(`export.check.${item.kind}.title`, values)}</strong>
+        <span className="field__help">{t(`export.check.${item.kind}.help`, values)}</span>
+        <button type="button" className="export__check-go" onClick={onGo}>
+          {t('export.warnings.goToPage', { number: page })}
+        </button>
+      </span>
+    </li>
+  );
+}
+
+/**
+ * « Imprimer ou partager », step by step (D-98, EV-93; J4, decision D-16): check the photos
+ * concerned, choose the book, the PDF for the family or JPG pages, then the file and what to do
+ * with it. Over the whole screen, the layout staying as it was underneath.
+ */
 export function ExportDialog({
   album,
   byFingerprint,
@@ -83,16 +119,19 @@ export function ExportDialog({
   album: Album;
   byFingerprint: Map<string, PhotoRecord>;
   onClose(): void;
-  onGoToPage(pageIndex: number): void;
+  onGoToPage(pageIndex: number, slot?: number): void;
 }) {
   const { t, i18n } = useTranslation();
   const setColophon = useAlbums((s) => s.setColophon);
   const [kind, setKind] = useState<ExportKind>('print');
   const [profile, setProfile] = useState<PrintProfileId>('saal');
-  const [phase, setPhase] = useState<Phase>({ name: 'choose' });
   const abort = useRef<AbortController | null>(null);
   const colophon = album.colophon !== false;
   const warnings = useMemo(() => exportWarnings(album, byFingerprint), [album, byFingerprint]);
+  // Decided when opening: the number of steps never changes on the way
+  const [toCheck] = useState(warnings.items.length > 0);
+  const [phase, setPhase] = useState<Phase>(toCheck ? { name: 'check' } : { name: 'choose' });
+  const [otherOpen, setOtherOpen] = useState(false);
   const unavailable = kind === 'print' && !printSpec(profile, album.format);
   const profileName = t(`export.profiles.${profile}`);
 
@@ -190,13 +229,67 @@ export function ExportDialog({
   const running = phase.name === 'running';
   const number = new Intl.NumberFormat(i18n.language);
 
+  const steps = toCheck ? ['check', 'choose', 'done'] : ['choose', 'done'];
+  const stepName = phase.name === 'running' || phase.name === 'error' ? 'choose' : phase.name;
+  const step = steps.indexOf(stepName) + 1;
+  const stepRef = useRef<HTMLDivElement>(null);
+
+  const back = () => {
+    if (running) {
+      if (stopping) return;
+      setStopping(true);
+      abort.current?.abort();
+    } else if (phase.name === 'done') setPhase({ name: 'choose' });
+    else if (stepName === 'choose' && toCheck) setPhase({ name: 'check' });
+    else onClose();
+  };
+  const title =
+    phase.name === 'check'
+      ? t('export.check.title', { count: warnings.items.length })
+      : phase.name === 'running'
+        ? t('export.preparingTitle')
+        : phase.name === 'done'
+          ? t('export.done.title')
+          : t('export.kindLabel');
+  const kindOption = (k: ExportKind) => (
+    <label key={k} className="export__kind">
+      <input
+        type="radio"
+        name="export-kind"
+        value={k}
+        checked={kind === k}
+        onChange={() => setKind(k)}
+      />
+      <span>
+        <strong>{t(`export.kinds.${k}.title`)}</strong>
+        <span className="field__help">{t(`export.kinds.${k}.help`)}</span>
+      </span>
+    </label>
+  );
+
   return (
+    // One window per step: it starts at its top, read out from « Étape 2 sur 3 », and the phone's
+    // back goes one step back each time
     <Dialog
-      title={t('export.title')}
-      onClose={() => {
-        abort.current?.abort();
-        onClose();
-      }}
+      key={stepName}
+      fullScreen
+      initialFocus={stepRef}
+      title={title}
+      header={
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          className="export__steps"
+          role="img"
+          aria-label={t('export.step', { step, total: steps.length })}
+          data-testid="export-steps"
+        >
+          {steps.map((name, index) => (
+            <span key={name} data-done={index < step || undefined} />
+          ))}
+        </div>
+      }
+      onClose={back}
       testId="export-dialog"
       actions={
         running ? (
@@ -215,27 +308,49 @@ export function ExportDialog({
           >
             {t(stopping ? 'export.stopping' : 'export.cancel')}
           </button>
-        ) : phase.name === 'done' ? (
-          <button type="button" className="button" onClick={onClose}>
-            {t('export.close')}
-          </button>
         ) : (
           <>
-            <button type="button" className="button button--secondary" onClick={onClose}>
-              {t('export.close')}
+            <button type="button" className="button button--secondary" onClick={back}>
+              {t(step === 1 ? 'export.leave' : 'export.back')}
             </button>
-            <button
-              type="button"
-              className="button"
-              disabled={unavailable}
-              onClick={() => void start()}
-            >
-              {t('export.start')}
-            </button>
+            {phase.name === 'check' ? (
+              <button type="button" className="button" onClick={() => setPhase({ name: 'choose' })}>
+                {t('export.next')}
+              </button>
+            ) : phase.name === 'done' ? (
+              <button type="button" className="button" onClick={onClose}>
+                {t('export.finish')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="button"
+                disabled={unavailable}
+                onClick={() => void start()}
+              >
+                {t('export.start')}
+              </button>
+            )}
           </>
         )
       }
     >
+      {phase.name === 'check' && (
+        <>
+          <p className="field__help">{t('export.check.lead')}</p>
+          <ul className="export__checks" data-testid="export-warnings">
+            {warnings.items.map((item) => (
+              <CheckItem
+                key={`${item.kind}-${item.page}-${item.slot ?? ''}`}
+                item={item}
+                photo={item.fingerprint ? byFingerprint.get(item.fingerprint) : undefined}
+                onGo={() => onGoToPage(item.page, item.slot)}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+
       {phase.name === 'running' && (
         <div className="export__progress">
           <p aria-hidden="true">
@@ -269,40 +384,42 @@ export function ExportDialog({
 
       {phase.name === 'done' && (
         <div className="export__done" role="status">
-          <p>
-            <strong>{t('export.done.title')}</strong>
-          </p>
-          <p>
-            {t('export.done.file', {
-              name: phase.fileName,
-              size: number.format(megabytes(phase.result.blob.size)),
-            })}
-          </p>
-          {/* EV-82, D-71: see the album at once; a button, as browsers block opening by themselves */}
-          {phase.result.blob.type === 'application/pdf' && (
-            <button
-              type="button"
-              className="button button--secondary"
-              data-testid="export-open"
-              onClick={() => openFile(phase.result.blob)}
-            >
-              {t('export.done.open')}
-            </button>
-          )}
-          {phase.result.reduced > 0 && (
-            <p className="export__warn">
-              {t('export.done.reduced', { count: phase.result.reduced })}
+          <div className="export__card">
+            <strong className="export__file">{phase.fileName}</strong>
+            <p className="field__help">
+              {t('export.done.where', { size: number.format(megabytes(phase.result.blob.size)) })}
             </p>
-          )}
-          {phase.result.missing > 0 && (
-            <p className="export__warn">
-              {t('export.done.missing', { count: phase.result.missing })}
-            </p>
-          )}
-          {phase.result.tooLarge && <p className="export__warn">{t('export.done.tooLarge')}</p>}
+            {/* EV-82, D-71: see the album at once; a button, as browsers block opening by themselves */}
+            {phase.result.blob.type === 'application/pdf' && (
+              <button
+                type="button"
+                className="button button--secondary"
+                data-testid="export-open"
+                onClick={() => openFile(phase.result.blob)}
+              >
+                {t('export.done.open')}
+              </button>
+            )}
+            {phase.result.reduced > 0 && (
+              <p className="export__warn">
+                {t('export.done.reduced', { count: phase.result.reduced })}
+              </p>
+            )}
+            {phase.result.missing > 0 && (
+              <p className="export__warn">
+                {t('export.done.missing', { count: phase.result.missing })}
+              </p>
+            )}
+            {phase.result.tooLarge && <p className="export__warn">{t('export.done.tooLarge')}</p>}
+          </div>
           {kind === 'print' && (
-            <>
-              <p>{t('export.done.coverApart')}</p>
+            <div className="export__card">
+              <h3>{t('export.done.next')}</h3>
+              <ol className="export__next">
+                <li>{t(profile === 'saal' ? 'export.done.goSaal' : 'export.done.goPrinter')}</li>
+                <li>{t('export.done.dropFile')}</li>
+                <li>{t('export.done.dropCover')}</li>
+              </ol>
               <button
                 type="button"
                 className="button button--secondary"
@@ -315,7 +432,7 @@ export function ExportDialog({
                   {t('export.error')}
                 </p>
               )}
-            </>
+            </div>
           )}
         </div>
       )}
@@ -326,45 +443,19 @@ export function ExportDialog({
         </p>
       )}
 
-      {phase.name === 'choose' && (
+      {stepName === 'choose' && !running && (
         <>
-          {warnings.firstPage !== null && (
-            // Proofreading before the export (D-40, EV-55): each warning with its own page (EV-37)
-            <div role="note" data-testid="export-warnings">
-              <ul className="export__warnings">
-                {WARNING_KINDS.filter((kind) => warnings[kind] > 0).map((kind) => (
-                  <li key={kind} className="export__warning">
-                    <span>{t(`export.warnings.${kind}`, { count: warnings[kind] })}</span>
-                    <button
-                      type="button"
-                      className="button button--quiet"
-                      onClick={() => onGoToPage(warnings.pages[kind] ?? 0)}
-                    >
-                      {t('export.warnings.goToPage', { number: (warnings.pages[kind] ?? 0) + 1 })}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           <fieldset className="export__kinds">
-            <legend className="field__label">{t('export.kindLabel')}</legend>
-            {KINDS.map((k) => (
-              <label key={k} className="export__kind">
-                <input
-                  type="radio"
-                  name="export-kind"
-                  value={k}
-                  checked={kind === k}
-                  onChange={() => setKind(k)}
-                />
-                <span>
-                  <strong>{t(`export.kinds.${k}.title`)}</strong>
-                  <span className="field__help">{t(`export.kinds.${k}.help`)}</span>
-                </span>
-              </label>
-            ))}
+            <legend className="visually-hidden">{t('export.kindLabel')}</legend>
+            {MAIN_KINDS.map(kindOption)}
+            <details
+              className="export__printer"
+              open={otherOpen || kind === 'jpg'}
+              onToggle={(event) => setOtherOpen(event.currentTarget.open)}
+            >
+              <summary>{t('export.other')}</summary>
+              {kindOption('jpg')}
+            </details>
           </fieldset>
 
           {kind === 'print' && (

@@ -93,6 +93,8 @@ Chaque jalon suit 8 étapes, et n'est terminé qu'une fois les 8 faites :
 7. Rendre compte : rapport court dans `docs/tests/rapports/`.
 8. Clore : rétrospective, indicateurs, `docs/TRAJECTOIRE.md` et `docs/ETAT.md` à jour.
 
+**Jalons par lots (harnais § 1 bis, D-100)** : deux ou trois jalons aux décisions déjà prises, développés d'affilée (une version, une campagne et une PR chacun), puis une relecture, un accord de mise en ligne, une recette et une fiche communes.
+
 Règles associées :
 
 - **Protéger les données de Richard** : sauvegarde avant tout test destructif, jamais de suppression sans accord. Favoris et albums suivent l'empreinte de la photo, pas son chemin.

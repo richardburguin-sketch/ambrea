@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { albumWithPhotos } from './editor-helpers';
+import { albumWithPhotos, openExport } from './editor-helpers';
 import { answerSupabase, signedOut, signInByCode, USER, type StoredFile } from './cloud-helpers';
 import { choosePhotos, fixturePhotos } from './helpers';
 
@@ -91,11 +91,10 @@ test.describe('Lot « finitions » (2.0.0-beta.6)', () => {
     await albumWithPhotos(page, 'Été', 4);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
-    await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: "Exporter l'album" });
+    const dialog = await openExport(page);
     await dialog.getByRole('radio', { name: /PDF à partager/ }).check();
     const downloading = page.waitForEvent('download');
-    await dialog.getByRole('button', { name: 'Exporter', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Créer le fichier', exact: true }).click();
     await downloading;
     // Headless Chromium downloads a PDF instead of showing it: the opening itself is checked
     await page.evaluate(() => {
@@ -111,12 +110,13 @@ test.describe('Lot « finitions » (2.0.0-beta.6)', () => {
     expect(opened).toHaveLength(1);
     expect(opened[0]![0]).toMatch(/^blob:/);
     expect(opened[0]!.slice(1)).toEqual(['_blank', 'noopener']);
-    await dialog.getByRole('button', { name: 'Fermer' }).click();
+    await dialog.getByRole('button', { name: 'Terminer' }).click();
 
-    await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
+    await openExport(page);
+    await page.getByText('Autres formats').click();
     await dialog.getByRole('radio', { name: /Images JPG page par page/ }).check();
     const zip = page.waitForEvent('download');
-    await dialog.getByRole('button', { name: 'Exporter', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Créer le fichier', exact: true }).click();
     await zip;
     await expect(dialog.getByText('Votre fichier est prêt.')).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Ouvrir le PDF' })).toHaveCount(0);

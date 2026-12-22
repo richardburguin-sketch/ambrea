@@ -18,6 +18,8 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
   // EV-97, D-73: erasing for good, always after a confirmation
   const [confirming, setConfirming] = useState<DeletedAlbum | null>(null);
   const [erased, setErased] = useState<string | null>(null);
+  const [confirmingAll, setConfirmingAll] = useState(false);
+  const [allDone, setAllDone] = useState<{ what: 'restore' | 'erase'; count: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -42,6 +44,7 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
       await useAccount.getState().restoreAlbum(album.id);
       setAlbums((list) => (list ?? []).filter((a) => a.id !== album.id));
       setErased(null);
+      setAllDone(null);
       setRestored(album.title);
     } catch (error) {
       console.error('Ambrea: restore album', error);
@@ -60,11 +63,39 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
       await useAccount.getState().eraseAlbum(album.id);
       setAlbums((list) => (list ?? []).filter((a) => a.id !== album.id));
       setRestored(null);
+      setAllDone(null);
       setErased(album.title);
     } catch (error) {
       console.error('Ambrea: erase album', error);
       setFailed(true);
     } finally {
+      setBusy(null);
+    }
+  };
+
+  /** « Tout restaurer » and « Tout supprimer définitivement » (EV-122): one after the other, so
+   *  that what is done is done if the network goes away on the way */
+  const all = async (what: 'restore' | 'erase') => {
+    if (busy || !albums) return;
+    setBusy('all');
+    setFailed(false);
+    setConfirmingAll(false);
+    setRestored(null);
+    setErased(null);
+    setAllDone(null);
+    let count = 0;
+    try {
+      for (const album of albums) {
+        if (what === 'restore') await useAccount.getState().restoreAlbum(album.id);
+        else await useAccount.getState().eraseAlbum(album.id);
+        count += 1;
+        setAlbums((list) => (list ?? []).filter((a) => a.id !== album.id));
+      }
+    } catch (error) {
+      console.error(`Ambrea: ${what} all albums`, error);
+      setFailed(true);
+    } finally {
+      if (count > 0) setAllDone({ what, count });
       setBusy(null);
     }
   };
@@ -94,6 +125,11 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
           {t('deleted.restored', { title: restored })}
         </p>
       )}
+      {allDone && (
+        <p role="status" data-testid="deleted-all-done">
+          {t(`deleted.all.${allDone.what}Done`, { count: allDone.count })}
+        </p>
+      )}
       {failed && (
         <p className="export__warn" role="alert">
           {t('deleted.error')}
@@ -101,6 +137,16 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
       )}
       {albums === null && !failed && <p role="status">{t('deleted.loading')}</p>}
       {albums?.length === 0 && <p>{t('deleted.empty')}</p>}
+      {albums && albums.length > 1 && (
+        <button
+          type="button"
+          className="button button--secondary"
+          aria-disabled={busy !== null || undefined}
+          onClick={() => void all('restore')}
+        >
+          {t('deleted.all.restore', { count: albums.length })}
+        </button>
+      )}
       {albums && albums.length > 0 && (
         <ul className="deleted__list">
           {albums.map((album) => (
@@ -109,6 +155,9 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
                 <strong className="deleted__title">{album.title}</strong>
                 <span className="field__help">
                   {t('deleted.when', { date: day(album.deletedAt), count: album.photos })}
+                </span>
+                <span className="field__help" data-testid="deleted-until">
+                  {t('deleted.until', { date: day(album.erasedOn) })}
                 </span>
               </span>
               <button
@@ -132,6 +181,43 @@ export function DeletedAlbumsDialog({ onClose }: { onClose(): void }) {
             </li>
           ))}
         </ul>
+      )}
+      {albums && albums.length > 1 && (
+        <button
+          type="button"
+          className="button button--quiet deleted__erase"
+          aria-disabled={busy !== null || undefined}
+          onClick={() => !busy && setConfirmingAll(true)}
+        >
+          {t('deleted.all.erase')}
+        </button>
+      )}
+      {confirmingAll && albums && (
+        <Dialog
+          title={t('deleted.all.confirmTitle', { count: albums.length })}
+          onClose={() => setConfirmingAll(false)}
+          testId="erase-all-confirm"
+          actions={
+            <>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => setConfirmingAll(false)}
+              >
+                {t('deleted.confirm.cancel')}
+              </button>
+              <button
+                type="button"
+                className="button button--danger"
+                onClick={() => void all('erase')}
+              >
+                {t('deleted.all.erase')}
+              </button>
+            </>
+          }
+        >
+          <p>{t('deleted.all.confirmText')}</p>
+        </Dialog>
       )}
       {confirming && (
         <Dialog
