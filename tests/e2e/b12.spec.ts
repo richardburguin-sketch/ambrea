@@ -76,7 +76,7 @@ test('E2E-B12-01 drive unplugged: the cloud names the folder and says what to do
   await expect(dialog.getByRole('button', { name: 'Fermer' })).toBeFocused();
 });
 
-test('E2E-B12-02 « Remettre une copie » brings a deleted album back for good (A-B11-01)', async ({
+test('E2E-B12-02 « Restaurer une copie » brings a deleted album back for good (A-B11-01)', async ({
   page,
 }) => {
   const kept = await signedIn(page);
@@ -87,9 +87,9 @@ test('E2E-B12-02 « Remettre une copie » brings a deleted album back for good (
   await expect.poll(() => kept.albums.length).toBe(1);
   await page.getByTestId('account-button').click();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Télécharger une copie de mes albums' }).click();
+  await page.getByRole('button', { name: 'Enregistrer une copie' }).click();
   const copy = await (await download).path();
-  await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+  await page.goBack();
   await page.getByRole('button', { name: /Ouvrir l'album Noël/ }).click();
   await page.getByRole('button', { name: "Supprimer l'album" }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Supprimer', exact: true }).click();
@@ -104,7 +104,7 @@ test('E2E-B12-02 « Remettre une copie » brings a deleted album back for good (
   await expect.poll(() => kept.albums[0]!.deleted).toBe(false);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.waitForTimeout(2500);
-  await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
   await expect(page.getByTestId('album-card').getByText('Noël')).toBeVisible();
   expect(kept.albums.map((a) => a.deleted)).toEqual([false]);
 });

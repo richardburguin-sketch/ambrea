@@ -128,18 +128,19 @@ test.describe('Éditeur et avis sur téléphone (A-B-02)', () => {
     await page.getByTestId('page').nth(1).getByTestId('slot').first().tap();
     await page.getByRole('button', { name: 'Changer la photo' }).tap();
     await expect(page.locator('.panel--choosing')).toBeVisible();
-    // …and « Mon compte » opens above it, with « Donner mon avis » reachable
+    // …and « Mon compte » (a page since EV-120) takes its place, with « Donner mon avis » reachable
     await page.getByTestId('account-button').tap();
-    const dialog = page.getByRole('dialog', { name: 'Mon compte' });
+    const dialog = page.getByTestId('account-view');
     await expect(dialog).toBeVisible();
-    // The window, not the panel, is what the finger meets (title and actions of the window)
+    // The page, not the panel, is what the finger meets
     const box = (await dialog.getByRole('heading', { name: 'Mon compte' }).boundingBox())!;
     const hit = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x!, y!)?.closest('[role="dialog"]') != null,
+      ([x, y]) =>
+        document.elementFromPoint(x!, y!)?.closest('[data-testid="account-view"]') != null,
       [box.x + box.width / 2, box.y + box.height / 2],
     );
     expect(hit).toBe(true);
-    // « Donner mon avis » can be reached by scrolling the window, and opens the form
+    // « Donner mon avis » can be reached by scrolling, and opens the form
     await dialog.getByTestId('feedback-open').scrollIntoViewIfNeeded();
     await dialog.getByTestId('feedback-open').tap();
     await expect(page.getByRole('dialog', { name: 'Votre avis compte' })).toBeVisible();
@@ -156,6 +157,8 @@ test.describe('Éditeur et avis sur téléphone (A-B-02)', () => {
     await dialog.getByRole('button', { name: 'Envoyer' }).tap();
     await expect(dialog.getByRole('status')).toHaveText("Merci d'avoir partagé votre avis !");
     expect(sent.feedback).toHaveLength(1);
+    // E2E-B13-03: the screen the person comes from, not « Mon compte »
+    expect((sent.feedback[0] as { screen: string }).screen).toMatch(/^#\/editor\//);
     // A plain feedback has no column that only a later migration adds (A-B-02)
     expect(Object.keys(sent.feedback[0] as object)).not.toContain('capture_path');
     await dialog.getByRole('button', { name: 'Fermer' }).tap();

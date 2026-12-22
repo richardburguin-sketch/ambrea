@@ -6,7 +6,7 @@ import { useToast } from '../ui/toast';
 import { BackupError, buildBackup, downloadBackup, MAX_BACKUP_BYTES, parseBackup } from './backup';
 import { useAlbums } from './store';
 
-/** "Exporter une sauvegarde" / "Importer une sauvegarde" (EV-08, harnais § 3). */
+/** « Enregistrer une copie » / « Restaurer une copie » (EV-08, harnais § 3). */
 export function BackupControls() {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,12 +39,12 @@ export function BackupControls() {
   return (
     <div className="backup">
       <div className="backup__actions">
-        <button type="button" className="button button--quiet" onClick={exportBackup}>
+        <button type="button" className="button button--secondary" onClick={exportBackup}>
           {t('backup.export')}
         </button>
         <button
           type="button"
-          className="button button--quiet"
+          className="button button--secondary"
           onClick={() => inputRef.current?.click()}
         >
           {t('backup.import')}

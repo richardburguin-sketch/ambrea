@@ -288,7 +288,7 @@ test.describe('Masquer (D-23, EV-22)', () => {
     // EV-79: the copy of the albums now lives in « Mon compte »
     await page.getByTestId('account-button').click();
     const downloading = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Télécharger une copie de mes albums' }).click();
+    await page.getByRole('button', { name: 'Enregistrer une copie' }).click();
     const backup = JSON.parse(await readFile((await (await downloading).path())!, 'utf8')) as {
       visibility: Record<string, boolean>;
     };

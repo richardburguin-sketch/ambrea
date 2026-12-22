@@ -207,15 +207,74 @@ body {
   flex-wrap: wrap;
   border-radius: var(--amb-radius-lg);
 }
-.account__actions {
+/* « Mon compte », a page of its own (EV-120, D-90) */
+.account {
+  display: grid;
+  align-content: start;
+  gap: var(--amb-space-4);
+  max-width: 760px;
+  padding: var(--amb-space-5);
+}
+.account h1 {
+  margin: 0;
+  font-family: var(--amb-font-display);
+  font-size: var(--amb-text-xl);
+  font-weight: var(--amb-weight-bold);
+  line-height: var(--amb-leading-tight);
+}
+.account__card {
+  display: grid;
+  gap: var(--amb-space-3);
+  padding: var(--amb-space-5);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-lg);
+}
+.account__card h2 {
+  margin: 0;
+  font-size: var(--amb-text-lg);
+  font-weight: var(--amb-weight-bold);
+  line-height: var(--amb-leading-tight);
+}
+.account__card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.account__who {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--amb-space-2);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amb-space-3);
 }
-.account__rule {
-  margin: var(--amb-space-4) 0 var(--amb-space-2);
+.account__who .account__help {
+  display: block;
+}
+.account__card .account__help {
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
+}
+.account__start,
+.account__link {
+  justify-self: start;
+}
+.account__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--amb-space-5);
+}
+.account__link {
+  min-height: var(--amb-touch-target);
+  padding: 0;
   border: 0;
-  border-top: 1px solid var(--amb-border);
+  background: none;
+  color: var(--amb-text-accent);
+  font: inherit;
+  font-weight: var(--amb-weight-bold);
+  text-align: start;
+  cursor: pointer;
+}
+.account__link:hover {
+  text-decoration: underline;
 }
 .feedback__rating {
   display: flex;
@@ -1220,20 +1279,15 @@ button:focus-visible {
   border-top: 1px solid var(--amb-border);
 }
 .backup {
-  margin-top: var(--amb-space-6);
-  padding-top: var(--amb-space-4);
-  border-top: 1px solid var(--amb-border);
+  display: grid;
+  gap: var(--amb-space-2);
 }
 .backup__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--amb-space-4);
-}
-.backup__actions .button {
-  padding-left: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--amb-space-2);
 }
 .backup__hint {
-  margin: var(--amb-space-1) 0 0;
   color: var(--amb-text-muted);
   font-size: var(--amb-text-sm);
 }

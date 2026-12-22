@@ -321,10 +321,10 @@
     }
   },
   "backup": {
-    "export": "Télécharger une copie de mes albums",
-    "import": "Remettre une copie",
-    "hint": "La copie contient vos albums, vos coups de cœur et vos photos masquées, pas vos photos. Gardez-la en lieu sûr.",
-    "imported": "Sauvegarde importée : {{albums}} album(s), {{favorites}} coup(s) de cœur.",
+    "export": "Enregistrer une copie",
+    "import": "Restaurer une copie",
+    "hint": "La copie est un fichier gardé sur cet appareil. Elle contient vos albums, vos coups de cœur et vos photos masquées, pas vos photos.",
+    "imported": "Copie restaurée : {{albums}} album(s), {{favorites}} coup(s) de cœur.",
     "invalid": "Ce fichier n'est pas une sauvegarde Ambrea valide."
   },
   "folders": {
@@ -495,6 +495,9 @@
     "openSignedIn": "Mon compte ({{name}})",
     "title": "Vos albums, sur tous vos appareils",
     "titleSignedIn": "Mon compte",
+    "profile": "Mon profil",
+    "saves": "Sauvegardes",
+    "help": "Aide",
     "why": "Avec votre compte Google, vos albums sont aussi gardés en ligne : vous les retrouvez sur votre téléphone et sur votre ordinateur.",
     "photosStay": "Les photos de vos albums sont gardées en ligne, en fichier d'origine et pour vous seul. Les autres photos restent sur vos appareils.",
     "signIn": "Continuer avec Google",
@@ -602,13 +605,13 @@
       "incomplete": "Sauvegarde à compléter"
     },
     "action": {
-      "unplugged": "Le dossier {{name}} n'est pas accessible. S'il est sur un disque externe, branchez-le et ouvrez-le sur l'ordinateur, puis réessayez.",
+      "unplugged": "Le dossier {{name}} n'est pas accessible. S'il est sur un disque externe, branchez-le et ouvrez-le sur l'ordinateur, puis réessayez. S'il a changé de nom ou de lettre, ajoutez le dossier à nouveau.",
       "retry": "Réessayer",
       "reauthorize": "Réautoriser le dossier {{name}}",
       "reauthorizeCount_one": "{{count}} photo à envoyer",
       "reauthorizeCount_other": "{{count}} photos à envoyer",
-      "notFound_one": "{{count}} photo introuvable sur cet appareil : ouvrez Ambrea sur l'appareil où elle se trouve.",
-      "notFound_other": "{{count}} photos introuvables sur cet appareil : ouvrez Ambrea sur l'appareil où elles se trouvent."
+      "notFound_one": "{{count}} photo introuvable sur cet appareil : branchez le disque ou la clé où elle se trouve, ou ouvrez Ambrea sur l'appareil qui l'a.",
+      "notFound_other": "{{count}} photos introuvables sur cet appareil : branchez le disque ou la clé où elles se trouvent, ou ouvrez Ambrea sur l'appareil qui les a."
     },
     "title": "Sauvegarde de vos albums",
     "explain": {
@@ -648,7 +651,7 @@
     },
     "delete": {
       "title": "Supprimer",
-      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, avec ses photos, jusqu'à ce que vous le supprimiez définitivement depuis « Mon compte › Albums supprimés » : son contenu est alors effacé, et seule une trace vide reste, pour prévenir vos autres appareils. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
+      "text": "Quand plus aucun de vos albums n'utilise une photo, sa copie est supprimée. Un album supprimé reste gardé en ligne, avec ses photos, jusqu'à ce que vous le supprimiez définitivement depuis « Mon compte › Voir les albums supprimés » : son contenu est alors effacé, et seule une trace vide reste, pour prévenir vos autres appareils. Pour tout supprimer, compte, avis et captures compris, écrivez-nous depuis « Donner mon avis »."
     },
     "beta": {
       "title": "Version de démonstration",
@@ -675,7 +678,7 @@
     "restoreLabel": "Restaurer l'album {{title}}",
     "restored": "« {{title}} » est de retour dans vos albums.",
     "error": "Cela n'a pas abouti. Vérifiez votre connexion à Internet et réessayez.",
-    "open": "Albums supprimés",
+    "open": "Voir les albums supprimés",
     "erase": "Supprimer définitivement",
     "eraseLabel": "Supprimer définitivement l'album {{title}}",
     "erased": "« {{title}} » est supprimé définitivement. L'espace de ses photos est libéré dans les minutes qui suivent.",

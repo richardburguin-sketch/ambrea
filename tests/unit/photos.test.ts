@@ -15,8 +15,10 @@ import {
   type RemotePhoto,
 } from '../../src/cloud/photos';
 import { shownState } from '../../src/cloud/CloudStatus';
+import { fingerprint } from '../../src/indexing/fingerprint';
 import { resetLibraryForTests, useLibrary } from '../../src/library/store';
 import type { PhotoRecord } from '../../src/library/types';
+import { readPhoto } from '../../src/sources/readPhoto';
 import type { PhotoSource } from '../../src/sources/PhotoSource';
 import { clearLiveSourcesForTests, liveSource, registerSource } from '../../src/sources/registry';
 import { getDb } from '../../src/storage/db';
@@ -153,7 +155,7 @@ function folderSource(fp: string): PhotoSource {
 
 describe('Envoi et récupération (UT-B5-02)', () => {
   it('UT-B5-02 sends the original and its thumbnail, then the row; fetches the photos missing here; a full storage says so', async () => {
-    const mine = FP(1);
+    const mine = await fingerprint(new Blob(['original bytes']));
     const theirs = FP(2);
     const old = FP(3);
     const db = await getDb();
@@ -264,14 +266,16 @@ describe('Photos à compléter (A-B-01)', () => {
   });
 
   it('UT-B12-01 a drive unplugged is told apart from a photo gone, and asked once per round (A-B11-02)', async () => {
-    const [a, b, gone] = [FP(1), FP(2), FP(3)];
+    const a = await fingerprint(new Blob(['a']));
+    const b = await fingerprint(new Blob(['b']));
+    const gone = FP(3);
     let asked = 0;
     let plugged = false;
     registerSource({
       ...folderSource(a),
       id: 'folder:lab',
       getFile: async (path: string) =>
-        plugged ? new File(['x'], path, { type: 'image/jpeg' }) : null,
+        plugged ? new File([path.startsWith(a) ? 'a' : 'b'], path, { type: 'image/jpeg' }) : null,
       reachable: async () => {
         asked++;
         return plugged;
@@ -306,6 +310,53 @@ describe('Photos à compléter (A-B-01)', () => {
     // Plugged in again: the next round sends them
     plugged = true;
     expect((await round()).missing).toEqual({ total: 1, access: [], unplugged: [], other: 1 });
+  });
+
+  it('UT-B13-01, 03 another USB key with a photo at the same path: never sent; the same photo in a second folder is (A-B12-04, A-B12-01)', async () => {
+    const mine = await fingerprint(new Blob(['my photo']));
+    registerSource({
+      ...folderSource(mine),
+      getFile: async (path: string) => new File(['a stranger'], path, { type: 'image/jpeg' }),
+    });
+    useLibrary.setState({ photos: [localPhoto(mine)] });
+    const round = async () => {
+      const service = fakeService([]);
+      const { missing } = await syncPhotos({
+        client: service.client,
+        userId: 'u1',
+        localAlbums: [album([mine])],
+        remoteAlbums: [],
+        alive: () => true,
+        onLeft: () => undefined,
+      });
+      return { missing, ...service };
+    };
+    const first = await round();
+    expect(first.calls).toEqual([]);
+    expect(first.missing).toMatchObject({ total: 1, other: 1 });
+
+    // The key added again under another letter: the photo leaves from there, itself
+    registerSource({
+      ...folderSource(mine),
+      id: 'folder:2',
+      getFile: async (path: string) => new File(['my photo'], path, { type: 'image/jpeg' }),
+    });
+    useLibrary.setState({ photos: [localPhoto(mine), localPhoto(mine, 'folder:2')] });
+    const second = await round();
+    expect(second.missing.total).toBe(0);
+    expect(await second.files.get(`u1/${mine}`)!.text()).toBe('my photo');
+
+    // And from there too while the first drive is unplugged
+    registerSource({ ...folderSource(mine), reachable: async () => false });
+    expect((await round()).missing.total).toBe(0);
+  });
+
+  it('UT-B13-02 the file read for printing or for the large view is the right photo, or none', async () => {
+    const mine = await fingerprint(new Blob(['original bytes']));
+    const source = folderSource(mine);
+    expect(await (await readPhoto(localPhoto(mine), source))!.text()).toBe('original bytes');
+    expect(await readPhoto(localPhoto(FP(9)), source)).toBeNull();
+    expect(await readPhoto(localPhoto(mine), undefined)).toBeNull();
   });
 
   it('UT-B12-11 access lapsed meanwhile: « Réautoriser », not « branchez-le »', async () => {

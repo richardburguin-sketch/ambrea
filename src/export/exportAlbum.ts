@@ -4,7 +4,7 @@ import type { Page, PageSize } from '../editor/types';
 import { decodeToBitmap } from '../indexing/heic';
 import { loadThumbnailUrl } from '../library/thumbnailCache';
 import type { PhotoRecord } from '../library/types';
-import { liveSource } from '../sources/registry';
+import { readPhoto } from '../sources/readPhoto';
 import { PdfBuilder } from './pdf';
 import { printSpec, sideBleed, type PrintProfileId } from './profiles';
 import { canvasJpeg, drawPage, loadFonts, type Picture } from './render';
@@ -152,8 +152,7 @@ function plan(album: Album, kind: ExportKind, profile: PrintProfileId): PlannedP
 async function loadPicture(
   photo: PhotoRecord,
 ): Promise<(Picture & { reduced: boolean; close(): void }) | null> {
-  const source = liveSource(photo.sourceId);
-  const file = source ? await source.getFile(photo.path) : null;
+  const file = await readPhoto(photo);
   if (file) {
     try {
       // HEIC included (J4.5): full definition, decoded by libheif where the browser cannot

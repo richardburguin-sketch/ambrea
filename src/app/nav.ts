@@ -6,6 +6,7 @@ export type View =
   | { name: 'home' }
   | { name: 'library' }
   | { name: 'albums' }
+  | { name: 'account' }
   | { name: 'album'; id: string }
   | { name: 'editor'; id: string };
 
@@ -14,6 +15,8 @@ interface NavState {
   view: View | null;
   /** Album being filled from the library ("Ajouter des photos"), or null */
   pickFor: string | null;
+  /** The screen « Mon compte » was opened from (sent with a feedback), or null */
+  cameFrom: string | null;
   go(view: View): void;
   startPicking(albumId: string): void;
   stopPicking(): void;
@@ -124,6 +127,7 @@ export function parseUrl(hash: string): { view: View | null; pickFor: string | n
     case 'home':
     case 'library':
     case 'albums':
+    case 'account':
       if (name === 'library' && a === 'pick' && b) return { view: { name: 'library' }, pickFor: b };
       return { view: { name }, pickFor: null };
     case 'album':
@@ -164,12 +168,14 @@ function replace(url: string): void {
 export const useNav = create<NavState>()((set, get) => ({
   view: null,
   pickFor: null,
+  cameFrom: null,
   go: (view) => {
     exitArmed = false;
     const before = urlFor(get().view, get().pickFor);
     const after = urlFor(view, null);
     set({ view, pickFor: null });
     if (after === before) return;
+    if (view.name === 'account') set({ cameFrom: before });
     const target = previousScreenIdx();
     if (started && target !== undefined && entryUrls.get(target) === after) {
       // Going where "back" would go (« Retour à l'album », photos added, album deleted): go back
@@ -296,7 +302,7 @@ export function useBackCloses(onClose: () => void): void {
 
 /** Tests only */
 export function resetNavForTests(): void {
-  useNav.setState({ view: null, pickFor: null });
+  useNav.setState({ view: null, pickFor: null, cameFrom: null });
 }
 
 /** Tests only: forgets the history set-up, so that `startHistory` can run again */

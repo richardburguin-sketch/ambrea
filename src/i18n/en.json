@@ -321,10 +321,10 @@
     }
   },
   "backup": {
-    "export": "Download a copy of my albums",
-    "import": "Bring back a copy",
-    "hint": "The copy holds your albums, your favourites and your hidden photos, not your photos. Keep it somewhere safe.",
-    "imported": "Backup imported: {{albums}} album(s), {{favorites}} favourite(s).",
+    "export": "Save a copy",
+    "import": "Restore a copy",
+    "hint": "The copy is a file kept on this device. It holds your albums, your favourites and your hidden photos, not your photos.",
+    "imported": "Copy restored: {{albums}} album(s), {{favorites}} favourite(s).",
     "invalid": "This file is not a valid Ambrea backup."
   },
   "folders": {
@@ -495,6 +495,9 @@
     "openSignedIn": "My account ({{name}})",
     "title": "Your albums, on all your devices",
     "titleSignedIn": "My account",
+    "profile": "My profile",
+    "saves": "Saves",
+    "help": "Help",
     "why": "With your Google account, your albums are also kept online: you find them again on your phone and on your computer.",
     "photosStay": "The photos of your albums are kept online, as original files and for you only. The other photos stay on your devices.",
     "signIn": "Continue with Google",
@@ -602,13 +605,13 @@
       "incomplete": "Save to complete"
     },
     "action": {
-      "unplugged": "The {{name}} folder cannot be reached. If it is on an external drive, plug it in and open it on the computer, then try again.",
+      "unplugged": "The {{name}} folder cannot be reached. If it is on an external drive, plug it in and open it on the computer, then try again. If its name or letter has changed, add the folder again.",
       "retry": "Try again",
       "reauthorize": "Allow the {{name}} folder again",
       "reauthorizeCount_one": "{{count}} photo to send",
       "reauthorizeCount_other": "{{count}} photos to send",
-      "notFound_one": "{{count}} photo not found on this device: open Ambrea on the device that has it.",
-      "notFound_other": "{{count}} photos not found on this device: open Ambrea on the device that has them."
+      "notFound_one": "{{count}} photo not found on this device: plug in the drive or key that has it, or open Ambrea on the device that has it.",
+      "notFound_other": "{{count}} photos not found on this device: plug in the drive or key that has them, or open Ambrea on the device that has them."
     },
     "title": "Saving your albums",
     "explain": {
@@ -648,7 +651,7 @@
     },
     "delete": {
       "title": "Deleting",
-      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, until you delete it for good from « My account › Deleted albums »: its content is then erased, and only an empty trace stays, to tell your other devices. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
+      "text": "When none of your albums uses a photo any more, its copy is deleted. A deleted album stays kept online, with its photos, until you delete it for good from « My account › See the deleted albums »: its content is then erased, and only an empty trace stays, to tell your other devices. To delete everything, account, feedback and captures included, write to us from « Give my opinion »."
     },
     "beta": {
       "title": "Demonstration version",
@@ -675,7 +678,7 @@
     "restoreLabel": "Restore the album {{title}}",
     "restored": "« {{title}} » is back in your albums.",
     "error": "That did not work. Check your Internet connection and try again.",
-    "open": "Deleted albums",
+    "open": "See the deleted albums",
     "erase": "Delete for good",
     "eraseLabel": "Delete the album {{title}} for good",
     "erased": "« {{title}} » is deleted for good. The room of its photos is freed within minutes.",
