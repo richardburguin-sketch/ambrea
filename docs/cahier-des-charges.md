@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.8** | 21/12/2026 | Journal des décisions à jour jusqu'à D-82 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta |
+| **v0.9** | 23/12/2026 | Journal des décisions à jour jusqu'à D-105 (le dépôt fait foi, D-15) ; MVP 2.0 en bêta (2.0.0-beta.22) |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -18,7 +18,8 @@
 | v0.5 | 13/12/2026 | Décision **D-10** : regroupement des **copies identiques** par une option « Dédoublonnage automatique », les quasi-doublons restant en V1 (§ 5.2). Décision **D-11** : dépôt et adresse renommés `ambrea` (point ouvert n° 6 clos). Décision **D-12** : harnais de pratiques et Trajectoire adoptés. § 14 mis à jour (J1.5 et J2 livrés) | `Archives/cahier-des-charges-v0.5.md` |
 | v0.6 | 13/12/2026 | Décision **D-13** : dédoublonnage des copies identiques **natif**, sans option (remplace l'option de D-10). Décision **D-14** : cadrage de J3 (6 modèles de page, remplissage automatique, vue en double page). § 5.2 et § 14 mis à jour | – (version en vigueur) |
 | v0.7 | 21/12/2026 | Décisions D-14 à D-60 tenues dans le journal (§ 12) depuis le 13/12 ; MVP 2.0 en bêta : service en ligne, accueil et connexion obligatoire (D-52, D-53), stockage B + C (D-54), connexion Google + code par e-mail (D-55, D-58) | Étiquette Git `cdc-v0.7` |
-| **v0.8** | 21/12/2026 | Pistes de trajectoire (D-75 à D-82) : originaux dans le cloud de l'utilisateur (D-75, revient en partie sur D-54), rangement après confirmation (D-76, modifiera la règle de lecture seule), marque blanche en cible (D-77), IA de l'utilisateur (D-78), ambition entreprise (D-79), connexions ensemble (D-80), MVP 3 (D-81), entreprise en V3 et tests en famille d'ici là (D-82). Détail : `docs/pistes-trajectoire-2026-12-21.md` | Version en vigueur |
+| **v0.8** | 21/12/2026 | Pistes de trajectoire (D-75 à D-82) : originaux dans le cloud de l'utilisateur (D-75, revient en partie sur D-54), rangement après confirmation (D-76, modifiera la règle de lecture seule), marque blanche en cible (D-77), IA de l'utilisateur (D-78), ambition entreprise (D-79), connexions ensemble (D-80), MVP 3 (D-81), entreprise en V3 et tests en famille d'ici là (D-82). Détail : `docs/pistes-trajectoire-2026-12-21.md` | – |
+| **v0.9** | 23/12/2026 | Décisions D-83 à D-105 : partage et mise en commun en V1, clouds des utilisateurs (D-92 à D-96), « Mon compte » en page (D-90), export en pas à pas (D-98), albums supprimés gardés 30 jours (D-99), dos du livre (D-102), photos d'un dossier du téléphone et sauvegarde (D-103, D-104), ajout de photos (D-101, D-105) | Version en vigueur |
 
 ---
 
@@ -382,7 +383,7 @@ Typographie : **Fraunces** (nom, titres, titres d'albums) et **Inter** (interfac
 
 ### 13.4 Intégration « Warm » (D-08)
 - Accueil et écrans vides : symbole A, « Your first album is waiting. », un bouton principal.
-- Titres d'albums en Fraunces ; notification « Saved, forever. » / « Enregistré, pour toujours. » avec une goutte animée.
+- Titres d'albums en Fraunces ; notification « Saved. » / « Enregistré. » avec une goutte animée (D-46).
 - Éditeur d'album neutre : aucun ornement de marque autour des pages.
 
 ### 13.5 Impression et communication (D-09)
@@ -392,7 +393,7 @@ Typographie : **Fraunces** (nom, titres, titres d'albums) et **Inter** (interfac
 ### 13.6 Design system
 Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `tokens.css`, `tokens.ts`, `Logo.tsx`, `favicon.svg`, guide `design-system.md` et tests `design-tokens.test.ts` (UT-DS-01 à 03). Une page de référence « Ambrea Design System » est consultable en ligne.
 
-## 14. Avancement (au 21/12/2026)
+## 14. Avancement (au 23/12/2026)
 
 | Jalon | Version | Contenu | État |
 |---|---|---|---|
@@ -407,6 +408,7 @@ Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `toke
 | J4.8 | 0.9 | Simplicité : export par intention, relecture avant export (D-50, D-51) | Livré le 19/12 ; export à retravailler (fiche EXP-1) |
 | J5 | 1.0 | Recette et rapport | Non fait : le MVP a été avancé (D-47) |
 | MVP | 2.0.0-beta.1 – beta.2 | Compte Google, albums en ligne (D-52), accueil et connexion obligatoire (D-53), avis | En ligne depuis le 20/12 ; fiche EXP-1 de Richard : 2 KO de synchronisation, retours EV-74 à 85 |
+| MVP | 2.0.0-beta.3 – beta.22 | Photos des albums en ligne (D-54), « Mon compte », export en pas à pas (D-98), pages par deux et dos du livre (D-101, D-102), ajout de photos retouché (D-105) | En ligne ; fiches B11 à B18 à 4,0 / 5 ; fiche B22 attendue. Reste au MVP : Google Drive |
 
 Application en ligne : https://richardburguin-sketch.github.io/ambrea/ · Rapports de recette : `docs/tests/rapports/`.
 
