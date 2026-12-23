@@ -268,6 +268,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-B21-01 | Mineure – « Prendre d'autres photos » à moitié caché par le bandeau sur un écran court (S20) : la page défilait en plus de la liste | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
 | A-B21-02 | Mineure – « 3 coups de cœur choisis » sur deux lignes (S20) | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
 | A-B21-03 | Mineure – texte à 150 % : le mois chevauche l'année dans la bibliothèque, défaut antérieur | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
+| A-B22-01 | Mineure – test instable en CI : « selects photos in the library and adds them to an album » (`tests/components/albums.test.tsx`), la barre « 2 photos sélectionnées » est parfois encore affichée au moment du contrôle ; vérifier d'abord que ce n'est pas un vrai défaut, puis corriger sans supprimer le test | CI de la PR #78 (23/12), verte à la relance | Prochain lot | Ouverte |
 *EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans `docs/tests/rapports/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
