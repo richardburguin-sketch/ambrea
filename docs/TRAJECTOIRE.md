@@ -27,13 +27,13 @@
 | 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, recetté (TF-J3 24/25), **clos le 15/12** avec réserves (RM-02 interrompue) |
 | 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), couvert par E2E-J3-03 en CI ; clos avec J3 |
 | 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | Recetté le 15/12 (TF-J4 20/20 avec la 0.7.7) ; RM-05 OK ; RM-04 sur pièces (Saal conforme, Blurb retiré : D-25) ; **clos le 15/12** |
-| 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | En ligne (PR #13), à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
+| 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | Livrée (PR #13) ; détail au registre |
 | 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Recettée le 14/12 sur le banc (19 OK, 1 bloqué) ; cas de la testeuse le 15/12 au soir |
-| 0.7.1 | Correctif A-J35-02 | Message « analyse interrompue » sur une ligne, replié au défilement, avec ✕ pour le retirer | En ligne après fusion, à recetter |
-| 0.7.2 | Correctif A-J35-02 (suite) | Texte du message raccourci : « Analyse interrompue (16/51) », le dossier n'est nommé que si plusieurs analyses attendent | En ligne après fusion, à recetter |
-| 0.7.3 | Accueil (EV-30) | Accueil réaligné : raison d'être (plateforme de marque), « Démarrer en 3 étapes » (photos, coups de cœur, livre) ; au retour, « Voir ma bibliothèque » et « Mes albums » | En ligne après fusion, à recetter |
-| 0.7.4 | Accueil (EV-30, suite) | Une seule phrase de confiance sous les boutons : « Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais. » | En ligne après fusion, à recetter |
-| 0.7.5 | Correctif A-J35-03 | Le haut de la bibliothèque se replie de nouveau après un toucher sur un onglet ; plus de page plus large que l'écran avec un grand texte | En ligne après fusion, à recetter |
+| 0.7.1 | Correctif A-J35-02 | Message « analyse interrompue » sur une ligne, replié au défilement, avec ✕ pour le retirer | Livrée ; détail au registre |
+| 0.7.2 | Correctif A-J35-02 (suite) | Texte du message raccourci : « Analyse interrompue (16/51) », le dossier n'est nommé que si plusieurs analyses attendent | Livrée ; détail au registre |
+| 0.7.3 | Accueil (EV-30) | Accueil réaligné : raison d'être (plateforme de marque), « Démarrer en 3 étapes » (photos, coups de cœur, livre) ; au retour, « Voir ma bibliothèque » et « Mes albums » | Livrée ; détail au registre |
+| 0.7.4 | Accueil (EV-30, suite) | Une seule phrase de confiance sous les boutons : « Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais. » | Livrée ; détail au registre |
+| 0.7.5 | Correctif A-J35-03 | Le haut de la bibliothèque se replie de nouveau après un toucher sur un onglet ; plus de page plus large que l'écran avec un grand texte | Livrée ; détail au registre |
 | 0.7.6 | Correctifs de recette TF-J3.5 (A-J35-04 à 07) | Message de la bibliothèque quand seules des captures sont masquées ; analyse protégée contre un nom de dossier illisible et les boucles (32 niveaux) ; boutons des fenêtres au-dessus du clavier du téléphone ; barre de l'éditeur dans un téléphone de 360 px | En ligne (15/12), recettée sur le S20 |
 | 0.7.7 | Correctifs de recette TF-J4 (A-J4-01, A-J4-02) | L'éditeur retrouve la mise en page après un rechargement ; JPG exportés à 300 dpi dans leur en-tête | En ligne (15/12), recetté sur le banc |
 | 0.7.8 | Blurb retiré du POC (D-25) | L'export propose Saal Digital et « Autre imprimeur (générique) » ; Blurb reporté au MVP (EV-38) | En ligne (15/12), contrôlée sur le banc |
@@ -95,25 +95,25 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-19 | Taille des PDF imprimeur sur un très grand album (pages en image à 300 dpi) ; découpage ou compression si RM-04 bute sur la limite de 200 Mo. Mesure du 15/12 : 200 photos, 88 pages, 197,1 Mo (juste sous la limite Saal) | Développement J4 | 0.9.1 | Planifiée (reportée de la 0.9 pendant l'expérimentation, pour avancer vers le MVP) |
 | EV-21 | Fenêtre d'export plus simple pour une non-technicienne : choisir par intention (« Imprimer un livre », « Envoyer à la famille ») et replier le choix de l'imprimeur | Relecture PR #12 | Après RM-02 / RM-04 | Développée en 0.9 (D-51) |
 | EV-20 | Migrer dans `docs/tests/` le reste des fichiers de tests (tests fonctionnels J0 à J3, recette utilisateur, README) | ETAT (mode économe) | Avant clôture J4 | Livrée (15/12 : tests fonctionnels J0 à J3, recette utilisateur, README, modèle de rapport, rapport TF-J2) |
-| A-RM-01 | **Majeure** – le bouton « Retour » du téléphone fait quitter Ambrea | RM-J2 / RM-02 (Android) | 0.6.1 | Livrée, à recetter |
-| A-RM-02 | On ne voit pas si l'on est dans l'album ou dans la bibliothèque | RM-J2 | 0.6.1 | Livrée, à recetter |
-| A-RM-03 | Boutons d'ajout de photos sur 2 lignes en français | RM-J2 | 0.6.1 | Livrée, à recetter |
-| A-RM-04 | Libellés de l'éditeur incompris (« Remplir automatiquement », « Exporter », « Terminé ») | RM-02 | 0.6.1 | Livrée, à recetter |
-| A-RM-05 | Barre de l'éditeur trop large sur téléphone | RM-02 | 0.6.1 (Annuler / Rétablir en icônes), 0.7 (une ligne, menu « … ») | Livrée, à recetter |
-| A-RM-06 | Pages attendues à la suite (défilement vertical sur téléphone, planche de vignettes) | RM-02 | 0.7 | Livrée, à recetter |
-| A-RM-07 | Double page peu lisible (pli, numéros de page) | RM-02 | 0.7 | Livrée, à recetter |
-| A-RM-08 | Titre de couverture : toucher le titre sur la couverture pour le modifier | RM-02 | 0.7 | Livrée, à recetter |
-| EV-22 | Masquer les captures d'écran (repérées automatiquement) et des photos choisies, réversible | RM-J2 | 0.7 | Livrée, à recetter |
-| EV-23 | « Choisir des photos » (sélecteur du téléphone) sans prendre tout le dossier | RM-J2 | 0.7 | Livrée, à recetter |
-| EV-24 | Estimation du temps de chargement d'un dossier | RM-J2 | 0.7 | Livrée, à recetter |
-| EV-25 | Favoris → « Coups de cœur » (D-19) | RM-J2 | 0.7 | Livrée, à recetter |
-| EV-26 | Toucher = sélectionner, appui long = agrandir (D-18) | RM-J2 | 0.6.1 | Livrée, à recetter |
+| A-RM-01 | **Majeure** – le bouton « Retour » du téléphone fait quitter Ambrea | RM-J2 / RM-02 (Android) | 0.6.1 | Livrée, recettée sur le S20 (TF-J35-18) et par la fiche J3.5-soir |
+| A-RM-02 | On ne voit pas si l'on est dans l'album ou dans la bibliothèque | RM-J2 | 0.6.1 | Livrée, couverte par un E2E (RESP-03) ; sans cas de recette dédié |
+| A-RM-03 | Boutons d'ajout de photos sur 2 lignes en français | RM-J2 | 0.6.1 | Livrée, recettée sur le S20 (TF-J35-02) |
+| A-RM-04 | Libellés de l'éditeur incompris (« Remplir automatiquement », « Exporter », « Terminé ») | RM-02 | 0.6.1 | Livrée, recettée (fiche J3.5-soir, TF-J4-04) |
+| A-RM-05 | Barre de l'éditeur trop large sur téléphone | RM-02 | 0.6.1 (Annuler / Rétablir en icônes), 0.7 (une ligne, menu « … ») | Livrée, recettée sur le S20 en 0.7.6 (TF-J35-17) |
+| A-RM-06 | Pages attendues à la suite (défilement vertical sur téléphone, planche de vignettes) | RM-02 | 0.7 | Livrée, recettée sur le S20 en 0.7.6 (TF-J35-14) et par la fiche J3.5-soir |
+| A-RM-07 | Double page peu lisible (pli, numéros de page) | RM-02 | 0.7 | Livrée, couverte par un E2E (TF-J35-15) |
+| A-RM-08 | Titre de couverture : toucher le titre sur la couverture pour le modifier | RM-02 | 0.7 | Livrée, recettée (TF-J35-16, fiche J3.5-soir) |
+| EV-22 | Masquer les captures d'écran (repérées automatiquement) et des photos choisies, réversible | RM-J2 | 0.7 | Livrée, recettée (fiche J3.5-soir, TF-J35-10) |
+| EV-23 | « Choisir des photos » (sélecteur du téléphone) sans prendre tout le dossier | RM-J2 | 0.7 | Livrée, recettée (fiche J3.5-soir, TF-J35-03, une hésitation) |
+| EV-24 | Estimation du temps de chargement d'un dossier | RM-J2 | 0.7 | Livrée, recettée (fiche J3.5-soir, TF-J35-03) |
+| EV-25 | Favoris → « Coups de cœur » (D-19) | RM-J2 | 0.7 | Livrée, couverte par des E2E (TF-J35-11 à 13) |
+| EV-26 | Toucher = sélectionner, appui long = agrandir (D-18) | RM-J2 | 0.6.1 | Livrée, couverte par des tests de composants ; sans cas de recette dédié |
 | EV-27 | Smartphone first : exigence, critère de « terminé », E2E et recette d'abord sur téléphone (D-17) | RM-J2 | Dès 0.6.1 | En cours |
 | A-J35-01 | Mineure – sur PC, un double-clic sur une photo du bas de l'écran tombe sur la barre de sélection qui vient d'apparaître (le 1er clic sélectionne) : la vue en grand ne s'ouvre pas. Contournement : Entrée, ou photo plus haut | Développement J3.5 | Correctif 0.7.x | À arbitrer |
-| A-J35-02 | Mineure – le message « analyse interrompue » prend un tiers de l'écran du téléphone, ne se replie pas et ne peut pas être retiré | Richard (téléphone, 14/12) | 0.7.1 | Livrée, à recetter |
-| EV-30 | Accueil réaligné sur la vision à jour (l'ancienne liste « ce qui arrive bientôt » était dépassée) | Richard (14/12) | 0.7.3 | Livrée, à recetter |
+| A-J35-02 | Mineure – le message « analyse interrompue » prend un tiers de l'écran du téléphone, ne se replie pas et ne peut pas être retiré | Richard (téléphone, 14/12) | 0.7.1 | Livrée, couverte par un test de composant ; aucune recette sur téléphone retrouvée |
+| EV-30 | Accueil réaligné sur la vision à jour (l'ancienne liste « ce qui arrive bientôt » était dépassée) | Richard (14/12) | 0.7.3 | Livrée, puis remplacée par l'accueil de la 2.0.0-beta.2 (D-53) |
 | EV-31 | Réécrire la phrase de confiance de l'accueil quand les photos pourront être sauvegardées en ligne (compte Google, Supabase) | Richard (14/12) | MVP 2.0 | Planifiée |
-| A-J35-03 | Majeure (usage) – sur téléphone, après un toucher sur « Ma bibliothèque », le haut ne se repliait plus au défilement (l'onglet gardait le focus, pris pour un usage au clavier) ; avec un grand texte, la page débordait à droite | Richard (téléphone, 14/12) | 0.7.5 | Livrée, à recetter |
+| A-J35-03 | Majeure (usage) – sur téléphone, après un toucher sur « Ma bibliothèque », le haut ne se repliait plus au défilement (l'onglet gardait le focus, pris pour un usage au clavier) ; avec un grand texte, la page débordait à droite | Richard (téléphone, 14/12) | 0.7.5 | Livrée, couverte par des E2E (RESP-06, RESP-07) ; aucune recette sur téléphone retrouvée |
 | EV-32 | Format téléphone de 360 px de large (Android courant) dans les projets Playwright, en plus de 412 px : tout débordement vu sur le S20 (A-J35-07) | Recette TF-J3.5 (banc) | 0.8 | Livrée (scénarios téléphone d'E2E-J35-30 à 40 joués à 412 et 360 px, E2E-J35-21 ; un projet Playwright à part doublerait la durée pour rien, Chrome refusant le sélecteur de fichiers sous 400 px) |
 | EV-33 | Relecture de la PR #25 : table filtre → message de bibliothèque vide (au lieu d'un repli implicite) ; tests du cas « photos masquées seules » et d'un fichier au nom illisible | Relecture hors contexte | 0.8 | Planifiée |
 | EV-34 | Éditeur : le crayon recouvre la fin d'un titre de couverture long | Recette TF-J4 | 0.9 | Développée en 0.7.10 |
@@ -177,7 +177,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-90 | Activer la connexion par code e-mail : envoi d'e-mails à Ambrea (SMTP), modèles « Magic Link » et « Confirm signup » en FR/EN avec le code, réglage `VITE_EMAIL_CODE` au déploiement | D-61 | MVP 3 2.5, avec EV-74 | Planifiée |
 | EV-91 | Quota réel par compte dans le stockage (contrôle relié à la taille des objets du seau), miniatures comptées dans la jauge, lecture paginée au-delà de 1 000 lignes, renvoi d'une miniature manquante ; fonction `feedback_captures_today()` à ranger dans un schéma non exposé (alerte Supabase 0029, sans risque : elle ne renvoie que le compte de l'appelant) | Relecture de la PR #50 | Avant l'ouverture au-delà de la famille | Planifiée |
 | EV-92 | Textes de la page d'accueil, version A (titre positif, « Transmettre » sur l'album imprimé, « Partout avec vous ») | Fiche EXP-1 (M1) ; D-66 | MVP 2.0.0-beta.6 | Développée en 2.0.0-beta.6 |
-| EV-93 | Refonte de l'export après une séance de travail (3 pistes) : reprend EV-82, A-v200b2-03 (avertissements avant export) et D-51 | Fiche EXP-1 (M3) ; D-67 ; D-97 | MVP 2.0, après la séance | Planifiée |
+| EV-93 | Refonte de l'export après une séance de travail (3 pistes) : reprend EV-82, A-v200b2-03 (avertissements avant export) et D-51 | Fiche EXP-1 (M3) ; D-67 ; D-97 | 2.0.0-beta.16 | Livrée et recettée le 22/12 (D-98, rapport B16-B18) |
 | EV-94 | Citer les bibliothèques et leurs licences dans l'application (libheif LGPL, polices) | D-68 | MVP 2.0.0-beta.6 | Développée en 2.0.0-beta.6 |
 | EV-95 | Espace gestionnaire, V1 : rôle « gestionnaire » réservé au compte de Richard (attribué côté serveur, jamais par le site), règles d'accès qui lui ouvrent les données en lecture, journal de ses actions ; tableau de bord des comptes, de l'espace utilisé par compte, des albums, des avis et de leurs captures ; comptes inactifs : relance, puis suppression après un délai annoncé (RGPD) | Demande de Richard le 21/12 ; D-74 | V1 3.0 | Planifiée |
 | EV-96 | Espace gestionnaire, V2 : suivi des albums commandés, de l'impression et de l'expédition, avec l'imprimeur partenaire | Demande de Richard le 21/12 ; D-74 | V3 5.0 (D-82) | Planifiée |
@@ -196,7 +196,9 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-87 | OneDrive et Dropbox comme sources de photos | D-54 | MVP 3 2.5 (D-75 : aussi lieux de rangement) | Planifiée |
 | EV-88 | Politique de confidentialité et textes de l'accueil mis à jour pour D-54 (photos d'album hébergées en Europe, droit de suppression ; remplace « Vos photos restent chez vous ») | D-54 ; D-53 | MVP 2.0 | Développée en 2.0.0-beta.5 |
 | EV-89 | Connexion Apple (compte développeur Apple, test sur iPhone) | D-55 | MVP 3 2.5 (D-80) | Planifiée |
-
+| A-v200b2-01 | **Majeure** – après connexion, albums et bibliothèque d'avant absents sur le PC ; le PC ne voit pas les albums du téléphone ; 4 albums marqués supprimés en ligne le 20/12 | Fiche EXP-1 (M1-E4, M2) | 2.0.0-beta.3 | Livrée, recettée le 21/12 avec une réserve (UT-CLOUD-13 à 15, rapport B3-B8) ; suites : A-B9-01, A-B10-02 |
+| A-v200b2-02 | Mineure – la légende changée sur le téléphone n'arrive pas sur le PC | Fiche EXP-1 (M2-E2) | 2.0.0-beta.3 | Livrée, recettée le 21/12 avec une réserve (rapport B3-B8) |
+| A-v200b2-03 | Mineure – hésitation devant les avertissements avant l'export | Fiche EXP-1 (M3-E6) | 2.0.0-beta.16 | Traitée par l'export en pas à pas (EV-93, D-97, D-98) |
 | EV-98 | Originaux des photos d'album **uniquement dans le cloud de l'utilisateur** (dossier « Ambrea », droits limités : Google `drive.file`, Dropbox App folder, OneDrive AppFolder), miniatures et données d'album chez Ambrea ; écran « Relier un cloud » avant le premier album ; transfert des copies de la beta.5 vers le Drive puis effacement chez Ambrea ; page « Où sont mes photos » ; règles 3 et 5 du CLAUDE.md à adapter au développement | Pistes de Richard 21/12 ; D-75 (remplace en partie D-54) ; précisée par D-92 à D-96 (pas de reprise des copies) | MVP 2.0 pour Google Drive ; MVP 3 2.5 pour OneDrive et Dropbox | Planifiée |
 | EV-99 | Rangement et doublons entre clouds, action après confirmation : liste des fichiers, corbeille du cloud (jamais de suppression définitive), journal, annulation ; droit Google restreint (vérification par Google), opérations faites dans le navigateur ; règle 1 du CLAUDE.md à adapter au développement | Pistes 21/12 ; D-76, D-94 | V2 4.0, après EV-74 | Planifiée |
 | EV-100 | Connexion Facebook (application Meta, examen, adresse de suppression des données) | Pistes 21/12 ; D-80 | MVP 3 2.5 | Planifiée |
@@ -264,7 +266,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-B21-01 | Mineure – « Prendre d'autres photos » à moitié caché par le bandeau sur un écran court (S20) : la page défilait en plus de la liste | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
 | A-B21-02 | Mineure – « 3 coups de cœur choisis » sur deux lignes (S20) | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
 | A-B21-03 | Mineure – texte à 150 % : le mois chevauche l'année dans la bibliothèque, défaut antérieur | Recette du lot (22/12) | 2.0.0-beta.22 | Corrigée (E2E-B22-01) |
-*EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans le projet claude.ai : `claude/tests/retours/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
+*EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`). EV-72, EV-73 : relecture de la PR #39. EV-98 à EV-113 : pistes de Richard du 21/12 (D-75 à D-82, `docs/pistes-trajectoire-2026-12-21.md`). EV-74 à EV-85 : fiche EXP-1 de Richard (21/12, détail dans `docs/tests/rapports/rapport-2026-12-21-EXP-1.md`). EV-86 à EV-89 : décisions D-54 et D-55 du 21/12.*
 
 ## Prochaines étapes
 

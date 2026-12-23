@@ -36,7 +36,7 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
    **Copie chez Ambrea (D-54, D-62 à D-65)** : connecté, chaque photo utilisée dans un album est aussi envoyée, en fichier d'origine avec sa miniature, dans le stockage privé du compte (Supabase, accès réservé au compte). Elle y reste tant qu'un album l'utilise (albums supprimés gardés en ligne compris), et l'album continue de la référencer par empreinte. Sur un autre appareil, elle apparaît comme source « Photos de vos albums ».
    **Exception (D-21)** : les photos choisies sur un téléphone avec « Choisir des photos » sont copiées une fois dans l'espace privé du navigateur (OPFS), parce que le téléphone ne permet pas de les relire après un rechargement. Ces copies ne sont jamais modifiées, sont supprimées avec leur source, et l'album continue de les référencer par empreinte.
    **Copie en attente (D-103)** : une photo d'un dossier ajoutée à un album est aussi copiée dans l'OPFS, le temps de son envoi en ligne seulement (`src/cloud/outbox.ts`) ; la copie est effacée dès que la photo est en ligne ou qu'aucun album ne l'utilise.
-6. **Le POC n'inclut pas** : serveur, Supabase, Google, partage, visages, quasi-doublons (photos ressemblantes, rafales : analyse visuelle prévue en V1). Ne pas les coder sans validation. **HEIC** est pris en charge depuis la 0.8 (D-20, D-48 : libheif en WebAssembly, hébergé dans l'app, chargé à la demande). **Expérimentation D-47** : le MVP (Supabase, connexion Google) est validé par Richard.
+6. **Hors périmètre du MVP 2.0** : partage et quasi-doublons (photos ressemblantes, rafales) prévus en V1, visages en V2, vente et paiement en V3. Ne pas les coder sans validation. Supabase et la connexion Google sont en place (D-47, D-52, D-53) ; Google Drive attend son cadrage (EV-98, D-92 à D-96). **HEIC** est pris en charge depuis la 0.8 (D-20, D-48 : libheif en WebAssembly, hébergé dans l'app, chargé à la demande).
    **Photos masquées (D-23)** : les captures d'écran sont masquées par défaut (nom, forme d'écran sans appareil photo) ; toute photo peut être masquée ou réaffichée ; c'est un réglage d'affichage suivi par empreinte, rien n'est touché sur le disque.
    **Copies identiques (décisions D-10 puis D-13, 13/12/2026)** : dédoublonnage **natif**, toujours actif, sans option à cocher. Les fichiers au contenu identique (même empreinte) ne s'affichent qu'une fois. Rien n'est jamais supprimé ni déplacé sur le disque : c'est un regroupement à l'affichage. Un avertissement prévient quand un dossier choisi contient, ou se trouve dans, un dossier déjà ajouté.
 7. **Respect du design system** : aucune couleur écrite en dur hors de `src/ui/brand/tokens.*` (test UT-DS-01) ; l'ambre n'est jamais une couleur de texte ; la devise « Every moment, forever. » n'est jamais traduite.
@@ -89,7 +89,7 @@ Chaque jalon suit 8 étapes, et n'est terminé qu'une fois les 8 faites :
 2. Écrire la campagne de tests fonctionnels (TF) **avant** de coder.
 3. Développer sur une branche, avec les tests de chaque fonctionnalité.
 4. Intégrer : PR en français, CI verte, **relecture hors contexte avec revue de sécurité**, fusion, contrôle de mise en ligne de 2 minutes.
-5. Recetter avec Richard dans son Chrome, sur sa vraie bibliothèque. Inclure le contrôle « grands-parents » (zoom 150 %, clavier) et les formats tablette et smartphone. Pour un jalon visible, remettre une fiche de test utilisatrice.
+5. Recetter sur le banc Linux (harnais § 3 quinquies) : profil Chrome de recette et S20, compte `ambrea.recette`, vraie bibliothèque par sa vue en lecture seule ; jamais le Chrome de tous les jours de Richard. Inclure le contrôle « grands-parents » (zoom 150 %, clavier) et les formats tablette et smartphone. Pour un jalon visible, remettre une fiche de test utilisatrice.
 6. Corriger : chaque anomalie a un identifiant, un test et un correctif.
 7. Rendre compte : rapport court dans `docs/tests/rapports/`.
 8. Clore : rétrospective, indicateurs, `docs/TRAJECTOIRE.md` et `docs/ETAT.md` à jour.
@@ -104,4 +104,4 @@ Règles associées :
 
 ## Quand demander
 
-Ne jamais modifier quoi que ce soit sous `D:\Photos` (interdit aussi par `.claude/settings.json`). Demander avant de : modifier une règle non négociable, élargir le périmètre du POC, changer de bibliothèque structurante, modifier un token du design system, ou supprimer un test existant.
+Ne jamais modifier quoi que ce soit sous `/media/richard/Lab/Photos` (l'ancien `D:\Photos` ; interdit aussi par `.claude/settings.json`). Demander avant de : modifier une règle non négociable, élargir le périmètre du MVP, changer de bibliothèque structurante, modifier un token du design system, ou supprimer un test existant.

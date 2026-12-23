@@ -11,7 +11,7 @@ Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il
 | # | Étape | Qui | Livrable |
 |---|---|---|---|
 | 1 | **Cadrer** : relire `docs/ETAT.md`, puis la Trajectoire et le cahier des charges si besoin ; poser à Richard les 2 ou 3 décisions qui conditionnent le jalon, avec une recommandation. Si le jalon dépend d'un tiers (imprimeur, format de fichier, plateforme), vérifier ses exigences publiées et les reporter dans la campagne TF (v1.7) | Claude, puis Richard décide | Décisions notées dans le journal (D-xx) |
-| 2 | **Écrire la campagne de tests** fonctionnels du jalon (TF-Jx) **avant** de coder | Claude | `docs/tests/tests-fonctionnels.md` mis à jour, cas marqués `[auto]` ou `[humain]` |
+| 2 | **Écrire la campagne de tests** fonctionnels du jalon (TF-Jx) **avant** de coder | Claude | `docs/tests/campagne-TF-<jalon>.md` créé, cas marqués `[auto]` ou `[humain]` |
 | 3 | **Développer** sur une branche dédiée, chaque fonctionnalité avec ses tests automatiques (identifiants du plan de tests) | Claude (Claude Code) | Branche `feat/…`, `npm run verify` vert en local |
 | 4 | **Intégrer** : PR en français (contenu, écarts au prompt, ce que Richard doit vérifier, captures avant/après si l'interface change), CI verte, **relecture hors contexte** (§ 3 bis), fusion, déploiement GitHub Pages vérifié, **contrôle de mise en ligne de 2 minutes** (§ 3) | Claude | PR fusionnée, nouvelle version en ligne |
 | 5 | **Recetter** sur le banc Linux (§ 3 quinquies), sur la vraie bibliothèque en lecture seule et sur le vrai téléphone de Richard. Claude déroule seul les cas TF, fenêtres système comprises, y compris le **contrôle « grands-parents »** (zoom 150 %, clavier, lisibilité) ; Richard valide les actions sensibles et juge le ressenti. Pour un jalon visible, Claude remet aussi une **fiche de test utilisatrice** (§ 3 ter) | Claude et Richard (puis sa femme) | Constats TF OK / KO ; retours de la fiche |
@@ -138,7 +138,7 @@ Règles :
 
 Claude demande l'avis de Richard avant de :
 - modifier une règle non négociable ;
-- élargir le périmètre du POC ;
+- élargir le périmètre du MVP ;
 - changer de bibliothèque structurante ou de token du design system ;
 - supprimer un test existant ;
 - faire une action irréversible.
